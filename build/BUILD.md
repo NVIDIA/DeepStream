@@ -200,7 +200,8 @@ ARM must already have genuine matching **VPI4.1.6** development headers at
 adding an x86 repository or guessing a vendor download. Provision the target
 vendor VPI runtime independently. IGX uses the same VPI 4.1.6 stack as Jetson.
 The x86 installer selects matching **4.1.4** `libnvvpi4` and `vpi4-dev` packages,
-or an explicit matching `VPI_DIR`; it respects holds and refuses silent downgrades.
+or an explicit matching `VPI_DIR`. It respects holds. An unheld newer pair is
+returned to 4.1.4 with `--allow-downgrades` on that install only.
 It stages `libnvvpi.so.4.1.4` with relative aliases in the SDK, whose library path
 takes precedence over system VPI. Package assembly excludes older VPI4 providers
 from its staging tree only; the input SDK is not pruned. `--skip-deps` requires
@@ -280,7 +281,7 @@ the [DeepStream GitHub release](https://github.com/NVIDIA/DeepStream/releases) i
    sudo apt update
    # Select matching reviewed 4.1.4 runtime and development revisions.
    apt-cache policy libnvvpi4 vpi4-dev
-   sudo apt install 'libnvvpi4=4.1.4' 'vpi4-dev=4.1.4'
+   sudo apt install --allow-downgrades 'libnvvpi4=4.1.4' 'vpi4-dev=4.1.4'
    ```
    The headers install to `/opt/nvidia/vpi4/include`. Override the location with
    `VPI_DIR=<path>` when running `make` in `src/utils/nvmultiobjecttracker`.
