@@ -811,16 +811,18 @@ ds_vpi_install_x86() {
       for package in libnvvpi4 vpi4-dev; do
         installed=$runtime_version
         [[ "$package" != vpi4-dev ]] || installed=$dev_version
-        if [[ -n "$installed" ]] && dpkg --compare-versions "$installed" gt "$selected"; then
-          echo "error: refusing to downgrade $package from $installed to $selected; review the VPI provider separately." >&2
-          return 1
-        fi
         if grep -Fxq -- "$package" <<<"$holds" && [[ "$installed" != "$selected" ]]; then
           echo "error: $package is held at $installed; the build will not override the hold for $selected." >&2
           return 1
         fi
+        if [[ -n "$installed" ]] && dpkg --compare-versions "$installed" gt "$selected"; then
+          echo "    $package $installed is newer than reviewed x86 VPI $selected; downgrading this pair only."
+        fi
       done
-      apt-get install -y --no-remove "libnvvpi4=$selected" "vpi4-dev=$selected" || return 1
+      # x86 stays on the reviewed 4.1.4 pair. A machine that already has 4.1.6
+      # otherwise stops here, because apt refuses a versioned downgrade without
+      # this flag. The flag applies only to this pair.
+      apt-get install -y --no-remove --allow-downgrades "libnvvpi4=$selected" "vpi4-dev=$selected" || return 1
       runtime_version=$(ds_vpi_installed_package libnvvpi4) || return 1
       dev_version=$(ds_vpi_installed_package vpi4-dev) || return 1
       if [[ "$runtime_version" != "$selected" || "$dev_version" != "$selected" ]]; then
