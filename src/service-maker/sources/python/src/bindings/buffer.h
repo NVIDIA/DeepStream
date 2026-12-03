@@ -50,9 +50,21 @@ public:
     : DataFeeder(name, provider)
     {}
 
+    void shutdown() {
+        DataFeeder::shutdown();
+    }
+
     virtual ~Feeder_() {
         /** relinguish the ownership, never try deleting the python object */
         data_provider_.release();
+    }
+};
+
+struct FeederDeleter {
+    void operator()(Feeder_* feeder) const {
+        py::gil_scoped_release release;
+        feeder->shutdown();
+        delete feeder;
     }
 };
 
@@ -138,7 +150,7 @@ void module_buffer_bind(py::module &m) {
                 ", batch_meta=" + py::repr(py::cast(self.getBatchMetadata())).cast<std::string>() +
                 ", timestamp=" + std::to_string(self.timestamp()) + ")";
         });
-    py::class_<Feeder_>(m, "Feeder", pydeepstreamdoc::buffer::FeederDoc::descr)
+    py::class_<Feeder_, std::unique_ptr<Feeder_, FeederDeleter>>(m, "Feeder", pydeepstreamdoc::buffer::FeederDoc::descr)
         .def(py::init<const string&, BufferProvider_*>(), py::keep_alive<1, 3>(), pydeepstreamdoc::buffer::FeederDoc::init, py::arg("name"), py::arg("provider"));
     py::class_<BufferProvider_, PyBufferProvider>(m, "BufferProvider", pydeepstreamdoc::buffer::BufferProviderDoc::descr)
         .def(py::init<>(), pydeepstreamdoc::buffer::BufferProviderDoc::init)
