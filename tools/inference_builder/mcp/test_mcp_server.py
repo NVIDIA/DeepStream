@@ -930,6 +930,109 @@ class LogEndpointTests(unittest.IsolatedAsyncioTestCase):
             self.assertGreaterEqual(response.status_code, 400)
 
 
+class SessionIdPathTraversalTests(unittest.IsolatedAsyncioTestCase):
+    """Regression tests for PSIRT 7002350: unvalidated mcp-session-id header.
+
+    A hostile id such as "/" or "../x" must never turn the per-session
+    workspace into an arbitrary host directory (read via GET /{path}, deleted
+    via DELETE /mcp / _cleanup_session).
+    """
+
+    BAD_IDS = ["/", "/etc", "../../etc", "..", ".", "a/b", "a\\b", "", "x" * 65,
+               "id with space", "id\x00nul", "~root", "%2e%2e"]
+
+    async def asyncSetUp(self):
+        self._root_tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._root_tmp.name) / "workspaces"
+        self.root.mkdir()
+        self.server = InferenceBuilderMCPServer(workspace_root=self.root)
+
+    async def asyncTearDown(self):
+        self._root_tmp.cleanup()
+
+    def _workspace_for(self, sid):
+        from unittest.mock import patch
+        with patch.object(self.server, "_get_session_id", wraps=None,
+                          return_value=sid):
+            return self.server._get_session_workspace()
+
+    def test_validate_session_id_accepts_uuid_hex_and_dashes(self):
+        from mcp_server import _validate_session_id
+        for good in (uuid.uuid4().hex, str(uuid.uuid4()), "abc_DEF-123"):
+            self.assertEqual(_validate_session_id(good), good)
+
+    def test_validate_session_id_rejects_bad_ids(self):
+        from mcp_server import _validate_session_id
+        for bad in self.BAD_IDS + [None, 5]:
+            with self.subTest(sid=bad):
+                with self.assertRaises(ValueError):
+                    _validate_session_id(bad)
+
+    async def test_header_with_bad_id_is_rejected_by_get_session_id(self):
+        from unittest.mock import patch, MagicMock
+        for bad in self.BAD_IDS:
+            with self.subTest(sid=bad):
+                ctx = MagicMock()
+                ctx.request.headers.get.return_value = bad
+                with patch.object(type(self.server.server), "request_context",
+                                  new=ctx, create=True):
+                    with self.assertRaises(ValueError):
+                        self.server._get_session_id()
+
+    async def test_bad_id_never_creates_workspace_outside_root(self):
+        for bad in self.BAD_IDS:
+            with self.subTest(sid=bad):
+                with self.assertRaises(ValueError):
+                    self._workspace_for(bad)
+                self.assertNotIn(bad, self.server._session_workspaces)
+
+    async def test_good_id_creates_workspace_inside_root(self):
+        sid = uuid.uuid4().hex
+        ws = self._workspace_for(sid)
+        self.assertEqual(ws.parent, self.root.resolve())
+        self.assertTrue(ws.is_dir())
+
+    async def test_workspace_endpoint_rejects_bad_ids_and_serves_no_host_files(self):
+        app = create_sse_app(self.server, api_key=None)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url="http://testserver") as client:
+            for bad in ("/", "/etc", "../..", "x" * 65):
+                with self.subTest(sid=bad):
+                    r = await client.get("/etc/hostname", headers={"mcp-session-id": bad})
+                    self.assertEqual(r.status_code, 400)
+
+    async def test_poisoned_registry_entry_is_not_deleted(self):
+        """Even if a path outside the root reaches the registry, rmtree refuses."""
+        with tempfile.TemporaryDirectory() as victim:
+            (Path(victim) / "precious.txt").write_text("data")
+            sid = uuid.uuid4().hex
+            self.server._session_workspaces[sid] = Path(victim)
+            await self.server._cleanup_session(sid)
+            self.assertTrue((Path(victim) / "precious.txt").exists())
+
+    async def test_delete_endpoint_with_bad_id_does_not_delete(self):
+        with tempfile.TemporaryDirectory() as victim:
+            (Path(victim) / "precious.txt").write_text("data")
+            self.server._session_workspaces[victim] = Path(victim)
+            app = create_sse_app(self.server, api_key=None)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="http://testserver") as client:
+                try:
+                    await client.request("DELETE", "/mcp",
+                                         headers={"mcp-session-id": victim})
+                except Exception:
+                    pass  # downstream session manager may reject; irrelevant here
+            self.assertTrue((Path(victim) / "precious.txt").exists())
+
+    async def test_normal_cleanup_still_removes_real_workspace(self):
+        sid = uuid.uuid4().hex
+        ws = self._workspace_for(sid)
+        (ws / "f.txt").write_text("x")
+        await self.server._cleanup_session(sid)
+        self.assertFalse(ws.exists())
+        self.assertNotIn(sid, self.server._session_workspaces)
+
+
 class SessionCleanupTests(unittest.IsolatedAsyncioTestCase):
     """Tests for _cleanup_session: workspace is removed on explicit client disconnect."""
 

@@ -50,6 +50,7 @@ from starlette.routing import Mount, Route
 import subprocess
 import logging
 import time
+import re
 import shutil
 import uuid
 
@@ -89,6 +90,30 @@ def load_allowed_servers() -> list:
 
 # Load allowed server types from configuration file
 ALLOWED_SERVERS = load_allowed_servers()
+
+# ---------------------------------------------------------------------------
+# Session id validation (PSIRT 7002350)
+#
+# The ``mcp-session-id`` HTTP header is client controlled and is used to name
+# the per-session workspace directory (``{workspace_root}/{session_id}``).
+# ``pathlib`` discards the base path when the joined part is absolute, so an
+# id such as "/" or "/etc" (or "../../x") would point the "workspace" at an
+# arbitrary host directory, which the workspace browser would then serve and
+# the session cleanup would ``rmtree``. Ids are therefore restricted to a
+# conservative charset (the MCP SDK issues uuid4 hex ids) and every workspace
+# path is verified to be a direct child of the workspace root.
+# ---------------------------------------------------------------------------
+_SESSION_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def _validate_session_id(value: Any) -> str:
+    """Return ``value`` if it is a safe session id, else raise ValueError."""
+    if not isinstance(value, str) or not _SESSION_ID_RE.fullmatch(value):
+        raise ValueError(
+            "Invalid mcp-session-id: must be 1-64 characters of letters, "
+            "digits, '_' or '-'."
+        )
+    return value
 
 
 class InferenceBuilderMCPServer:
@@ -1224,13 +1249,17 @@ class InferenceBuilderMCPServer:
 
         Returns None when running over stdio or when the transport is stateless.
         """
+        header = None
         try:
             ctx = self.server.request_context
             if ctx.request is not None:
-                return ctx.request.headers.get("mcp-session-id")
+                header = ctx.request.headers.get("mcp-session-id")
         except Exception:
             pass
-        return None
+        if header is None:
+            return None
+        # Raises ValueError for malformed ids; call_tool reports it as an error.
+        return _validate_session_id(header)
 
     def _inject_session_context(self, result: "CallToolResult") -> "CallToolResult":
         """Append session_id metadata to every tool response when in HTTP mode."""
@@ -1243,6 +1272,16 @@ class InferenceBuilderMCPServer:
             content=[*result.content, meta],
             isError=getattr(result, "isError", False),
         )
+
+    def _safe_workspace_path(self, session_id: str) -> Path:
+        """Return the workspace path for ``session_id``, guaranteed to be a
+        direct child of the workspace root. Raises ValueError otherwise."""
+        _validate_session_id(session_id)
+        root = self._workspace_root.resolve()
+        ws = (root / session_id).resolve()
+        if ws.parent != root:
+            raise ValueError("Invalid mcp-session-id: workspace escapes workspace root.")
+        return ws
 
     def _get_session_workspace(self) -> Path | None:
         """Return (and lazily create) the workspace directory for the current session.
@@ -1257,7 +1296,7 @@ class InferenceBuilderMCPServer:
         if session_id is None:
             return None
         if session_id not in self._session_workspaces:
-            ws = self._workspace_root / session_id
+            ws = self._safe_workspace_path(session_id)
             ws.mkdir(parents=True, exist_ok=True)
             self.logger.info("workspace_created session=%s path=%s", session_id, ws)
             self._session_workspaces[session_id] = ws
@@ -1280,6 +1319,15 @@ class InferenceBuilderMCPServer:
         """Remove the workspace for a session that has explicitly disconnected."""
         import shutil
         ws = self._session_workspaces.pop(session_id, None)
+        if ws is not None and self._workspace_root is not None:
+            # Defense in depth: never rmtree anything outside the workspace root.
+            root = self._workspace_root.resolve()
+            if ws.resolve().parent != root:
+                self.logger.error(
+                    "workspace_remove_refused session=%s path=%s (outside workspace root)",
+                    session_id, ws,
+                )
+                return
         if ws is not None and ws.exists():
             try:
                 await asyncio.get_running_loop().run_in_executor(None, shutil.rmtree, ws)
@@ -2599,7 +2647,7 @@ def create_sse_app(
     async def handle_mcp(request: Request) -> _AlreadyHandled:
         if request.method == "DELETE":
             session_id = request.headers.get("mcp-session-id")
-            if session_id:
+            if session_id and _SESSION_ID_RE.fullmatch(session_id):
                 await server._cleanup_session(session_id)
         await session_manager.handle_request(request.scope, request.receive, request._send)
         return _AlreadyHandled()
@@ -2616,6 +2664,8 @@ def create_sse_app(
         session_id = request.headers.get("mcp-session-id")
         if not session_id:
             return JSONResponse({"error": "Missing mcp-session-id header"}, status_code=400)
+        if not _SESSION_ID_RE.fullmatch(session_id):
+            return JSONResponse({"error": "Invalid mcp-session-id header"}, status_code=400)
 
         workspace = server._session_workspaces.get(session_id)
         if workspace is None:
