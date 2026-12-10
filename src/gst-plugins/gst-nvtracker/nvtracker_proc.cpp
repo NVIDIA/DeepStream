@@ -2245,10 +2245,11 @@ void NvTrackerProc::releaseConvexHullMemory(NvMOTTrackedObj* list, const uint32_
 
 void NvTrackerProc::allocateMaskMemory(NvMOTTrackedObj *list, const uint32_t numAllocated)
 {
+  /** The low-level lib allocates mask data on first use; most trackers never output masks. */
   for (uint32_t i = 0; i < numAllocated; i++)
   {
-    list[i].mask.data = new float [m_Config.trackerWidth * m_Config.trackerHeight];
-    list[i].mask.allocatedSize = m_Config.trackerWidth * m_Config.trackerHeight;
+    list[i].mask.data = nullptr;
+    list[i].mask.allocatedSize = 0;
     list[i].mask.width = 0;
     list[i].mask.height = 0;
   }
