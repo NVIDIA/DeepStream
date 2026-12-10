@@ -5,6 +5,15 @@
 - Object labels now truncate at a complete UTF-8 character within the 127-byte
   limit, keeping long labels readable through the Python API.
 
+## Inference Builder MCP server: Docker arguments
+
+- The Docker tools (`docker_run_image`, `build_docker_image`,
+  `docker_stop_container`, `docker_fetch_log`) now validate image references,
+  container names, environment variable names and the model mount path, and
+  pass `--` before positional operands, so a tool argument can no longer be
+  interpreted as a Docker option. `cmd` is still passed to the container
+  unchanged.
+
 ## Service Maker Python buffers
 
 - `Buffer(data)` now copies Python `bytes` and NumPy `uint8` arrays, including
