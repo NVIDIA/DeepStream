@@ -51,6 +51,7 @@ import subprocess
 import logging
 import time
 import shutil
+import re
 import uuid
 
 # Add the builder directory to Python path
@@ -89,6 +90,83 @@ def load_allowed_servers() -> list:
 
 # Load allowed server types from configuration file
 ALLOWED_SERVERS = load_allowed_servers()
+
+# ---------------------------------------------------------------------------
+# Docker CLI argument validation (PSIRT 6984559)
+#
+# Tool arguments such as ``image_name`` and ``container_name`` come from MCP
+# clients (or from a prompt-injected agent) and are placed on the ``docker``
+# command line as positional operands. Because the commands are run without a
+# shell, shell metacharacters are harmless, but a value that begins with ``-``
+# is parsed by Docker as an option (for example ``--privileged``), which lets a
+# caller smuggle arbitrary flags (``-v /:/host``) into ``docker run``.
+#
+# Two layers of defense are applied:
+#   1. Reject values that are not well-formed Docker references / names, in
+#      particular anything that starts with ``-``.
+#   2. Put ``--`` before positional operands so Docker stops option parsing.
+# ---------------------------------------------------------------------------
+_DOCKER_IMAGE_REF_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/:@+-]*")
+_DOCKER_CONTAINER_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+_DOCKER_ENV_KEY_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")
+_DOCKER_MAX_REF_LEN = 255
+
+
+def _validate_docker_image_ref(value: Any) -> str:
+    """Return ``value`` if it is a safe Docker image reference, else raise ValueError."""
+    if (
+        not isinstance(value, str)
+        or len(value) > _DOCKER_MAX_REF_LEN
+        or not _DOCKER_IMAGE_REF_RE.fullmatch(value)
+    ):
+        raise ValueError(
+            "Invalid image_name: must be a Docker image reference "
+            "(letters, digits and . _ / : @ + -), must not start with '-', "
+            f"and be at most {_DOCKER_MAX_REF_LEN} characters."
+        )
+    return value
+
+
+def _validate_docker_container_name(value: Any) -> str:
+    """Return ``value`` if it is a safe container name/ID, else raise ValueError."""
+    if (
+        not isinstance(value, str)
+        or len(value) > _DOCKER_MAX_REF_LEN
+        or not _DOCKER_CONTAINER_NAME_RE.fullmatch(value)
+    ):
+        raise ValueError(
+            "Invalid container_name: must start with a letter or digit and "
+            "contain only letters, digits, '_', '.' and '-'."
+        )
+    return value
+
+
+def _validate_docker_env_key(value: Any) -> str:
+    """Return ``value`` if it is a safe environment variable name, else raise ValueError."""
+    if not isinstance(value, str) or not _DOCKER_ENV_KEY_RE.fullmatch(value):
+        raise ValueError(
+            f"Invalid environment variable name: {value!r}"
+        )
+    return value
+
+
+def _validate_container_mount_path(value: Any) -> str:
+    """Return ``value`` if it is a safe absolute container path, else raise ValueError.
+
+    The path is spliced into ``-v <host>:<container>``, so ':' (which would add
+    extra volume fields/options) and ',' are rejected along with whitespace and
+    control characters.
+    """
+    if (
+        not isinstance(value, str)
+        or not value.startswith("/")
+        or re.search(r"[:,\s\x00-\x1f]", value)
+    ):
+        raise ValueError(
+            "Invalid model_repo_container: must be an absolute container path "
+            "without ':', ',' or whitespace."
+        )
+    return value
 
 
 class InferenceBuilderMCPServer:
@@ -1451,8 +1529,10 @@ class InferenceBuilderMCPServer:
         self, arguments: Dict[str, Any]
     ) -> CallToolResult:
         """Run a Docker image for testing/troubleshooting."""
-        image_name = arguments["image_name"]
+        image_name = _validate_docker_image_ref(arguments["image_name"])
         model_repo_container = arguments.get("model_repo_container")
+        if model_repo_container:
+            model_repo_container = _validate_container_mount_path(model_repo_container)
         server_type = arguments.get("server_type", "serverless")
         env_vars = arguments.get("env") or {}
         cmd_args = arguments.get("cmd") or []
@@ -1507,9 +1587,11 @@ class InferenceBuilderMCPServer:
         # Environment variables
         if isinstance(env_vars, dict):
             for key, value in env_vars.items():
-                cmd.extend(["-e", f"{key}={value}"])
+                cmd.extend(["-e", f"{_validate_docker_env_key(key)}={value}"])
 
-        # Image name and optional command/args
+        # Image name and optional command/args. "--" ends Docker option parsing
+        # so neither image_name nor cmd can be interpreted as a docker flag.
+        cmd.append("--")
         cmd.append(image_name)
         if isinstance(cmd_args, list):
             cmd.extend([str(a) for a in cmd_args])
@@ -1680,7 +1762,7 @@ class InferenceBuilderMCPServer:
     async def _docker_stop_container(self, arguments: Dict[str, Any]) -> CallToolResult:
         """Stop and remove a running Docker container, optionally removing the image."""
         import json as _json
-        container_name = arguments["container_name"]
+        container_name = _validate_docker_container_name(arguments["container_name"])
         remove_image = arguments.get("remove_image", False)
         await self._log(f"Stopping container '{container_name}'")
 
@@ -1688,7 +1770,7 @@ class InferenceBuilderMCPServer:
         image_name = None
         if remove_image:
             inspect = await self._run_subprocess(
-                ["docker", "inspect", "--format", "{{.Config.Image}}", container_name],
+                ["docker", "inspect", "--format", "{{.Config.Image}}", "--", container_name],
                 capture_output=True,
                 text=True,
                 timeout=10,
@@ -1699,7 +1781,7 @@ class InferenceBuilderMCPServer:
 
         try:
             result = await self._run_subprocess(
-                ["docker", "rm", "-f", container_name],
+                ["docker", "rm", "-f", "--", container_name],
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -1724,7 +1806,7 @@ class InferenceBuilderMCPServer:
             if remove_image and image_name:
                 await self._log(f"Removing image '{image_name}'")
                 rmi = await self._run_subprocess(
-                    ["docker", "rmi", image_name],
+                    ["docker", "rmi", "--", image_name],
                     capture_output=True,
                     text=True,
                     timeout=60,
@@ -1760,18 +1842,19 @@ class InferenceBuilderMCPServer:
     async def _docker_fetch_log(self, arguments: Dict[str, Any]) -> CallToolResult:
         """Fetch logs from a Docker container, with optional tail/since/follow."""
         import json as _json
-        container_name = arguments["container_name"]
+        container_name = _validate_docker_container_name(arguments["container_name"])
         tail = arguments.get("tail")
         since = arguments.get("since")
         follow_seconds = arguments.get("follow_seconds")
 
-        cmd = ["docker", "logs", "--timestamps", container_name]
+        cmd = ["docker", "logs", "--timestamps"]
         if tail is not None:
             cmd.extend(["--tail", str(tail)])
         if since is not None:
-            cmd.extend(["--since", since])
+            cmd.extend(["--since", str(since)])
         if follow_seconds is not None:
             cmd.append("--follow")
+        cmd.extend(["--", container_name])
 
         timeout = (follow_seconds or 0) + 10
 
@@ -2123,7 +2206,7 @@ class InferenceBuilderMCPServer:
         self, arguments: Dict[str, Any]
     ) -> CallToolResult:
         """Build Docker image from generated pipeline"""
-        image_name = arguments["image_name"]
+        image_name = _validate_docker_image_ref(arguments["image_name"])
 
         ws = self._get_session_workspace()
         if ws is None:
