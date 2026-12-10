@@ -805,6 +805,145 @@ class DockerRunGpuSelectionTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+class DockerArgInjectionTests(unittest.IsolatedAsyncioTestCase):
+    """Regression tests for PSIRT 6984559: docker CLI argument injection.
+
+    image_name / container_name / env keys / model_repo_container must never
+    let a caller smuggle flags (e.g. --privileged, -v /:/host) into docker.
+    """
+
+    BAD_IMAGES = [
+        "--privileged",
+        "-v",
+        "--privileged -v /:/host alpine",
+        "alpine; id",
+        "alpine\nchroot",
+        "$(id)",
+        "",
+        " alpine",
+        "a" * 300,
+    ]
+
+    async def asyncSetUp(self):
+        self.server = InferenceBuilderMCPServer()
+        self.captured = []
+
+    async def _call(self, name: str, arguments: dict):
+        from unittest.mock import patch
+        import subprocess
+
+        async def fake_run_subprocess(cmd, **kwargs):
+            self.captured.append(list(cmd))
+            if cmd[0] == "nvidia-smi":
+                return subprocess.CompletedProcess(cmd, 1, "", "")
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+
+        req = CallToolRequest(params=CallToolRequestParams(name=name, arguments=arguments))
+        with patch.object(self.server, "_run_subprocess", side_effect=fake_run_subprocess):
+            return await self.server.call_tool(req)
+
+    def _docker_cmds(self):
+        return [c for c in self.captured if c and c[0] == "docker"]
+
+    async def test_run_rejects_malicious_image_name(self):
+        for bad in self.BAD_IMAGES:
+            with self.subTest(image=bad[:40]):
+                self.captured.clear()
+                res = await self._call("docker_run_image", {
+                    "image_name": bad,
+                    "cmd": ["-v", "/:/host", "alpine", "chroot", "/host", "id"],
+                })
+                self.assertTrue(res.isError)
+                self.assertEqual(self._docker_cmds(), [], "docker must not be invoked")
+
+    async def test_run_poc_from_report_is_blocked(self):
+        res = await self._call("docker_run_image", {
+            "image_name": "--privileged",
+            "cmd": ["-v", "/:/host", "alpine", "chroot", "/host", "id"],
+        })
+        self.assertTrue(res.isError)
+        self.assertEqual(self._docker_cmds(), [])
+
+    async def test_run_valid_image_uses_double_dash_separator(self):
+        for good in ("alpine", "my-inference-service:latest",
+                     "nvcr.io/nvidia/deepstream:9.1-triton-multiarch",
+                     "localhost:5000/team/app:1.0",
+                     "repo/app@sha256:" + "a" * 64):
+            with self.subTest(image=good):
+                self.captured.clear()
+                res = await self._call("docker_run_image", {
+                    "image_name": good, "cmd": ["--media-url", "/v.mp4"],
+                })
+                self.assertFalse(res.isError)
+                cmd = self._docker_cmds()[0]
+                sep = cmd.index("--")
+                self.assertEqual(cmd[sep + 1], good)
+                self.assertEqual(cmd[sep + 2:], ["--media-url", "/v.mp4"])
+                self.assertEqual(cmd.count("--"), 1)
+
+    async def test_run_rejects_bad_env_key(self):
+        for key in ("--privileged", "A=B", "-v", "", "A B"):
+            with self.subTest(key=key):
+                self.captured.clear()
+                res = await self._call("docker_run_image", {
+                    "image_name": "alpine", "env": {key: "x"},
+                })
+                self.assertTrue(res.isError)
+                self.assertEqual(self._docker_cmds(), [])
+
+    async def test_run_env_value_cannot_inject_flags(self):
+        res = await self._call("docker_run_image", {
+            "image_name": "alpine", "env": {"FOO": "--privileged"},
+        })
+        self.assertFalse(res.isError)
+        cmd = self._docker_cmds()[0]
+        i = cmd.index("-e")
+        self.assertEqual(cmd[i + 1], "FOO=--privileged")
+
+    async def test_run_rejects_bad_model_repo_container(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.server._model_root = Path(d)
+            (Path(d) / "m").write_text("x")
+            for bad in ("relative/path", "/models:/etc:rw", "/m,ro", "/m x", "-v"):
+                with self.subTest(path=bad):
+                    self.captured.clear()
+                    res = await self._call("docker_run_image", {
+                        "image_name": "alpine", "model_repo_container": bad,
+                    })
+                    self.assertTrue(res.isError)
+                    self.assertEqual(self._docker_cmds(), [])
+
+    async def test_build_rejects_malicious_image_name(self):
+        for bad in ("--privileged", "-f", "alpine; id", ""):
+            with self.subTest(image=bad):
+                self.captured.clear()
+                res = await self._call("build_docker_image", {
+                    "image_name": bad, "dockerfile": "FROM scratch\n",
+                })
+                self.assertTrue(res.isError)
+                self.assertEqual(self._docker_cmds(), [])
+
+    async def test_stop_and_logs_reject_malicious_container_name(self):
+        for tool in ("docker_stop_container", "docker_fetch_log"):
+            for bad in ("--all", "-f", "x; id", "", "--format={{json .}}"):
+                with self.subTest(tool=tool, name=bad):
+                    self.captured.clear()
+                    res = await self._call(tool, {"container_name": bad})
+                    self.assertTrue(res.isError)
+                    self.assertEqual(self._docker_cmds(), [])
+
+    async def test_stop_and_logs_use_double_dash(self):
+        await self._call("docker_stop_container",
+                         {"container_name": "ib-run-abc", "remove_image": True})
+        for cmd in self._docker_cmds():
+            self.assertIn("--", cmd)
+            self.assertNotEqual(cmd.index("--"), len(cmd) - 1)
+        self.captured.clear()
+        await self._call("docker_fetch_log", {"container_name": "ib-run-abc", "tail": 5})
+        cmd = self._docker_cmds()[0]
+        self.assertEqual(cmd[-2:], ["--", "ib-run-abc"])
+
+
 class DockerRunLogUrlTests(unittest.IsolatedAsyncioTestCase):
     """Tests that docker_run_image saves logs and returns log_url in the response JSON."""
 
