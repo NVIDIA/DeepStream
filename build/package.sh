@@ -558,6 +558,18 @@ if [[ "$PLATFORM" != jetson && "$PLATFORM" != igx ]]; then
     log "Excluding gst-utils source (not for $PLATFORM): gst-nvipcmeta"
   fi
 fi
+if [[ "$PLATFORM" == jetson || "$PLATFORM" == igx ]]; then
+  for plugin in gst-nv3dsink gst-nveglglessink; do
+    if [[ -d "$DS_ROOT/sources/gst-plugins/$plugin" ]]; then
+      rm -rf "$DS_ROOT/sources/gst-plugins/$plugin"
+      log "Excluding plugin source (provided by the L4T BSP): $plugin"
+    fi
+  done
+  if [[ -d "$DS_ROOT/sources/libs/gst-nvdsseimeta" ]]; then
+    rm -rf "$DS_ROOT/sources/libs/gst-nvdsseimeta"
+    log "Excluding gst-utils source (provided by the L4T BSP): gst-nvdsseimeta"
+  fi
+fi
 if [[ "$PLATFORM" != x86 ]]; then
   for plugin in gst-nvblender gst-nvbufferpool gst-nvbufsurfacewrite gst-nvdsucx gst-nvdsxfer; do
     if [[ -d "$DS_ROOT/sources/gst-plugins/$plugin" ]]; then
@@ -713,7 +725,7 @@ fi
 for p in gst-nvinfer gst-nvinferserver gst-nvmsgconv gst-nvmultistream2 \
          gst-nvmultiurisrcbin gst-nvds3dbridge gst-nvds3dfilter gst-nvds3dmixer \
          gst-nvdsbins gst-nvdslogger gst-nvmodelmux gst-nvmultistream gst-nvsegvisual \
-         gst-nvtiler gst-nvdsvisionencoder-c; do
+         gst-nvtiler gst-nvdsvisionencoder-c gst-nvjpeg; do
   patch_staged_file "sources/gst-plugins/$p/Makefile" "../../utils" "$LIBS_REL_PATH"
 done
 

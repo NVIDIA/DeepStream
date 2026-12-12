@@ -44,8 +44,6 @@ SRCS:= ext/eglgles/gsteglglessink.c \
 	gst-libs/gst/egl/egl.c
 OBJS:= $(SRCS:.c=.o)
 
-# Desktop (x86 / SBSA / IGX) builds use the desktop EGL/X11 path. Jetson
-# (Tegra) builds do not define IS_DESKTOP and use the Tegra driver libraries.
 ifeq ($(wildcard /etc/nv_tegra_release),)
   PLATFORM_CFLAGS:= -DIS_DESKTOP
   PLATFORM_LDFLAGS:=
@@ -62,8 +60,6 @@ CFLAGS:= -fPIC -DHAVE_X11 -DHAVE_CONFIG_H $(PLATFORM_CFLAGS) \
 	-I/usr/local/cuda-$(CUDA_VER)/include
 CFLAGS+= $(shell pkg-config --cflags $(PKGS))
 
-# NVML stub from the CUDA toolkit; the driver provides the real library at
-# run time. Keep the stub directory out of the RPATH.
 NVML_LIB?=$(or $(wildcard /usr/local/cuda-$(CUDA_VER)/lib64/stubs/libnvidia-ml.so),-lnvidia-ml)
 
 LIBS:= -shared -Wl,-no-undefined $(PLATFORM_LDFLAGS) \

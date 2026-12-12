@@ -47,12 +47,6 @@ typedef unsigned char boolean;
 
 #endif /* JPEG_INTERNALS */
 
-/* TODO : TEGRA_ACCELERATE should be part of all Makefile.tmk using libjpeg-8b
- * Since jconfig.h is generated when ./configure is run to compile libjpeg-8b for CPU
- * This is temporary solution so that camera scf function tests pass GVS without defining
- * in it's Makefile.tmk
- * This is with assumption that ./configure will never be run.
- * */
 #ifndef TEGRA_ACCELERATE
 #if !defined (GPU_ACCELERATE)
 #define TEGRA_ACCELERATE

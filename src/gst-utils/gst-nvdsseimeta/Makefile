@@ -14,9 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ################################################################################
-#
-# Builds libgstnvdsseimeta.so: the GstVideoSEIMeta buffer meta used by
-# nvv4l2decoder/nvv4l2 encoders, nvstreammux and libnvds_sei_serialization.
 
 CXX:= g++
 

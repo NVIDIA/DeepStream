@@ -548,7 +548,7 @@ gst_nv3dsink_class_init (GstNv3dSinkClass * klass)
 
   gst_element_class_set_static_metadata (gstelement_class, "Nvidia 3D sink",
       "Sink/Video", "A videosink based on 3D graphics rendering API",
-      "Yogish Kulkarni <yogishk@nvidia.com>");
+      "NVIDIA Corporation");
 
   gobject_class->finalize = gst_nv3dsink_finalize;
 

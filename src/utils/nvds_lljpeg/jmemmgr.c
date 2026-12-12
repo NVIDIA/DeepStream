@@ -1014,14 +1014,20 @@ self_destruct (j_common_ptr cinfo)
     cudaFree (cinfo->alpha);
     cinfo->alpha = NULL;
   }
+#define nvjpegCleanupCheck(call) {                                          \
+    nvjpegStatus_t status = (call);                                         \
+    if (status != NVJPEG_STATUS_SUCCESS)                                    \
+      std::cout << "nvjpeg failure: error #" << status << "\n";             \
+  }
   if (cinfo->nvjpeg_state)
-    nvjpegCheckError(nvjpegJpegStateDestroy(cinfo->nvjpeg_state));
+    nvjpegCleanupCheck(nvjpegJpegStateDestroy(cinfo->nvjpeg_state));
   if (cinfo->nvjpeg_handle)
-    nvjpegCheckError(nvjpegDestroy(cinfo->nvjpeg_handle));
+    nvjpegCleanupCheck(nvjpegDestroy(cinfo->nvjpeg_handle));
   if (cinfo->nvjpegenc_handle)
-    nvjpegCheckError(nvjpegJpegStateDestroy(cinfo->nvjpegenc_state));
+    nvjpegCleanupCheck(nvjpegJpegStateDestroy(cinfo->nvjpegenc_state));
   if (cinfo->nvjpegenc_handle)
-    nvjpegCheckError(nvjpegDestroy(cinfo->nvjpegenc_handle));
+    nvjpegCleanupCheck(nvjpegDestroy(cinfo->nvjpegenc_handle));
+#undef nvjpegCleanupCheck
 
   if (cinfo->buf_q)
   {

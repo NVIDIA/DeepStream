@@ -104,8 +104,6 @@ queue_app() {
     queue_alternative "/usr/bin/$1" "$1" "$DS_ROOT/bin/$1" "${2:-optional}"
 }
 
-# Sample apps that are no longer built. Delete a leftover binary and its
-# /usr/bin alternative instead of registering them.
 removed_apps=(deepstream-can-orientation-app deepstream-nmos-app)
 delete_removed_app() {
     local root=$1 app=$2

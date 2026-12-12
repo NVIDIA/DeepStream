@@ -43,11 +43,9 @@ TARGET_LIB:= libnvds_opticalflow_dgpu.so
 ORIN_LIB:= libnvds_opticalflow_orin.so
 LIBS_TO_BUILD:= $(TARGET_LIB)
 
-# Jetson optical flow uses the public VPI OFA backend. x86 and SBSA keep the
-# dGPU library only. A native Jetson build has /etc/nv_tegra_release.
 ifeq ($(TARGET_DEVICE),aarch64)
 DEEPSTREAM_VARIANT ?= $(if $(shell test -r /proc/device-tree/model && tr -d '\000' </proc/device-tree/model | grep -F IGX),igx,$(if $(wildcard /etc/nv_tegra_release),tegra,sbsa))
-ifeq ($(DEEPSTREAM_VARIANT),tegra)
+ifneq ($(filter tegra igx,$(DEEPSTREAM_VARIANT)),)
 LIBS_TO_BUILD += $(ORIN_LIB)
 endif
 endif

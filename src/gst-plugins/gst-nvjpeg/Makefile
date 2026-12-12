@@ -14,10 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ################################################################################
-#
-# Builds libnvdsgst_jpeg.so (nvjpegenc / nvjpegdec) on top of libnvds_lljpeg.so
-# from src/utils/nvds_lljpeg, which must be built and installed first.
-# dGPU only; Jetson uses the L4T JPEG plugin.
 
 CUDA_VER?=
 # Require CUDA_VER for every goal except a clean-only invocation.
@@ -41,14 +37,13 @@ LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 GST_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/gst-plugins/
 
 LLJPEG_DIR?=../../utils/nvds_lljpeg
-# Where to link libnvds_lljpeg.so from; the utils stage installs it here.
 LLJPEG_LIB_DIR?=$(LIB_INSTALL_DIR)
 
 IS_TEGRA:=$(wildcard /etc/nv_tegra_release)
 
 LIB:= libnvdsgst_jpeg.so
 
-SRCS:= gstjpeg.c gstjpegdec.c gstjpegenc.c gstnvjpegbufferpool.c
+SRCS:= gstjpeg.c gstjpegdec.c gstjpegenc.c
 
 PKGS:= gstreamer-1.0 gstreamer-base-1.0 gstreamer-video-1.0
 

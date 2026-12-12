@@ -48,8 +48,6 @@ SRCS:= common/context.c \
 	nv3dsink/gstnv3dsink.c
 OBJS:= $(SRCS:.c=.o)
 
-# Desktop (x86 / SBSA / IGX) builds use the desktop EGL/X11 path. Jetson
-# (Tegra) builds do not define IS_DESKTOP and use the Tegra driver libraries.
 ifeq ($(wildcard /etc/nv_tegra_release),)
   PLATFORM_CFLAGS:= -DIS_DESKTOP
   PLATFORM_LDFLAGS:=

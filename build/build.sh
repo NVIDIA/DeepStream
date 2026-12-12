@@ -879,9 +879,7 @@ if begin_stage gst-utils; then
   # even though the utils stage — which runs later — builds them again.
   # gst-nvdsmeta then supplies libnvdsgst_meta for gstnvdscustomhelper, and
   # nvds_rest_server comes last since it needs both libnvds_stats and
-  # libnvdsgst_customhelper. gst-nvdsseimeta (libgstnvdsseimeta) has no
-  # DeepStream dependencies and must exist before nvstreammux (gst-plugins)
-  # and nvdsmetautils' sei_serialization link against it.
+  # libnvdsgst_customhelper.
   for dir in \
     src/gst-utils/gst-nvdsseimeta \
     src/gst-utils/gstnvcustomhelper \
@@ -893,6 +891,10 @@ if begin_stage gst-utils; then
     src/gst-utils/gst-nvdsmeta \
     src/gst-utils/gstnvdscustomhelper \
     src/utils/nvds_rest_server; do
+    if [[ "$PLATFORM" == "aarch64" && "$dir" == src/gst-utils/gst-nvdsseimeta ]]; then
+      echo "Skipping $dir on Jetson (provided by the L4T BSP)"
+      continue
+    fi
     if run_submake -C "$dir" "${MK[@]}"; then
       run_submake -C "$dir" "${MK[@]}" install || FAILED_BUILDS+=("$dir (install)")
     else
@@ -1077,9 +1079,6 @@ if begin_stage gst-plugins; then
           ;;
       esac
     fi
-    # On Jetson the L4T BSP already ships nv3dsink and nveglglessink; the
-    # deepstream-binaries-aarch64 package never carried them. Installing a
-    # second copy would register the same element twice.
     if [[ "$PLATFORM" == "aarch64" ]]; then
       case "$plugin" in
         gst-nv3dsink|gst-nveglglessink)

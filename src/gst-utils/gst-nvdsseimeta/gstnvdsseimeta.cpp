@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,22 +13,6 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- */
-
-/*
- * GstVideoSEIMeta: carries a user SEI payload on a GstBuffer.
- *
- * The decoder (nvv4l2decoder) attaches the parsed SEI payload, nvstreammux and
- * libnvds_sei_serialization read it, and the encoder (nvv4l2h264enc/h265enc)
- * writes it back into the bitstream.
- *
- * Ownership: the meta owns sei_metadata_ptr. It must be allocated with
- * g_malloc()/malloc() and is released with g_free() when the meta is freed.
- * Copying the buffer deep-copies the payload.
- *
- * ABI: this file is compiled as C++. The header gives the two GType/info
- * getters C symbol names (asm labels); gst_buffer_add_video_sei_meta() and
- * gst_buffer_get_video_sei_meta() keep C++ linkage, as in earlier releases.
  */
 
 #include <string.h>
@@ -62,8 +46,6 @@ gst_video_sei_meta_free (GstMeta *meta, GstBuffer *buffer)
   }
 }
 
-/* Every transform copies the payload, so the SEI data follows the buffer
- * through copies, conversions and scaling. */
 static gboolean
 gst_video_sei_meta_transform (GstBuffer *dest, GstMeta *meta,
     GstBuffer *buffer, GQuark type, gpointer data)
@@ -96,8 +78,6 @@ gst_video_sei_meta_api_get_type (void)
 
   if (g_once_init_enter (&type)) {
     static const gchar *tags[] = { "nvdssei", NULL };
-    /* Another copy of this library (for example one in the Jetson BSP) may
-     * already have registered the API in this process; reuse it. */
     GType api = g_type_from_name (SEI_META_API_NAME);
 
     if (api == 0)
@@ -110,23 +90,20 @@ gst_video_sei_meta_api_get_type (void)
 const GstMetaInfo *
 gst_video_sei_meta_get_info (void)
 {
-  static const GstMetaInfo *info = NULL;
+  static gsize info = 0;
 
-  if (g_once_init_enter ((gsize *) &info)) {
+  if (g_once_init_enter (&info)) {
     const GstMetaInfo *mi = gst_meta_get_info (SEI_META_IMPL_NAME);
 
     if (!mi)
       mi = gst_meta_register (GST_VIDEO_SEI_META_API_TYPE, SEI_META_IMPL_NAME,
           sizeof (GstVideoSEIMeta), gst_video_sei_meta_init,
           gst_video_sei_meta_free, gst_video_sei_meta_transform);
-    g_once_init_leave ((gsize *) &info, (gsize) mi);
+    g_once_init_leave (&info, (gsize) mi);
   }
-  return info;
+  return (const GstMetaInfo *) info;
 }
 
-/* Adds the meta even when the buffer is shared (refcount > 1), as earlier
- * releases did: marking the buffer LOCKABLE for the call makes
- * gst_buffer_add_meta() check the lock state instead of the refcount. */
 GstVideoSEIMeta *
 gst_buffer_add_video_sei_meta (GstBuffer *buffer)
 {

@@ -1,5 +1,28 @@
 # Unreleased
 
+## Former deepstream-binaries libraries built from source
+
+- Add sources for `gst-nvof` with `libnvds_opticalflow_dgpu.so` and
+  `libnvds_opticalflow_orin.so` (Jetson and IGX), `gst-nv3dsink`
+  (`libgstnvvideosinks.so`), `gst-nveglglessink`, `gst-nvjpeg` with
+  `nvds_lljpeg` (dGPU only), and `gst-nvdsseimeta`. `build/build.sh` now builds
+  them instead of taking them from `deepstream-binaries`. On Jetson the L4T BSP
+  still provides `nv3dsink`, `nveglglessink` and `libgstnvdsseimeta`, so those
+  are not built there.
+- Upstream-derived files keep their upstream licenses; see `README.md` and
+  `THIRD_PARTY_LICENSES.txt`.
+
+### Removed
+
+- The `deepstream-nmos` sample, the `nvdsnmos.h` header and `libnvds_nmos.so`.
+  Use [NVIDIA/nvnmos](https://github.com/NVIDIA/nvnmos) instead.
+- The `deepstream-can-orientation-app` sample and `libnvds_vpicanmatch.so`.
+- The audio links to `libnvdsgst_audio.so` and `libnvds_audiotransform.so`.
+  `gst-nvdsucx` no longer supports `buf-type=nvdsucx-buf-nv-audio`; raw audio
+  (`nvdsucx-buf-raw-audio`) is unchanged.
+- Sparse4D OCR on every platform: packages default to `SKIP_SPARSE4D_OCR=1` and
+  the sample configs disable OCR. Sparse4D itself is still shipped.
+
 ## TensorRT 11 upgrade preparation
 
 - Align source/API/compiler and build/package defaults with DeepStream 9.2.1,

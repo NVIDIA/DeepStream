@@ -14,9 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ################################################################################
-#
-# Builds libnvds_lljpeg.so: IJG libjpeg 9f with nvJPEG (GPU) acceleration
-# added under GPU_ACCELERATE. dGPU only; Jetson uses the L4T JPEG stack.
 
 CUDA_VER?=
 # Require CUDA_VER for every goal except a clean-only invocation.

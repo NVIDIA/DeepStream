@@ -105,8 +105,6 @@ remove_alternative deepstream-opencv-test /opt/nvidia/deepstream/deepstream-${PR
 remove_alternative deepstream-preprocess-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-preprocess-test
 remove_alternative deepstream-image-meta-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-image-meta-test
 remove_alternative deepstream-appsrc-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-appsrc-test
-# The can-orientation and NMOS samples are no longer shipped. Remove their
-# alternatives and binaries directly; the later bin/ removal also covers them.
 for removed_app in deepstream-can-orientation-app deepstream-nmos-app; do
     if LC_ALL=C update-alternatives --query "$removed_app" >/dev/null 2>&1; then
         update-alternatives --remove-all "$removed_app"
