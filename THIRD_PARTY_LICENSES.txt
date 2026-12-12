@@ -9090,8 +9090,7 @@ License:   Derived from the GStreamer gst-plugins-bad eglglessink.
            gst-libs/gst/egl/egl.[ch]: GNU Library General Public License v2
            (LGPL-2.0-only), Copyright (C) 2012 Collabora Ltd.
            (see src/gst-plugins/gst-nveglglessink/COPYING.LIB)
-           NVIDIA-authored Makefile, config.h and ext/eglgles/gstegljitter.[ch] are
-           Apache-2.0
+           NVIDIA-authored Makefile and ext/eglgles/gstegljitter.[ch] are Apache-2.0
 
 Component: gst-nvjpeg (libnvdsgst_jpeg.so, elements nvjpegenc / nvjpegdec)
 Location:  src/gst-plugins/gst-nvjpeg/
