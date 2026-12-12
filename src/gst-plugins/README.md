@@ -56,7 +56,7 @@ For build and installation instructions, see [build/BUILD.md](../../build/BUILD.
 | `gst-nvdewarper` | `nvdewarper` | Dewarps fisheye and 360° camera feeds into perspective or panoramic views. See [README](gst-nvdewarper/README). |
 | `gst-nvmodelmux` | `nvmodelmux` | Routes streams to per-stream primary and shadow inference models. See [README](gst-nvmodelmux/README.md). |
 | `gst-nvinfereval` | `nvinfereval` | Live inference accuracy evaluator with A/B promotion gating. See [configs](gst-nvinfereval/configs). |
-| `gst-nvof` *(via nvdsvideotemplate)* | — | NVIDIA Optical Flow SDK integration for motion estimation. |
+| `gst-nvof` | `nvof` | Optical flow. Loads `libnvds_opticalflow_dgpu.so` on x86 and `libnvds_opticalflow_orin.so` on Jetson, both from `src/utils/nvds_opticalflow`. See [README](gst-nvof/README). |
 
 ### On-Screen Display and Metadata
 
@@ -79,6 +79,9 @@ For build and installation instructions, see [build/BUILD.md](../../build/BUILD.
 |---|---|---|
 | `gst-nvimage` | `nvimgdec` / `nvimgenc` | GPU-accelerated image encode and decode. See [README](gst-nvimage/README). |
 | `gst-nvreplay` | `nvreplay` | Seek and replay support for recorded streams. See [README](gst-nvreplay/README). |
+| `gst-nv3dsink` | `nv3dsink` | EGL/GLES video sink for NVMM buffers (`libgstnvvideosinks.so`). LGPL-2.1; see [README](gst-nv3dsink/README.md). |
+| `gst-nveglglessink` | `nveglglessink` | EGL/GLES video sink for NVMM buffers (`libnvdsgst_eglglessink.so`). MIT / LGPL-2.0, derived from `gst-plugins-bad`; see [README](gst-nveglglessink/README.md). |
+| `gst-nvjpeg` | `nvjpegenc` / `nvjpegdec` | GPU-accelerated JPEG encode and decode for NVMM buffers (`libnvdsgst_jpeg.so`, dGPU only). LGPL-2.0-or-later, derived from `gst-plugins-good`; see [README](gst-nvjpeg/README.md). |
 
 ### Extensibility Templates
 

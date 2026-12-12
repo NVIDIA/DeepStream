@@ -87,7 +87,6 @@ deploy/brev/_downloads/
 /src/apps/sample_apps/deepstream-app/deepstream-app
 /src/apps/sample_apps/deepstream-appsrc-cuda-test/deepstream-appsrc-cuda-test
 /src/apps/sample_apps/deepstream-appsrc-test/deepstream-appsrc-test
-/src/apps/sample_apps/deepstream-can-orientation-app/deepstream-can-orientation-app
 /src/apps/sample_apps/deepstream-demuxer-dynamic/deepstream-demuxer-dynamic
 /src/apps/sample_apps/deepstream-demuxer-static/deepstream-demuxer-static
 /src/apps/sample_apps/deepstream-dewarper-test/deepstream-dewarper-app
@@ -99,7 +98,6 @@ deploy/brev/_downloads/
 /src/apps/sample_apps/deepstream-kitti-overlay/deepstream-kitti-overlay
 /src/apps/sample_apps/deepstream-lidar-inference-app/deepstream-lidar-inference-app
 /src/apps/sample_apps/deepstream-multigpu-nvlink-test/deepstream-multigpu-nvlink-test
-/src/apps/sample_apps/deepstream-nmos/deepstream-nmos-app
 /src/apps/sample_apps/deepstream-nvdsanalytics-test/deepstream-nvdsanalytics-test
 /src/apps/sample_apps/deepstream-nvof-test/deepstream-nvof-app
 /src/apps/sample_apps/deepstream-opencv-test/deepstream-opencv-test

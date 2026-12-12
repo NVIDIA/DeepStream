@@ -222,7 +222,7 @@ plugin-type=2
 config-file=videotemplate_custom_lib_config.txt
 
 [secondary-pre-process0]
-enable=1
+enable=0
 config-file=config_preprocess_ocr.txt
 
 [tests]

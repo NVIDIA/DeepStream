@@ -571,8 +571,8 @@ IGX uses the Jetson CUDA, TensorRT and cuDNN versions: CUDA 13.2, TensorRT
 11.4.1.31 and cuDNN 9.20.0.46. Its driver is 595.78. Jetson's driver is 595.113.
 Its inference runtime must be ARM64 and TensorRT 11, the same requirement as
 Jetson. The ELF check does not prove the declared full TensorRT patch/build
-provenance. IGX tarballs use the `_igx` suffix, not `_jetson`; the existing ARM
-reduced OCR/Sparse4D payload default is unchanged. The packaged IGX Triton helper
+provenance. IGX tarballs use the `_igx` suffix, not `_jetson`; like every
+platform, IGX packages omit Sparse4D OCR (`SKIP_SPARSE4D_OCR=1`). The packaged IGX Triton helper
 uses the Jetson Triton selection. It guesses no URL and does not establish
 compatibility merely from matching release numbers.
 

@@ -56,7 +56,7 @@ LIBS:= -shared -Wl,-no-undefined \
 	-L$(UCX_PATH)/lib -lucs -lucp \
 	-L/usr/local/cuda-$(CUDA_VER)/lib64/ -lcudart \
 	-L$(LIB_INSTALL_DIR) -lnvdsbufferpool -lnvdsgst_helper \
-	-lnvdsgst_audio -lnvds_meta -lnvdsgst_meta -lnvds_nvtxhelper \
+	-lnvds_meta -lnvdsgst_meta -lnvds_nvtxhelper \
 	-Wl,-rpath,$(LIB_INSTALL_DIR) -ldl -lpthread
 LIBS+= $(shell pkg-config --libs $(PKGS))
 
