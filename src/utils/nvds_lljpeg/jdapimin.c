@@ -3,7 +3,8 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (nvJPEG GPU acceleration):
+ * NVIDIA modifications (nvJPEG GPU acceleration, Tegra acceleration,
+ * JPEG_LIB_VERSION check removed and caller-set out_color_space kept):
  * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1994-1998, Thomas G. Lane.
  * Modified 2009-2020 by Guido Vollbeding.

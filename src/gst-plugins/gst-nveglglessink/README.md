@@ -26,7 +26,7 @@ toolkit (NVML stub). Links the BSP library `libnvbuf_fdmap.so` from
 
 - `ext/eglgles/*`: MIT, with the original Collabora and NVIDIA notices kept in
   each file.
-- `gst-libs/gst/egl/*`: LGPL-2.0-only; see [COPYING.LIB](COPYING.LIB).
+- `gst-libs/gst/egl/*` and the generated `config.h` (gst-plugins-bad 1.2.3 configure output): LGPL-2.0-only; see [COPYING.LIB](COPYING.LIB). `egl.c` and `egl.h` keep the Collabora notice and add an NVIDIA modifications notice (Copyright (c) 2017 NVIDIA CORPORATION & AFFILIATES).
 - NVIDIA-authored `Makefile`, this README and `ext/eglgles/gstegljitter.*`:
   Apache-2.0.
 

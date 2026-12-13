@@ -3,10 +3,12 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (nvJPEG GPU acceleration):
+ * NVIDIA modifications (nvJPEG GPU acceleration, Tegra acceleration,
+ * ANDROID_RGB color spaces, #ifndef around JPEG_LIB_VERSION/_MAJOR/_MINOR and
+ * acceleration fields and declarations):
  * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1991-1998, Thomas G. Lane.
- * Modified 2002-2009 by Guido Vollbeding.
+ * Modified 2002-2022 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *

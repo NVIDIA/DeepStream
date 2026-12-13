@@ -3,6 +3,10 @@
  * GStreamer EGL Library 
  * Copyright (C) 2012 Collabora Ltd.
  *   @author: Sebastian Dröge <sebastian.droege@collabora.co.uk>
+ *
+ * NVIDIA modifications (EGLImage create and destroy through eglGetProcAddress,
+ * gst_egl_display_image_create):
+ * SPDX-FileCopyrightText: Copyright (c) 2017 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
