@@ -34,4 +34,6 @@ libnvdsgst_of.so is installed at
 Build the optical-flow library from src/utils/nvds_opticalflow first and
 install it under /opt/nvidia/deepstream/deepstream/lib/. An x86 build produces
 libnvds_opticalflow_dgpu.so. A Jetson build also produces
-libnvds_opticalflow_orin.so.
+libnvds_opticalflow_orin.so. The library sources are Apache-2.0. The two
+headers in src/utils/nvds_opticalflow/NvOFInterface/ (nvOpticalFlowCommon.h
+and nvOpticalFlowCuda.h) are MIT, from the NVIDIA Optical Flow SDK 5.0.7.

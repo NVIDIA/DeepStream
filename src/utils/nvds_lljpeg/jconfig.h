@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (nvJPEG GPU acceleration):
+ * NVIDIA modifications (nvJPEG GPU acceleration and Tegra acceleration):
  * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file is part of the Independent JPEG Group's software.

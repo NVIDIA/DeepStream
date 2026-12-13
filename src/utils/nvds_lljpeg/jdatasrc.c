@@ -3,7 +3,8 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (nvJPEG GPU acceleration):
+ * NVIDIA modifications (Tegra acceleration and input buffer changed
+ * from an inline array to a pointer):
  * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1994-1996, Thomas G. Lane.
  * Modified 2009-2022 by Guido Vollbeding.

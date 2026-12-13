@@ -1178,6 +1178,8 @@ gst_jpeg_dec_negotiate (GstJpegDec * dec, gint width, gint height)
   outstate =
       gst_video_decoder_set_output_state (GST_VIDEO_DECODER (dec), format,
       width, height, dec->input_state);
+  if (!outstate)
+    return FALSE;
 
   switch (clrspc) {
     case JCS_RGB:

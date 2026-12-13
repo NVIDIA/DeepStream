@@ -429,6 +429,8 @@ log "Staging runtime (bin, lib, samples, service-maker, LicenseAgreement.pdf)"
 for item in bin lib samples service-maker LicenseAgreement.pdf; do
   copy_into "$DS_INSTALL_ROOT/$item" "$DS_ROOT"
 done
+rm -f -- "$DS_ROOT/lib/libnvds_nmos.so" "$DS_ROOT/lib/libnvds_vpicanmatch.so" \
+  "$DS_ROOT/bin/deepstream-nmos-app" "$DS_ROOT/bin/deepstream-can-orientation-app"
 if [[ "$PLATFORM" = x86 ]]; then
   # Older genuine VPI files may remain installed for recovery. Exclude every
   # unselected VPI4 provider only from this owned, disposable package stage;

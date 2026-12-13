@@ -5423,32 +5423,6 @@ if necessary.  Here is a sample; alter the names:
   Ty Coon, President of Vice
 
 That's all there is to it!
-================================================================================
-
-GStreamer EGL/GLES Sink
-================================================================================
-Copyright (C) 2012 Collabora Ltd.
-  @author: Reynaldo H. Verdejo Pinochet <reynaldo@collabora.com>
-  @author: Sebastian Dröge <sebastian.droege@collabora.co.uk>
-Copyright (c) 2014-2016, NVIDIA CORPORATION.  All rights reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
 TinyJPEG
@@ -5526,6 +5500,36 @@ commercial products, provided that all warranty or liability claims are
 assumed by the product vendor.
 
 This software is based in part on the work of the Independent JPEG Group.
+================================================================================
+
+GStreamer EGL/GLES Sink
+================================================================================
+Copyright (C) 2012 Collabora Ltd.
+  @author: Reynaldo H. Verdejo Pinochet <reynaldo@collabora.com>
+  @author: Sebastian Dröge <sebastian.droege@collabora.co.uk>
+Copyright (C) 2012-2013 Collabora Ltd.
+  @author: Reynaldo H. Verdejo Pinochet <reynaldo@collabora.com>
+  @author: Sebastian Dröge <sebastian.droege@collabora.co.uk>
+  @author: Thiago Santos <thiago.sousa.santos@collabora.com>
+Copyright (c) 2014-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ================================================================================
 
 Gst-V4L2
@@ -9068,16 +9072,21 @@ src/gst-plugins video sinks and JPEG (previously prebuilt)
 
 The following plugins were previously shipped only as prebuilt binaries in
 deepstream-binaries-x86 and are now built from source by build/build.sh
-(utils and gst-plugins stages). Each file keeps its original upstream copyright and
-license header. Full license texts appear earlier in this file (GStreamer /
-LGPL) and in the per-tree license files.
+(utils and gst-plugins stages). Upstream copyright lines are kept. License
+notices are kept except where the L4T copy elected MIT (ext/eglgles), narrowed
+to LGPL v2 (egl.[ch]) or narrowed to LGPL-2.1-only (renderer_gl.c); files NVIDIA
+modified add an NVIDIA copyright line and an SPDX-License-Identifier that
+matches the notice. Full license texts appear
+earlier in this file (GStreamer / LGPL) and in the per-tree license files.
 
 Component: gst-nv3dsink (libgstnvvideosinks.so, element nv3dsink)
 Location:  src/gst-plugins/gst-nv3dsink/
 License:   LGPL-2.1-only (see src/gst-plugins/gst-nv3dsink/LICENSE.libgstnvvideosinks)
            common/renderer/renderer_gl.c is derived from GStreamer
-           gst-plugins-bad (Copyright (C) Collabora Ltd.) and keeps its upstream
-           notice; NVIDIA-authored Makefile, README.md and
+           gst-plugins-bad and keeps the Collabora line of the L4T copy
+           (Copyright (C) 2012 Collabora Ltd.), which licenses it
+           LGPL-2.1-only, with NVIDIA modifications Copyright (c) 2018-2020
+           NVIDIA CORPORATION & AFFILIATES; NVIDIA-authored Makefile, README.md and
            common/x11/window_x11.[ch] are Apache-2.0
 
 Component: gst-nveglglessink (libnvdsgst_eglglessink.so, element nveglglessink)
@@ -9085,34 +9094,61 @@ Location:  src/gst-plugins/gst-nveglglessink/
 License:   Derived from the GStreamer gst-plugins-bad eglglessink.
            ext/eglgles/* (except gstegljitter.[ch]): MIT, Copyright (C) 2012-2013
            Collabora Ltd. (authors: Reynaldo H. Verdejo Pinochet, Sebastian Droege,
-           Thiago Santos) and Copyright (c) NVIDIA CORPORATION; the MIT permission
-           notice in each file is retained
-           gst-libs/gst/egl/egl.[ch]: GNU Library General Public License v2
-           (LGPL-2.0-only), Copyright (C) 2012 Collabora Ltd.
+           Thiago Santos) and Copyright (c) 2014-2026 NVIDIA CORPORATION &
+           AFFILIATES; the MIT permission notice in each file is retained
+           gst-libs/gst/egl/egl.[ch] and config.h (generated by the
+           gst-plugins-bad 1.2.3 configure script): GNU Library General Public
+           License v2 (LGPL-2.0-only). egl.[ch] keep Copyright (C) 2012
+           Collabora Ltd. and carry an NVIDIA modifications notice, Copyright
+           (c) 2017 NVIDIA CORPORATION & AFFILIATES
            (see src/gst-plugins/gst-nveglglessink/COPYING.LIB)
-           NVIDIA-authored Makefile and ext/eglgles/gstegljitter.[ch] are Apache-2.0
+           NVIDIA-authored Makefile, README.md and ext/eglgles/gstegljitter.[ch]
+           are Apache-2.0
 
 Component: gst-nvjpeg (libnvdsgst_jpeg.so, elements nvjpegenc / nvjpegdec)
 Location:  src/gst-plugins/gst-nvjpeg/
 License:   Derived from the GStreamer gst-plugins-good jpeg plugin.
            LGPL-2.0-or-later (GNU Library General Public License v2 or later),
            Copyright (C) 1999 Erik Walthinsen, Copyright (C) 2009 Tim-Philipp
-           Mueller, Copyright (C) 2012 Collabora Ltd., and Copyright (c) NVIDIA
-           CORPORATION (see src/gst-plugins/gst-nvjpeg/LICENSE.libgstnvjpeg and
+           Mueller, Copyright (C) 2012 Collabora Ltd., and Copyright (c)
+           2014-2026 NVIDIA CORPORATION & AFFILIATES (see
+           src/gst-plugins/gst-nvjpeg/LICENSE.libgstnvjpeg and
            COPYING). gst/gst-i18n-plugin.h: Copyright (C) 2004 Thomas Vander
            Stichele, LGPL-2.0-or-later.
+           NVIDIA-authored gstnvjpegbufferpool.[ch] are LGPL-2.0-or-later;
            NVIDIA-authored Makefile and README.md are Apache-2.0
 
 Component: nvds_lljpeg (libnvds_lljpeg.so)
 Location:  src/utils/nvds_lljpeg/
 License:   This software is based in part on the work of the Independent JPEG
-           Group. libjpeg 9f, Copyright (C) 1991-2022 Thomas G. Lane, Guido
+           Group. libjpeg 9f, Copyright (C) 1991-2024, Thomas G. Lane, Guido
            Vollbeding; distributed under the IJG license in
            src/utils/nvds_lljpeg/README (included unaltered, as that license
-           requires) and LICENSE.libnvmm_jpeg.
-           Every source file carries SPDX-License-Identifier: IJG. NVIDIA
-           modifications (nvJPEG GPU acceleration under GPU_ACCELERATE) stay
-           under the IJG license; each changed file carries an "NVIDIA
-           modifications" copyright notice next to its original IJG notice,
-           which identifies the modified files as the IJG license requires.
-           NVIDIA-authored jwrapper.h, Makefile and README.md are Apache-2.0
+           requires).
+           Every IJG source file carries SPDX-License-Identifier: IJG. NVIDIA
+           modifications stay under the IJG license: nvJPEG under
+           GPU_ACCELERATE and Tegra acceleration under TEGRA_ACCELERATE, plus
+           these unconditional edits: the JPEG_LIB_VERSION check removed in
+           jcapimin.c and jdapimin.c; a caller-set out_color_space kept in
+           jdapimin.c; the stdio buffer held as a pointer instead of an inline
+           array in jdatadst.c and jdatasrc.c; #ifndef JPEG_LIB_VERSION,
+           acceleration state fields in the compress and decompress structs and
+           the jpeg_destroy_surface declaration in jpeglib.h; the jwrapper.h
+           include in seven files, <sys/time.h> in jcapistd.c and jdapistd.c
+           and jpegint.h in jdatasrc.c; an include guard in jpegint.h; extra
+           error codes in
+           jerror.h; jpeg_abort keeps marker_list in jcomapi.c; pointers
+           cleared after free in jmemansi.c. jpeglib.h also adds ANDROID_RGB
+           color spaces under ANDROID_RGB. jconfig.h is the configure output
+           generated from the libjpeg 8b jconfig.cfg, with the acceleration
+           defaults added.
+           Each changed file carries an "NVIDIA modifications" notice next to
+           its original IJG notice, which identifies the modified files as the
+           IJG license requires.
+           NVIDIA-authored jwrapper.h is BSD-3-Clause; Makefile and README.md
+           are Apache-2.0
+
+Component: gst-nvdsseimeta (libgstnvdsseimeta.so)
+Location:  src/gst-utils/gst-nvdsseimeta/ and includes/gstnvdsseimeta.h
+License:   BSD-3-Clause. Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES.
+           The Makefile is Apache-2.0.
