@@ -1,5 +1,6 @@
 /* GStreamer
  * Copyright (C) 2004 Thomas Vander Stichele <thomas@apestaart.org>
+ * SPDX-License-Identifier: LGPL-2.0-or-later
  *
  * gst-i18n-plugins.h: internationalization macros for the GStreamer plugins
  *

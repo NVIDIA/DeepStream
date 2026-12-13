@@ -9109,10 +9109,16 @@ License:   This software is based in part on the work of the Independent JPEG
            Group. libjpeg 9f, Copyright (C) 1991-2022 Thomas G. Lane, Guido
            Vollbeding; distributed under the IJG license in
            src/utils/nvds_lljpeg/README (included unaltered, as that license
-           requires) and LICENSE.libnvmm_jpeg.
+           requires).
            Every source file carries SPDX-License-Identifier: IJG. NVIDIA
            modifications (nvJPEG GPU acceleration under GPU_ACCELERATE) stay
            under the IJG license; each changed file carries an "NVIDIA
            modifications" copyright notice next to its original IJG notice,
            which identifies the modified files as the IJG license requires.
-           NVIDIA-authored jwrapper.h, Makefile and README.md are Apache-2.0
+           NVIDIA-authored jwrapper.h is BSD-3-Clause. Makefile and README.md
+           are Apache-2.0
+
+Component: gst-nvdsseimeta (libgstnvdsseimeta.so)
+Location:  src/gst-utils/gst-nvdsseimeta/ and includes/gstnvdsseimeta.h
+License:   BSD-3-Clause. Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES.
+           The Makefile is Apache-2.0.

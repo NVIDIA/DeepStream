@@ -29,8 +29,7 @@ packages. Links the BSP libraries `libnvbufsurface.so` and
 
 This software is based in part on the work of the Independent JPEG Group.
 The IJG terms are in [README](README) (the unmodified IJG README, which its
-license requires to accompany the source) and in
-[LICENSE.libnvmm_jpeg](LICENSE.libnvmm_jpeg).
+license requires to accompany the source).
 
 - Every source file carries `SPDX-License-Identifier: IJG`.
 - Unmodified IJG files keep only their IJG notice.
@@ -39,7 +38,7 @@ license requires to accompany the source) and in
   `GPU_ACCELERATE` in `jcapimin.c`, `jcapistd.c`, `jdapimin.c`, `jdapistd.c`,
   `jmemmgr.c` and `jpeglib.h`, plus smaller edits in other files that carry
   the NVIDIA header.
-- `jwrapper.h` is NVIDIA-authored and Apache-2.0 (used only by Tegra builds).
+- `jwrapper.h` is NVIDIA-authored and BSD-3-Clause (used only by Tegra builds).
 - The NVIDIA-authored `Makefile` and this README are Apache-2.0.
 
 Do not replace the per-file headers.

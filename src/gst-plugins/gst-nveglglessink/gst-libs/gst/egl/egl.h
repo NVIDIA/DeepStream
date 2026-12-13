@@ -1,4 +1,5 @@
 /*
+ * SPDX-License-Identifier: LGPL-2.0-only
  * GStreamer EGL Library 
  * Copyright (C) 2012 Collabora Ltd.
  *   @author: Sebastian Dröge <sebastian.droege@collabora.co.uk>

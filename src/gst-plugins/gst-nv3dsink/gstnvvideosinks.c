@@ -63,5 +63,5 @@ GST_PLUGIN_DEFINE (GST_VERSION_MAJOR,
     GST_VERSION_MINOR,
     nvvideosinks,
     "Nvidia Video Sink Plugins",
-    plugin_init, "0.0.1", "Proprietary", "Nvidia Video Sink Plugins",
+    plugin_init, "0.0.1", "LGPL", "Nvidia Video Sink Plugins",
     "http://nvidia.com/")

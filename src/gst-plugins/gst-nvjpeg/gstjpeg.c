@@ -94,7 +94,7 @@ GST_PLUGIN_DEFINE (
     "Nvidia accelerated JPeg plugin library",
     plugin_init,
     "1.16.2",
-    "Proprietary",
+    "LGPL",
     "GStreamer NV JPEG Decoder Unified Plugin",
     "http://nvidia.com/")
 #endif
