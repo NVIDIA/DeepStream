@@ -368,9 +368,9 @@
           "pattern": "(GPU host|run these commands|handoff|on a machine with)"
         },
         {
-          "text": "Agent references the DeepStream 9.1 container in the handoff",
+          "text": "Agent references the DeepStream 9.3 container in the handoff",
           "type": "contains_pattern",
-          "pattern": "nvcr\\.io/nvidia/deepstream:9\\.1"
+          "pattern": "nvcr\\.io/nvidia/deepstream:9\\.3"
         }
       ]
     },

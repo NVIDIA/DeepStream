@@ -45,7 +45,7 @@ before/after for your hardware.
 > so ground truth is preserved across the comparison; only `eval_engine --labels` differs
 > (stock COCO-80 for the baseline, the 6 fine-tuned labels after).
 
-All stages run in the DeepStream container (`nvcr.io/nvidia/deepstream:9.1-triton-multiarch`,
+All stages run in the DeepStream container (`ghcr.io/nvidia/deepstream:9.3-triton-multiarch`,
 `--gpus all --shm-size=16g`); GPU stages run **sequentially** (`gpu_guard.sh` before each). Paths
 below use `SK=.claude/skills/deepstream-eval-and-finetune` and the shared venv `build/.venv_train`.
 
@@ -55,7 +55,7 @@ From the working root, inside the container:
 
 ```bash
 docker run --rm --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-pcb/run.sh
 # -> reports/rtdetr_pcb_report.pdf
 ```

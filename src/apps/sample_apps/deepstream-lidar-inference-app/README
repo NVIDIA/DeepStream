@@ -104,7 +104,7 @@ For x86 platforms, This app must run inside deepstream-triton containers.
 Follow tags in  https://github.com/orgs/NVIDIA/packages/container/package/deepstream to get
 latest version.
 
-$ export DS_TRITON_IMG=ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+$ export DS_TRITON_IMG=ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 $ docker pull ${DS_TRITON_IMG}
 Note: for other latest version, switch to deepstream:x.x.x-triton. [x.x.x] stands for
 the version numbers.
@@ -154,7 +154,7 @@ Note: For x86 platforms, users must run the samples inside the container.
 ```
 # Application Configuration Semantics
 There are additional new sections introduced by the lidar inferencing app.
-please refer to https://docs.nvidia.com/deepstream/9.2/text/DS_3D_Lidar_Inference#deepstream-lidar-inference-app-ds3d-userapp-group-settings
+please refer to https://docs.nvidia.com/deepstream/9.3/text/DS_3D_Lidar_Inference#deepstream-lidar-inference-app-ds3d-userapp-group-settings
 
 ## Notice
 1. model will gives different num_boxes each time when testing the same file.

@@ -4,18 +4,18 @@ title: "Quickstart Guide"
 
 > **Building from the GitHub mono-repo?** If you installed DeepStream by running `bash build/build.sh` from the
 > [NVIDIA/DeepStream](https://github.com/NVIDIA/DeepStream) mono-repo, DeepStream is installed under
-> `/opt/nvidia/deepstream/deepstream-9.2/` and you can follow the steps below as written. For the build steps,
+> `/opt/nvidia/deepstream/deepstream-9.3/` and you can follow the steps below as written. For the build steps,
 > see [Install from the GitHub Mono-repo](/text/DS_Installation#install-from-the-github-mono-repo-build-from-source).
 
 <Note>
-This checkout targets DeepStream **9.2.1**. The x86 Docker recipes use Triton
-**26.10**, CUDA **13.4.3**, TensorRT **11.4.0.106** and cuDNN **9.27.0.42**.
-SBSA follows Jetson's Triton **26.04** Docker base, **2.68.0** client ZIP and
-TensorRT **11.4.1.31** repository overlay. Its declared compute targets match
-Jetson's JetPack **7.2.2+** targets: CUDA **13.2.2** and cuDNN **9.20.0.46**.
+This checkout targets DeepStream **9.3**. The x86 Docker recipes use Triton
+**26.11**, CUDA **13.5.0**, TensorRT **11.5.0.63** and cuDNN **9.28.0.42**.
+SBSA follows Jetson's Triton **26.11** Docker base, **2.75.0** client ZIP and
+TensorRT **11.5.0.63** repository overlay. Its declared compute targets match
+Jetson's JetPack **7.3+** targets: CUDA **13.5.0** and cuDNN **9.28.0.42**.
 The Docker recipes inherit CUDA/cuDNN from their bases; those exact installed
 patch versions and backend compatibility still need validation. See
-[Installation](/text/DS_Installation#deepstream-921-upgrade-targets) for the complete
+[Installation](/text/DS_Installation#deepstream-93-upgrade-targets) for the complete
 target matrix and Jetson device eligibility. These are configured upgrade
 targets, not a claim of completed platform qualification or newly published
 container tags.
@@ -50,7 +50,7 @@ You should run these commands before running DeepStream application.
 
 1. Navigate to the configs/deepstream-app directory on the development kit.
 
-   $ cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app
+   $ cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app
 
 2. Enter the following command to run the reference application:
 
@@ -93,7 +93,7 @@ l. `source2_dewarper_test.txt`
 </Note>
 
 <Note>
-* You can find sample configuration files under `/opt/nvidia/deepstream/deepstream-9.2/samples` directory. Enter this command to see application usage:
+* You can find sample configuration files under `/opt/nvidia/deepstream/deepstream-9.3/samples` directory. Enter this command to see application usage:
 
 ```
 $ deepstream-app --help
@@ -140,7 +140,7 @@ This section explains how to use DeepStream SDK on a x86 machine.
 
 - Navigate to the configs/deepstream-app directory on the development kit.
 
-   $ cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app
+   $ cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app
 
 - Enter the following command to run the reference application:
 
@@ -185,7 +185,7 @@ Config files that can be run with deepstream-app:
 $ sudo deepstream-app -c <path_to_config_file>
 ```
 
-* You can find sample configuration files under `/opt/nvidia/deepstream/deepstream-9.2/samples` directory. Enter this command to see application usage:
+* You can find sample configuration files under `/opt/nvidia/deepstream/deepstream-9.3/samples` directory. Enter this command to see application usage:
 
 ```
 $ deepstream-app --help
@@ -245,7 +245,7 @@ In case of absence of an X server, DeepStream reference applications provide an 
    is stored in a registry. Set `DS_X86_IMAGE` to its tag or digest.
 
 ```bash
-: "${DS_X86_IMAGE:?Set a reviewed DeepStream 9.2.1 x86 Triton image reference}"
+: "${DS_X86_IMAGE:?Set a reviewed DeepStream 9.3 x86 Triton image reference}"
 docker pull "$DS_X86_IMAGE"
 ```
 
@@ -256,8 +256,8 @@ docker run --gpus "device=0" -it --rm -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLA
 ```
 
 <Note>
-* The x86 recipe uses matching AMD64 `26.10-py3` server and `26.10-py3-sdk`
-  client stages (Triton 2.74.0, Ubuntu 24.04 / Python 3.12). The raw Triton base
+* The x86 recipe uses matching AMD64 `26.11-py3` server and `26.11-py3-sdk`
+  client stages (Triton 2.75.0, Ubuntu 24.04 / Python 3.12). The raw Triton base
   image does not itself contain DeepStream. Existing published `9.2-*` tags
   must not be assumed to contain this upgraded stack.
 
@@ -271,7 +271,7 @@ docker run --gpus "device=0" -it --rm -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLA
    `DS_SBSA_IMAGE` to its tag or digest, then pull it if needed.
 
 ```bash
-: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.2.1 SBSA Triton image reference}"
+: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.3 SBSA Triton image reference}"
 docker pull "$DS_SBSA_IMAGE"
 ```
 
@@ -284,10 +284,10 @@ sudo docker run -it --rm --runtime=nvidia --network=host -e NVIDIA_DRIVER_CAPABI
 <Note>
 * `--privileged` is omitted above; add it only if the container needs access to all host devices or low-level driver operations. It grants near-root host access, so on shared or production systems prefer `--device` / `--cap-add` instead.
 
-* The SBSA recipe follows Jetson's ARM64 `26.04-py3` base, 2.68.0 client ZIP
-  and TensorRT 11.4.1.31 repository overlay, with genuine SBSA VPI 4.1.6 inputs
+* The SBSA recipe follows Jetson's ARM64 `26.11-py3` base, 2.75.0 client ZIP
+  and TensorRT 11.5.0.63 repository overlay, with genuine SBSA VPI 4.1.10 inputs
   and its own OpenRM/media providers. CUDA and cuDNN are inherited from the base;
-  the declared CUDA 13.2.2/cuDNN 9.20.0.46 build targets are not verified installed
+  the declared CUDA 13.5.0/cuDNN 9.28.0.42 build targets are not verified installed
   patch versions. Validate the retained Triton backends with the TensorRT overlay
   on the target.
 
@@ -300,11 +300,11 @@ sudo docker run -it --rm --runtime=nvidia --network=host -e NVIDIA_DRIVER_CAPABI
 
 Build the Jetson Triton image using this checkout's
 `deepstream_dockers/jetson_dockerfiles/Dockerfile_Jetson_Devel`. It selects
-`nvcr.io/nvidia/tritonserver:26.04-py3`, the matching 2.68.0 aarch64 client ZIP
-and pinned TensorRT `11.4.1.31-1+cuda13.4` repository packages. SBSA follows that
+`nvcr.io/nvidia/tritonserver:26.11-py3`, the matching 2.75.0 aarch64 client ZIP
+and pinned TensorRT `11.5.0.63-1+cuda13.5` repository packages. SBSA follows that
 compute recipe while retaining its own platform providers. The separate Jetson
-run recipe uses a CUDA 13.2.1 cuDNN runtime base and does not add Triton. See
-[Docker Containers](/text/DS_docker_containers#deepstream-921-upgrade-recipes).
+run recipe uses a CUDA 13.5.0 cuDNN runtime base and does not add Triton. See
+[Docker Containers](/text/DS_docker_containers#deepstream-93-upgrade-recipes).
 
 No new public Jetson image tag is assumed here. The Docker path does not run the
 native backend installer. Its retained Triton backends require validation with
@@ -313,18 +313,18 @@ the TensorRT overlay on the target.
 For an optional native archive installation, the **monorepo**
 `scripts/triton_backend_setup.sh` requires explicit matching `TRITON_PKG_PATH`
 and `TRITON_CLIENT_SDK_PKG_PATH` ZIP URLs. Native Jetson requires release
-**2.74.0 (26.10)**, with `/v2.74.0/` in both URLs; older or mismatched pairs
+**2.75.0 (26.11)**, with `/v2.75.0/` in both URLs; older or mismatched pairs
 are rejected before installation. Jetson still needs a provider qualified for
-its JetPack7.2.2/CUDA13.2.2/TRT11.4.1 stack, not stock SBSA binaries. There is no
-26.04 fallback. The unchanged legacy IGX/TRT10 path retains its explicit matching
-pair policy rather than being forced onto 2.74. Installing selected archives does
+its JetPack7.3/CUDA13.5.0/TRT11.5.0 stack, not stock SBSA binaries. There is no
+older fallback. IGX follows the same Jetson matching
+pair policy. Installing selected archives does
 not qualify their compatibility. Forward both URL variables explicitly through
 `sudo env`, as shown in the repository README. Its backend directory is
 `/opt/tritonserver/backends`. Follow the selected provider's layout when setting
 `model_repo.backend_dir` in an inference configuration.
 
 SBSA remains container-only: the helper refuses native installation. Its
-`--check-only` selection uses 2.68.0 (26.04) rather than the native Jetson policy.
+`--check-only` selection uses the same 2.75.0 (26.11) release.
 
 ### Single process
 

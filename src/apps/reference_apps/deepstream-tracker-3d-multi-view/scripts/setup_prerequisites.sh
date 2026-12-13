@@ -49,7 +49,7 @@ log_error() {
 }
 
 # Global variables
-export DEEPSTREAM_IMAGE="${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.2-triton-multiarch}"
+export DEEPSTREAM_IMAGE="${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}"
 MV3DT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DS_DIR="${DS_DIR:-$(git -C "$MV3DT_DIR" rev-parse --show-toplevel)}"
 BASE_DIR=${BASE_DIR:-$HOME}
@@ -108,11 +108,11 @@ check_gpu() {
             local driver_version=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader,nounits | head -1)
             local major_version=$(echo "$driver_version" | cut -d'.' -f1)
             
-            if [[ $major_version -ge 580 ]]; then
+            if [[ $major_version -ge 620 ]]; then
                 log_success "NVIDIA GPU detected with driver version: $driver_version"
                 return 0
             else
-                log_error "NVIDIA driver version $driver_version is too old (need 580+ series)"
+                log_error "NVIDIA driver version $driver_version is too old (need 620+ series)"
                 return 1
             fi
         else
@@ -123,7 +123,7 @@ check_gpu() {
     fi
     
     log_error "NVIDIA GPU or drivers not properly installed"
-    log_info "Please install NVIDIA drivers (version 580.xx or 590.xx) and try again"
+    log_info "Please install NVIDIA drivers (version 620.xx) and try again"
     log_info "Visit: https://docs.nvidia.com/cuda/cuda-installation-guide-linux/"
     return 1
 }

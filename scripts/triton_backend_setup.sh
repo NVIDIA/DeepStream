@@ -19,8 +19,8 @@ set -u
 set -o pipefail
 
 # Release selection is not platform qualification. An AArch64 early-access ZIP
-# is not automatically a JetPack7.2.2/TRT11.4.1 provider.
-readonly TRITON_REQUIRED_VERSION=2.74.0
+# is not automatically a JetPack7.3/TRT11.5.0 provider.
+readonly TRITON_REQUIRED_VERSION=2.75.0
 TRITON_VERSION=$TRITON_REQUIRED_VERSION
 TRITON_EXPECTED_TRT=11
 TRITON_PKG_PATH=${TRITON_PKG_PATH:-}
@@ -32,11 +32,11 @@ fail() { echo "Error: $*" >&2; exit 1; }
 
 case "${1:-}" in
     --help)
-        echo "Jetson Triton26.10/${TRITON_REQUIRED_VERSION} native setup; exact JetPack qualification is pending."
+        echo "Jetson Triton26.11/${TRITON_REQUIRED_VERSION} native setup; exact JetPack qualification is pending."
         echo "Set TRITON_PKG_PATH and TRITON_CLIENT_SDK_PKG_PATH to reviewed matching HTTPS ZIP URLs."
         echo "Jetson URLs must contain /v${TRITON_REQUIRED_VERSION}/; no default or older fallback is selected."
         echo "DEEPSTREAM_VARIANT=igx uses the Jetson Triton and TensorRT 11 selection."
-        echo "SBSA/DGX Spark uses Triton26.04/2.68.0 in containers; native apply is refused."
+        echo "SBSA/DGX Spark uses Triton26.11/2.75.0 in containers; native apply is refused."
         echo "--check-only checks URL selection only, without downloads or system changes."
         echo "Provision the matching platform dependencies and stop DeepStream/Triton before installation."
         exit 0 ;;
@@ -64,7 +64,7 @@ fi
 
 TRITON_SELECTION_VERSION=$TRITON_REQUIRED_VERSION
 if [[ "$TRITON_SETUP_VARIANT" == sbsa ]]; then
-    TRITON_SELECTION_VERSION=2.68.0
+    TRITON_SELECTION_VERSION=2.75.0
 fi
 
 for selection in TRITON_PKG_PATH TRITON_CLIENT_SDK_PKG_PATH; do
@@ -97,7 +97,7 @@ for dependency in python3 wget readelf ldd ldconfig gst-inspect-1.0; do
 done
 
 # Never build legacy OpenSSL/Boost, add CUDA repositories or pin an older DCGM
-# here. A qualified 26.10 provider needs its own matching dependency closure.
+# here. A qualified 26.11 provider needs its own matching dependency closure.
 TRITON_DOWNLOADS=$(mktemp -d /tmp/deepstream-triton-${TRITON_VERSION}.XXXXXX)
 replacement=
 complete=0

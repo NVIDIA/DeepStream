@@ -884,7 +884,7 @@ def route_model(
     postprocess = str(meta.get("postprocess", "native" if resolved_task == "classification" else "custom"))
     nvdspostprocess = _boolean(meta.get("nvdspostprocess", False), "nvdspostprocess")
     if nvdspostprocess and resolved_task not in {"detection", "classification"}:
-        warnings.append("DeepStream 9.1 nvdspostprocess native task coverage is detection/classification; use a custom/app postprocessor for this task")
+        warnings.append("DeepStream 9.3 nvdspostprocess native task coverage is detection/classification; use a custom/app postprocessor for this task")
 
     environment = _string_mapping(meta.get("environment"), "environment")
     environment_snapshot = str(meta.get("environment_snapshot", ""))

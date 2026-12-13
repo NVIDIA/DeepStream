@@ -2,40 +2,40 @@
 title: "Docker Containers"
 ---
 
-DeepStream 9.2 provides Docker containers for dGPU on x86 and ARM platforms (like SBSA, GH200, GB200, DGX Spark etc.,) and Jetson platforms. These containers provide a convenient, out-of-the-box way to deploy DeepStream applications by packaging all associated dependencies within the container. The associated Docker images are distributed through the [DeepStream package on GitHub Container Registry (GHCR)](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) under the `ghcr.io/nvidia/deepstream` image namespace. They use the `nvidia-docker` package, which enables access to the required GPU resources from containers. This section describes the features supported by the DeepStream Docker container for dGPU on both x86 and ARM and Jetson platforms.
+DeepStream 9.3 provides Docker containers for dGPU on x86 and ARM platforms (like SBSA, GH200, GB200, DGX Spark etc.,) and Jetson platforms. These containers provide a convenient, out-of-the-box way to deploy DeepStream applications by packaging all associated dependencies within the container. The associated Docker images are distributed through the [DeepStream package on GitHub Container Registry (GHCR)](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) under the `ghcr.io/nvidia/deepstream` image namespace. They use the `nvidia-docker` package, which enables access to the required GPU resources from containers. This section describes the features supported by the DeepStream Docker container for dGPU on both x86 and ARM and Jetson platforms.
 
-## DeepStream 9.2.1 upgrade recipes
+## DeepStream 9.3 upgrade recipes
 
-This checkout contains **9.2.1 candidate recipes**, distinct from the published
-9.2 container tags listed later on this page. The Dockerfiles assemble a matching
+This checkout contains **9.3 candidate recipes**, distinct from the published
+9.3 container tags listed later on this page. The Dockerfiles assemble a matching
 SDK tarball; they do not compile SDK sources or upgrade an older SDK payload.
 
 | Platform | Recipe / base input | CUDA | TensorRT | cuDNN |
 | --- | --- | --- | --- | --- |
-| x86 Triton | `Dockerfile_triton_x86`; matching AMD64 `26.10-py3` / `26.10-py3-sdk` | 13.4.3 | 11.4.0.106 | 9.27.0.42 |
-| x86 samples | `Dockerfile_samples_x86`; CUDA 13.4.3 runtime, Ubuntu 24.04 | 13.4.3 | 11.4.0.106 | 9.27.0.42 |
-| Generic SBSA / DGX Spark | `Dockerfile_SBSA_Triton`; ARM64 `26.04-py3`, 2.68.0 client ZIP and Jetson TensorRT repository overlay | 13.2.2 | 11.4.1.31 | 9.20.0.46 |
-| Jetson AGX Orin / Thor | `Dockerfile_Jetson_Devel`; `26.04-py3`, 2.68.0 client ZIP and TensorRT repository overlay | 13.2.2 | 11.4.1.31 | 9.20.0.46 |
+| x86 Triton | `Dockerfile_triton_x86`; matching AMD64 `26.11-py3` / `26.11-py3-sdk` | 13.5.0 | 11.5.0.63 | 9.28.0.42 |
+| x86 samples | `Dockerfile_samples_x86`; CUDA 13.5.0 runtime, Ubuntu 24.04 | 13.5.0 | 11.5.0.63 | 9.28.0.42 |
+| Generic SBSA / DGX Spark | `Dockerfile_SBSA_Triton`; ARM64 `26.11-py3`, 2.75.0 client ZIP and Jetson TensorRT repository overlay | 13.5.0 | 11.5.0.63 | 9.28.0.42 |
+| Jetson AGX Orin / Thor | `Dockerfile_Jetson_Devel`; `26.11-py3`, 2.75.0 client ZIP and TensorRT repository overlay | 13.5.0 | 11.5.0.63 | 9.28.0.42 |
 
 The x86 and SBSA Triton bases are under `nvcr.io/nvidia/tritonserver`. A raw Triton
 image does not contain the DeepStream SDK. The samples recipe installs pinned
 TensorRT/cuDNN packages; the x86 Triton recipe retains the base's matching backend
-stack instead of swapping TensorRT beneath it. x86 keeps VPI 4.1.3; ARM targets
-VPI 4.1.6. The SBSA recipe validates genuine ARM64 SBSA VPI runtime/development
-packages at 4.1.6; Jetson or native x86 packages are not interchangeable.
+stack instead of swapping TensorRT beneath it. x86 and ARM target
+VPI 4.1.10. The SBSA recipe validates genuine ARM64 SBSA VPI runtime/development
+packages at 4.1.10; Jetson or native x86 packages are not interchangeable.
 
-SBSA follows the Jetson devel recipe: `26.04-py3`, the 2.68.0 aarch64 client ZIP
-and the pinned TensorRT `11.4.1.31-1+cuda13.4` repository packages. It does not use
-a `26.10-py3-sdk` stage or build replacement Triton backends. The CUDA and cuDNN
+SBSA follows the Jetson devel recipe: `26.11-py3`, the 2.75.0 aarch64 client ZIP
+and the pinned TensorRT `11.5.0.63-1+cuda13.5` repository packages. It does not use
+a `26.11-py3-sdk` stage or build replacement Triton backends. The CUDA and cuDNN
 table entries are declared source/package targets; both recipes inherit those
 libraries from their base. The Dockerfiles do not establish that the installed
-patch versions are exactly CUDA 13.2.2 and cuDNN 9.20.0.46. The TensorRT package
+patch versions are exactly CUDA 13.5.0 and cuDNN 9.28.0.42. The TensorRT package
 suffix does not select the CUDA toolkit. The retained Triton backends still
 require validation with the TensorRT overlay on the target.
 
-The separate Jetson run recipe uses a CUDA 13.2.1 cuDNN runtime base and the same
+The separate Jetson run recipe uses a CUDA 13.5.0 cuDNN runtime base and the same
 TensorRT package pins; it does not add Triton. The native Jetson archive helper
-has a separate reviewed 26.10 provider policy. It does not run in either Docker
+has a separate reviewed 26.11 provider policy. It does not run in either Docker
 recipe, and native SBSA backend installation is refused. The SBSA image retains
 its own OpenRM/media providers and must be used on its intended platform.
 
@@ -47,14 +47,14 @@ DeepStream image tag or digest when following the
 [Quickstart](/text/DS_Quickstart#deepstream-triton-inference-server-usage-guidelines).
 No new published image tag or completed all-platform qualification is claimed
 by these configured targets. Host driver/BSP compatibility and runtime tests
-remain necessary. See the [installation matrix](/text/DS_Installation#deepstream-921-upgrade-targets).
+remain necessary. See the [installation matrix](/text/DS_Installation#deepstream-93-upgrade-targets).
 
 <Note>
-The DeepStream 9.2 containers for dGPU on x86, ARM SBSA/DGX Spark and Jetson are distinct, so you must get the right image for your platform.
+The DeepStream 9.3 containers for dGPU on x86, ARM SBSA/DGX Spark and Jetson are distinct, so you must get the right image for your platform.
 </Note>
 
 <Note>
-With DS 9.2, DeepStream docker containers do not package libraries necessary for certain multimedia operations like audio data parsing, CPU decode, and CPU encode.
+With DS 9.3, DeepStream docker containers do not package libraries necessary for certain multimedia operations like audio data parsing, CPU decode, and CPU encode.
 This change could affect processing certain video streams/files like mp4 that include audio track.
 Run the below script inside the docker images to install additional packages (e.g. `gstreamer1.0-libav`, `gstreamer1.0-plugins-good`, `gstreamer1.0-plugins-bad`, `gstreamer1.0-plugins-ugly` as required) that might be necessary to use all of the DeepStreamSDK features:
 `/opt/nvidia/deepstream/deepstream/user_additional_install.sh`
@@ -80,7 +80,7 @@ Run the below script inside the docker images to install additional packages (e.
 3. For the upgrade, select the reviewed image produced by the matching monorepo
    recipe. For the older published baseline, select the platform-specific
    `ghcr.io/nvidia/deepstream` tag from the labelled tables below. Those existing
-   tags must not be assumed to contain the 9.2.1 stack.
+   tags must not be assumed to contain the 9.3 stack.
 
 Sample commands to run a docker container:
 
@@ -98,30 +98,30 @@ $ docker run -it --rm --network=host --gpus all -e DISPLAY=$DISPLAY --device /de
 The published **9.2 baseline** images described in this section are distributed
 through the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream).
 Use the upgrade recipes above for the new stack; the example tags here are not
-new 9.2.1 publications. Both the dGPU and Jetson published images use the same
+new 9.3 publications. Both the dGPU and Jetson published images use the same
 `ghcr.io/nvidia/deepstream` namespace.
-Unlike the container in DeepStream 3.0, the dGPU DeepStream 9.2 container supports DeepStream application development within the container. It contains the same build tools and development libraries as the DeepStream 9.2 SDK.
-In a typical scenario, you build, execute and debug a DeepStream application within the DeepStream container. Once your application is ready, you can use the DeepStream 9.2 container as a base image to create your own Docker container holding your application files (binaries, libraries, models, configuration file, etc.,). Here is an example snippet of `Dockerfile` for creating your own Docker container:
+Unlike the container in DeepStream 3.0, the dGPU DeepStream 9.3 container supports DeepStream application development within the container. It contains the same build tools and development libraries as the DeepStream 9.3 SDK.
+In a typical scenario, you build, execute and debug a DeepStream application within the DeepStream container. Once your application is ready, you can use the DeepStream 9.3 container as a base image to create your own Docker container holding your application files (binaries, libraries, models, configuration file, etc.,). Here is an example snippet of `Dockerfile` for creating your own Docker container:
 
 ```
-FROM ghcr.io/nvidia/deepstream:9.2-<container type>
+FROM ghcr.io/nvidia/deepstream:9.3-<container type>
 COPY myapp  /root/apps/myapp
 # To get video driver libraries at runtime (libnvidia-encode.so/libnvcuvid.so)
 ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video
 ```
 
-This `Dockerfile` copies your application (from directory `myapp`) into the container path `/root/apps/myapp`. Ensure that the DeepStream 9.2 image name, platform suffix, and tag are accurate.
+This `Dockerfile` copies your application (from directory `myapp`) into the container path `/root/apps/myapp`. Ensure that the DeepStream 9.3 image name, platform suffix, and tag are accurate.
 
-Table below lists the docker containers for dGPU released with DeepStream 9.2:
+Table below lists the docker containers for dGPU released with DeepStream 9.3:
 
 **Docker Containers for dGPU**
 
 | Container | Container pull commands |
 | --- | --- |
-| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications | `docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
-| DeepStream samples docker (contains the runtime libraries, GStreamer plugins, reference applications and sample streams, models and configs) | `docker pull ghcr.io/nvidia/deepstream:9.2-samples-multiarch` |
+| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
+| DeepStream samples docker (contains the runtime libraries, GStreamer plugins, reference applications and sample streams, models and configs) | `docker pull ghcr.io/nvidia/deepstream:9.3-samples-multiarch` |
 
-See the `DeepStream 9.2 Release Notes` for current container registry information.
+See the `DeepStream 9.3 Release Notes` for current container registry information.
 
 <Note>
 See the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) for the current dGPU container images.
@@ -130,9 +130,9 @@ See the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/con
 ## A Docker Container for Jetson
 
 This section's image tags describe the **published 9.2 baseline**. For the
-9.2.1 upgrade, use the separate JetPack 7.2.2+ providers and recipes above.
+9.3 upgrade, use the separate JetPack 7.3+ providers and recipes above.
 
-As of JetPack release 4.2.1, [NVIDIA Container Runtime](https://github.com/NVIDIA/nvidia-docker/wiki/NVIDIA-Container-Runtime-on-Jetson) for Jetson has been added, enabling you to run GPU-enabled containers on Jetson devices. Using this capability, DeepStream 9.2 can be run inside containers on Jetson devices using Docker images from `ghcr.io/nvidia/deepstream`.
+As of JetPack release 4.2.1, [NVIDIA Container Runtime](https://github.com/NVIDIA/nvidia-docker/wiki/NVIDIA-Container-Runtime-on-Jetson) for Jetson has been added, enabling you to run GPU-enabled containers on Jetson devices. Using this capability, DeepStream 9.3 can be run inside containers on Jetson devices using Docker images from `ghcr.io/nvidia/deepstream`.
 Pull and run the appropriate container image from `ghcr.io/nvidia/deepstream`.
 The DeepStream container no longer expects CUDA, TensorRT to be installed on the Jetson device, because it is included within the container image.
 Make sure that the BSP is installed using JetPack and nvidia-container tools installed from Jetpack or apt server (See instructions below) on your Jetson prior to launching the DeepStream container.
@@ -141,20 +141,20 @@ For development with the upgrade, use the monorepo's explicit Jetson devel
 recipe and a compatible SDK provider. A workstation Docker build requires
 native ARM64 execution or separately configured emulation; it does not turn the
 runtime Dockerfile into an SDK source cross-compiler.
-The table below lists the docker containers for Jetson released with DeepStream 9.2:
+The table below lists the docker containers for Jetson released with DeepStream 9.3:
 
 **Docker Containers for Jetson**
 
 | Container | Container pull commands |
 | --- | --- |
-| DeepStream samples docker<br />(contains the runtime libraries, GStreamer plugins, reference applications and sample streams, models and configs) | `docker pull ghcr.io/nvidia/deepstream:9.2-samples-multiarch` |
-| DeepStream Triton docker<br />(contains contents of the samples docker plus devel libraries and Triton Inference Server backends) | `docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
+| DeepStream samples docker<br />(contains the runtime libraries, GStreamer plugins, reference applications and sample streams, models and configs) | `docker pull ghcr.io/nvidia/deepstream:9.3-samples-multiarch` |
+| DeepStream Triton docker<br />(contains contents of the samples docker plus devel libraries and Triton Inference Server backends) | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 
 <Note>
 For the Jetson Triton Container an error message is printed "Failed to detect NVIDIA driver version" when running the docker. No impact on functionality is observed currently.
 </Note>
 
-See the `DeepStream 9.2 Release Notes` for current container registry information.
+See the `DeepStream 9.3 Release Notes` for current container registry information.
 
 <Note>
 See the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) for the current Jetson container images.
@@ -167,27 +167,27 @@ the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/contain
 For the upgrade, build or select the reviewed SBSA image described above. The
 published dGPU on ARM image is `ghcr.io/nvidia/deepstream:<version>-triton-sbsa-dgx-spark`;
 Jetson images use the same namespace with separate platform requirements.
-Unlike the container in DeepStream 3.0, the dGPU DeepStream 9.2 container supports DeepStream application development within the container. It contains the same build tools and development libraries as the DeepStream 9.2 SDK.
-In a typical scenario, you build, execute and debug a DeepStream application within the DeepStream container. Once your application is ready, you can use the DeepStream 9.2 container as a base image to create your own Docker container holding your application files (binaries, libraries, models, configuration file, etc.,). Here is an example snippet of `Dockerfile` for creating your own Docker container:
+Unlike the container in DeepStream 3.0, the dGPU DeepStream 9.3 container supports DeepStream application development within the container. It contains the same build tools and development libraries as the DeepStream 9.3 SDK.
+In a typical scenario, you build, execute and debug a DeepStream application within the DeepStream container. Once your application is ready, you can use the DeepStream 9.3 container as a base image to create your own Docker container holding your application files (binaries, libraries, models, configuration file, etc.,). Here is an example snippet of `Dockerfile` for creating your own Docker container:
 
 ```
-FROM ghcr.io/nvidia/deepstream:9.2-<container type>
+FROM ghcr.io/nvidia/deepstream:9.3-<container type>
 COPY myapp  /root/apps/myapp
 # To get video driver libraries at runtime (libnvidia-encode.so/libnvcuvid.so)
 ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video
 ```
 
-This `Dockerfile` copies your application (from directory `myapp`) into the container path `/root/apps/myapp`. Ensure that the DeepStream 9.2 image name, platform suffix, and tag are accurate.
+This `Dockerfile` copies your application (from directory `myapp`) into the container path `/root/apps/myapp`. Ensure that the DeepStream 9.3 image name, platform suffix, and tag are accurate.
 
-Table below lists the docker containers for dGPU on ARM released with DeepStream 9.2:
+Table below lists the docker containers for dGPU on ARM released with DeepStream 9.3:
 
 **Docker Containers for dGPU on ARM**
 
 | Container | Container pull commands |
 | --- | --- |
-| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications | `docker pull ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark` |
+| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` |
 
-See the `DeepStream 9.2 Release Notes` for current container registry information.
+See the `DeepStream 9.3 Release Notes` for current container registry information.
 
 <Note>
 See the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) for the current dGPU on ARM (SBSA) container images.
@@ -195,13 +195,13 @@ See the [DeepStream package on GHCR](https://github.com/orgs/NVIDIA/packages/con
 
 ## A Docker Container for DGX Spark
 
-The image tags below describe the **published 9.2 baseline**. The 9.2.1 candidate
+The image tags below describe the **published 9.2 baseline**. The 9.3 candidate
 uses the upgraded SBSA recipe above and still needs DGX Spark validation.
 
 [NVIDIA DGX Spark](https://www.nvidia.com/en-us/products/workstations/dgx-spark/) is an
 aarch64-based desktop AI system running Ubuntu, powered by an integrated NVIDIA GPU.
 
-DeepStream 9.2 on DGX Spark is delivered through a dedicated SBSA-class Triton
+DeepStream 9.3 on DGX Spark is delivered through a dedicated SBSA-class Triton
 container image distributed through `ghcr.io/nvidia/deepstream`. Like other dGPU DeepStream containers, it supports
 full application development (build tools and development libraries are included),
 so you can build, run, and debug DeepStream applications directly inside the container.
@@ -218,7 +218,7 @@ configuration files, etc.). Here is an example snippet of `Dockerfile` for creat
 your own Docker container:
 
 ```
-FROM ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark
+FROM ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark
 COPY myapp  /root/apps/myapp
 # To get video driver libraries at runtime (libnvidia-encode.so/libnvcuvid.so)
 ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video
@@ -227,29 +227,29 @@ ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video
 Sample commands to pull and run the DGX Spark container:
 
 ```
-docker pull ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark
 sudo docker run -it --rm --runtime=nvidia --network=host \
     -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,video,graphics \
     --gpus all \
     -e DISPLAY=:0 \
     -v /tmp/.X11-unix:/tmp/.X11-unix \
     -v /etc/X11:/etc/X11 \
-    ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark
+    ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark
 ```
 
 <Note>
 `--privileged` is omitted above; add it only if the container needs access to all host devices or low-level driver operations. It grants near-root host access, so on shared or production systems prefer `--device` / `--cap-add` instead.
 </Note>
 
-Table below lists the docker containers for DGX Spark released with DeepStream 9.2:
+Table below lists the docker containers for DGX Spark released with DeepStream 9.3:
 
 **Docker Containers for DGX Spark**
 
 | Container | Container pull commands |
 | --- | --- |
-| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications on DGX Spark | `docker pull ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark` |
+| Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications on DGX Spark | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` |
 
-See the `DeepStream 9.2 Release Notes` for current container registry information,
+See the `DeepStream 9.3 Release Notes` for current container registry information,
 DGX Spark-specific limitations, and known issues.
 
 <Note>
@@ -266,7 +266,7 @@ See the [DeepStream Dockerfile Guide](https://github.com/NVIDIA/DeepStream/tree/
 ### Historical container changes (DS 6.1.1–6.3)
 
 The following notes explain earlier releases; the JetPack 5.x restrictions here
-are not installation instructions for the 9.2.1 target.
+are not installation instructions for the 9.3 target.
 
 Since Jetpack 5.0.2, NVIDIA Container Runtime no longer mounts user level libraries like CUDA, cuDNN and TensorRT from the host. These will instead be installed inside the containers.
 
@@ -280,7 +280,7 @@ Since Jetpack 5.0.2, NVIDIA Container Runtime no longer mounts user level librar
 
 ## Minimal Jetson host setup
 
-For the upgrade, install the matching JetPack 7.2.2+ BSP and NVIDIA Container
+For the upgrade, install the matching JetPack 7.3+ BSP and NVIDIA Container
 Toolkit for the selected eligible device. Keep BSP and runtime packages matched
 to that JetPack release. Follow the [NVIDIA Container Toolkit installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 and the JetPack instructions for your device rather than using an older generic

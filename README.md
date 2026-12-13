@@ -8,7 +8,7 @@ DeepStream is published as a unified GitHub repository; sources are to be used u
 
 # Overview
 
-This repository contains the complete source code for DeepStream 9.2.
+This repository contains the complete source code for DeepStream 9.3.
 
 **Components** ([`src/`](src/README.md)):
 - [`src/gst-plugins/`](src/README.md#gstreamer-plugins) — DeepStream GStreamer plugin sources
@@ -49,7 +49,7 @@ The Brev launchable workflow is available in [`deploy/brev/`](deploy/brev/README
 
 Before building, ensure the following prerequisites are installed:
 
-- **NVIDIA compute stack** — driver, CUDA, cuDNN, and TensorRT at the versions listed below. See the [DeepStream SDK Installation Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation).
+- **NVIDIA compute stack** — driver, CUDA, cuDNN, and TensorRT at the versions listed below. See the [DeepStream SDK Installation Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation).
 - **DeepStream 9.2 proprietary runtime** — the prebuilt libraries and sample data are published as GitHub Release assets. `bash build/build.sh` automatically downloads the packages into `artifacts/` before the build process starts.
 
   > **Note:** After a successful build, `artifacts/` is removed automatically. Pass `--keep-assets` to retain them.
@@ -66,7 +66,7 @@ sudo apt-get install git-lfs && git lfs install
 git clone --recurse-submodules https://github.com/NVIDIA/DeepStream.git && cd DeepStream
 ```
 
-See **[build/BUILD.md](build/BUILD.md)** for full build instructions, including system package dependencies (x86, aarch64, SBSA / DGX Spark), `build/build.sh` usage and environment variables (`CUDA_VER`, `NVDS_VERSION`, `INSTALL_METHOD`), and build output locations under `/opt/nvidia/deepstream/deepstream-9.2/`.
+See **[build/BUILD.md](build/BUILD.md)** for full build instructions, including system package dependencies (x86, aarch64, SBSA / DGX Spark), `build/build.sh` usage and environment variables (`CUDA_VER`, `NVDS_VERSION`, `INSTALL_METHOD`), and build output locations under `/opt/nvidia/deepstream/deepstream-9.3/`.
 
 See [`src/README.md`](src/README.md) for component-specific READMEs, prerequisites, and platform limitations (on SBSA / DGX Spark only the source-available components are built), and [`CHANGELOG.md`](CHANGELOG.md) for the complete 9.2.0 release notes.
 
@@ -74,34 +74,34 @@ See [`src/README.md`](src/README.md) for component-specific READMEs, prerequisit
 
 For the TensorRT 11 upgrade targets and packaging an existing complete SDK
 runtime with these sources, see [the upgrade build workflow](build/BUILD.md#tensorrt-11-upgrade-branch).
-This branch defaults source builds and packages to **9.2.1**, retaining the
-`deepstream-9.2` install directory. Published asset versions below are unchanged.
+This branch defaults source builds and packages to **9.3.0**, using the
+`deepstream-9.3` install directory. Published asset versions below are unchanged.
 The published baseline below is not qualification of the upgrade branch.
 
 The local upgrade branch selects these separate compute-stack targets:
 
 | Target | CUDA | TensorRT | cuDNN | VPI |
 |---|---|---|---|---|
-| x86 dGPU | 13.4 | 11.4.0.106 | 9.27.0.42 | 4.1.4 |
-| SBSA | 13.2 | 11.4.1.31 | 9.20.0.46 | 4.1.6 |
-| Jetson, JetPack 7.2.2 | 13.2 | 11.4.1.31 | 9.20.0.46 | 4.1.6 |
+| x86 dGPU | 13.5 | 11.5.0.63 | 9.28.0.42 | 4.1.10 |
+| SBSA | 13.5 | 11.5.0.63 | 9.28.0.42 | 4.1.10 |
+| Jetson, JetPack 7.3 | 13.5 | 11.5.0.63 | 9.28.0.42 | 4.1.10 |
 
-The x86 driver is **620.70.06**. Its `nvidia-smi` CUDA UMD **13.5** reading
-describes driver capability, not the CUDA **13.4** toolkit. Jetson and SBSA use
-driver **595.113** and CUDA **13.2**. IGX uses driver **595.78** and the Jetson
+The x86 driver is **620.70.08**. Its `nvidia-smi` CUDA UMD **13.5** reading
+describes driver capability, not the CUDA **13.5** toolkit. Jetson and SBSA use
+driver **620.82** and CUDA **13.5**. IGX uses driver **620.82** and the Jetson
 CUDA, cuDNN and TensorRT versions.
 
 These are build targets, not completed platform qualification. Explicit CUDA/TensorRT overrides require
 matching development and runtime inputs. Provision the matching Triton client SDK
 as described in [the build guide](build/BUILD.md); the build does not pull Docker
 images automatically. For optional container creation, x86 uses matching
-Triton 26.10 runtime/client-SDK images. SBSA uses the same staging steps in
+Triton 26.11 runtime/client-SDK images. SBSA uses the same staging steps in
 [Docker build instructions](deepstream_dockers/README.md) section 5: place the
-BSP, GStreamer libraries, TensorRT repository package, and VPI 4.1.6 packages
+BSP, GStreamer libraries, TensorRT repository package, and VPI 4.1.10 packages
 under `$ADDVAR99`, place the three SBSA media libraries in
 `deepstream_dockers/sbsa_specific_files/`, then run `setup_sbsa_build.sh` and
-`buildsbsa.sh`. That image is Triton 26.04, CUDA 13.2, TensorRT 11.4.1.31,
-cuDNN 9.20.0.46, and VPI 4.1.6.
+`buildsbsa.sh`. That image is Triton 26.11, CUDA 13.5, TensorRT 11.5.0.63,
+cuDNN 9.28.0.42, and VPI 4.1.10.
 
 The published `9.2.0` artifact pins below remain unchanged until reviewed matching
 assets are available. Do not treat an older opaque binary bundle as rebuilt for
@@ -124,10 +124,10 @@ and `pyservicemaker` retains its independent `0.0.1` version.
 
 | Platform | Architecture | Notes |
 |---|---|---|
-| x86 dGPU | x86_64 | Ubuntu 24.04, CUDA 13.4, TensorRT 11.4.0.106, driver 620.70.06 |
-| Jetson | aarch64 | JetPack 7.2.2 (CUDA 13.2, TensorRT 11.4.1.31), driver 595.113 |
-| IGX Thor | aarch64 | Ubuntu 24.04, CUDA 13.2, TensorRT 11.4.1.31, driver 595.78 |
-| SBSA / DGX Spark | aarch64 | CUDA 13.2, driver 595.113. Bare-metal DS installation not supported; build and run inside the NVIDIA SBSA Docker container. Only open-source components are built — no artifacts installed. |
+| x86 dGPU | x86_64 | Ubuntu 24.04, CUDA 13.5, TensorRT 11.5.0.63, driver 620.70.08 |
+| Jetson | aarch64 | JetPack 7.3 (CUDA 13.5, TensorRT 11.5.0.63), driver 620.82 |
+| IGX Thor | aarch64 | Ubuntu 24.04, CUDA 13.5, TensorRT 11.5.0.63, driver 620.82 |
+| SBSA / DGX Spark | aarch64 | CUDA 13.5, driver 620.82. Bare-metal DS installation not supported; build and run inside the NVIDIA SBSA Docker container. Only open-source components are built — no artifacts installed. |
 
 ```bash
 # Build. The script prompts for sudo only when installing to system paths.
@@ -136,7 +136,7 @@ bash build/build.sh
 
 # Usage
 
-After `bash build/build.sh`, binaries are installed to `/opt/nvidia/deepstream/deepstream-9.2/bin/`.
+After `bash build/build.sh`, binaries are installed to `/opt/nvidia/deepstream/deepstream-9.3/bin/`.
 
 **Required on bare metal (x86 and Jetson):** After installing the SDK, run
 `prepare_samples.py` once before running inference with the bundled TrafficCamNet,
@@ -154,15 +154,15 @@ prerequisites and options.
 Run the reference `deepstream-app` with one of the sample configs:
 
 ```bash
-cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app
+cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app
 deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt
 
 # After the first install, clear the GStreamer plugin cache if needed:
 rm -rf ~/.cache/gstreamer-1.0/
 ```
 
-- More such examples: [DeepStream Quickstart Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_Quickstart#run-deepstream-app-the-reference-application)
-- Detailed API reference: [DeepStream SDK Developer Guide](https://docs.nvidia.com/deepstream/9.2)
+- More such examples: [DeepStream Quickstart Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_Quickstart#run-deepstream-app-the-reference-application)
+- Detailed API reference: [DeepStream SDK Developer Guide](https://docs.nvidia.com/deepstream/9.3)
 
 Each app must be run from its source directory so relative config paths resolve correctly. Refer to the `README` inside each app directory for app-specific run instructions and config options.
 
@@ -173,34 +173,34 @@ Each app must be run from its source directory so relative config paths resolve 
 NVIDIA publishes a DeepStream Docker image bundled with Triton Inference Server.
 
 ```bash
-# Pull the image (use 9.2-triton-sbsa-dgx-spark instead on SBSA / DGX Spark)
-docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+# Pull the image (use 9.3-triton-sbsa-dgx-spark instead on SBSA / DGX Spark)
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # Launch with display (use 'fakesink' in your pipeline for headless)
 export DISPLAY=:0 && xhost +
 docker run -it --rm --gpus all --network=host \
     -e DISPLAY=$DISPLAY -v /tmp/.X11-unix/:/tmp/.X11-unix \
-    ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+    ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # Inside the container, run a Triton-backed sample
-cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app-triton
+cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app-triton
 deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt
 ```
 
-**Prerequisites:** Docker (`docker-ce`), the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html), and the platform driver: **620.70.06** on x86, **595.113** on Jetson and SBSA, **595.78** on IGX Thor. Triton sample model repos ship under `/opt/nvidia/deepstream/deepstream/samples/triton_model_repo/`. For gRPC-backed Triton, use `samples/configs/deepstream-app-triton-grpc/` instead.
+**Prerequisites:** Docker (`docker-ce`), the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html), and the platform driver: **620.70.08** on x86, **620.82** on Jetson, SBSA and IGX Thor. Triton sample model repos ship under `/opt/nvidia/deepstream/deepstream/samples/triton_model_repo/`. For gRPC-backed Triton, use `samples/configs/deepstream-app-triton-grpc/` instead.
 
 ## Running with Triton Inference Server on Jetson (bare metal)
 
 Prepare Triton dependencies and sample models on Jetson.
 
-> **Building `gst-nvinferserver`?** The dependency stage provisions Triton 2.74.0 client SDK inputs for x86/Jetson when `/opt/tritonclient` is incomplete. SBSA uses the Triton 2.68.0 (26.04) aarch64 client archive. An explicit `TRITON_CLIENT_SDK_ROOT` must already be complete. The DeepStream package does not bundle that SDK. See [the build guide](build/BUILD.md#matching-triton-client-sdk-and-vpi-inputs) and the "Other dependencies" section in [`src/gst-plugins/gst-nvinferserver/README`](src/gst-plugins/gst-nvinferserver/README).
+> **Building `gst-nvinferserver`?** The dependency stage provisions Triton 2.75.0 client SDK inputs when `/opt/tritonclient` is incomplete. An explicit `TRITON_CLIENT_SDK_ROOT` must already be complete. The DeepStream package does not bundle that SDK. See [the build guide](build/BUILD.md#matching-triton-client-sdk-and-vpi-inputs) and the "Other dependencies" section in [`src/gst-plugins/gst-nvinferserver/README`](src/gst-plugins/gst-nvinferserver/README).
 
 ```bash
 # Run from the cloned repository root after the DeepStream build has completed.
 
-# First set both URL variables to reviewed Triton2.74.0 (26.10) ZIP inputs
-# qualified for JetPack7.2.2/CUDA13.2/TRT11.4.1, not the stock SBSA build.
-# Each URL must contain /v2.74.0/; there is no legacy26.04 fallback.
+# First set both URL variables to reviewed Triton2.75.0 (26.11) ZIP inputs
+# qualified for JetPack7.3/CUDA13.5/TRT11.5.0, not the stock SBSA build.
+# Each URL must contain /v2.75.0/; there is no legacy26.04 fallback.
 sudo env DEEPSTREAM_VARIANT=jetson TRITON_PKG_PATH="$TRITON_PKG_PATH" \
     TRITON_CLIENT_SDK_PKG_PATH="$TRITON_CLIENT_SDK_PKG_PATH" \
     ./scripts/triton_backend_setup.sh
@@ -212,7 +212,7 @@ rm -rf ~/.cache/gstreamer-1.0/
 ./scripts/prepare_ds_triton_model_repo.sh
 
 # Run the local nvinferserver sample.
-cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app-triton
+cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app-triton
 deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt
 ```
 
@@ -228,19 +228,19 @@ deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt
 
 | Page | Description |
 |------|-------------|
-| [Overview & Architecture](https://docs.nvidia.com/deepstream/9.2/text/DS_Overview) | What DeepStream is, key features, and the GStreamer-based pipeline architecture. |
-| [Release Notes](https://docs.nvidia.com/deepstream/9.2/text/DS_Release_notes) | What's new in this release, supported platforms, and known issues. |
-| [Installation](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation) | Step-by-step installation of the NVIDIA compute stack and DeepStream SDK on x86 and Jetson. |
-| [Docker Containers](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers) | Available DeepStream container images (incl. Triton variants) and how to pull and run them. |
-| [DeepStream Samples](https://docs.nvidia.com/deepstream/9.2/text/DS_C_Sample_Apps) | Reference walkthroughs of the bundled C/C++ sample applications and what each one demonstrates. |
-| [Reference Applications](https://docs.nvidia.com/deepstream/9.2/text/DS_ref_app_github) | Advanced GitHub-hosted reference apps demonstrating specialized end-to-end pipelines. |
-| [TAO Apps](https://docs.nvidia.com/deepstream/9.2/text/DS_TAO_integration) | DeepStream sample apps integrating TAO-trained models (detection, classification, segmentation, pose, LPR). |
-| [DeepStream Plugins](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_Intro) | Reference for every DeepStream GStreamer plugin — properties, pad caps, and usage. |
-| [Service Maker](https://docs.nvidia.com/deepstream/9.2/text/DS_service_maker_intro) | Build DeepStream pipelines declaratively with the C++ / Python Service Maker SDK. |
+| [Overview & Architecture](https://docs.nvidia.com/deepstream/9.3/text/DS_Overview) | What DeepStream is, key features, and the GStreamer-based pipeline architecture. |
+| [Release Notes](https://docs.nvidia.com/deepstream/9.3/text/DS_Release_notes) | What's new in this release, supported platforms, and known issues. |
+| [Installation](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation) | Step-by-step installation of the NVIDIA compute stack and DeepStream SDK on x86 and Jetson. |
+| [Docker Containers](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers) | Available DeepStream container images (incl. Triton variants) and how to pull and run them. |
+| [DeepStream Samples](https://docs.nvidia.com/deepstream/9.3/text/DS_C_Sample_Apps) | Reference walkthroughs of the bundled C/C++ sample applications and what each one demonstrates. |
+| [Reference Applications](https://docs.nvidia.com/deepstream/9.3/text/DS_ref_app_github) | Advanced GitHub-hosted reference apps demonstrating specialized end-to-end pipelines. |
+| [TAO Apps](https://docs.nvidia.com/deepstream/9.3/text/DS_TAO_integration) | DeepStream sample apps integrating TAO-trained models (detection, classification, segmentation, pose, LPR). |
+| [DeepStream Plugins](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_Intro) | Reference for every DeepStream GStreamer plugin — properties, pad caps, and usage. |
+| [Service Maker](https://docs.nvidia.com/deepstream/9.3/text/DS_service_maker_intro) | Build DeepStream pipelines declaratively with the C++ / Python Service Maker SDK. |
 | [Inference Builder](tools/inference_builder/README.md) | Compose and configure DeepStream inference pipelines visually with the Inference Builder tool. |
 | [Auto Magic Calib](https://github.com/NVIDIA-AI-IOT/auto-magic-calib/tree/bc5b1d9b3154d4242f147c35754670bc7981d37a) | Automatic camera calibration tool for multi-camera DeepStream deployments. |
-| [DeepStream Libraries](https://docs.nvidia.com/deepstream/9.2/text/DS_Libraries) | DeepStream utility and helper libraries bundled in this repository at `deepstream_libraries/`. |
-| [DeepStream Coding Agent](https://docs.nvidia.com/deepstream/9.2/text/DS_AI_Agent) | Use the bundled `skills/` with Claude Code and other AI coding assistants to generate DeepStream pipelines. |
+| [DeepStream Libraries](https://docs.nvidia.com/deepstream/9.3/text/DS_Libraries) | DeepStream utility and helper libraries bundled in this repository at `deepstream_libraries/`. |
+| [DeepStream Coding Agent](https://docs.nvidia.com/deepstream/9.3/text/DS_AI_Agent) | Use the bundled `skills/` with Claude Code and other AI coding assistants to generate DeepStream pipelines. |
 
 # Repository Structure
 
@@ -319,7 +319,7 @@ The table below maps the existing NVIDIA-AI-IOT GitHub repository sources to the
 | [NVIDIA-Optical-Character-Detection-and-Recognition-Solution (nvocdr)](https://github.com/NVIDIA-AI-IOT/NVIDIA-Optical-Character-Detection-and-Recognition-Solution) | [src/apps/tao_apps/apps/tao_others/deepstream-nvocdr-app/nvocdr/](src/apps/tao_apps/apps/tao_others/deepstream-nvocdr-app/nvocdr/) | [NVIDIA OCDR Solution Software License](src/apps/tao_apps/apps/tao_others/deepstream-nvocdr-app/nvocdr/LICENSE) |
 
 # Performance
-Summary of benchmarks; for detailed performance numbers and hardware used, refer to the [DeepStream Performance Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_Performance).
+Summary of benchmarks; for detailed performance numbers and hardware used, refer to the [DeepStream Performance Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_Performance).
 
 # Releases & Roadmap
 
@@ -381,10 +381,10 @@ DeepStream Docker images are available from two registries, depending on the rel
 - DeepStream 9.2.0 and future releases: [GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream) (`ghcr.io/nvidia/deepstream`)
 - DeepStream 9.1.0 and previous releases: [NGC](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream)
 
-For example, to pull the DeepStream 9.2 Triton image from GHCR:
+For example, to pull the DeepStream 9.3 Triton image from GHCR:
 
 ```bash
-docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 # Contribution Guidelines

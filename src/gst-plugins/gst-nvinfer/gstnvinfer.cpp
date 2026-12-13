@@ -2845,4 +2845,4 @@ gst_nvinfer_parse_dynamic_properties(GstNvInfer *nvinfer, const gchar *propertie
 }
 
 GST_PLUGIN_DEFINE (GST_VERSION_MAJOR, GST_VERSION_MINOR, nvdsgst_infer,
-    DESCRIPTION, nvinfer_plugin_init, "9.2", LICENSE, BINARY_PACKAGE, URL)
+    DESCRIPTION, nvinfer_plugin_init, "9.3", LICENSE, BINARY_PACKAGE, URL)

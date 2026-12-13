@@ -39,9 +39,9 @@ SRCS += $(wildcard *.cpp)
 INCS:= $(wildcard *.h)
 LIB:=libnvdsgst_multistream.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I ../../../includes \
 	 -I ../../utils/nvstreammux/include \

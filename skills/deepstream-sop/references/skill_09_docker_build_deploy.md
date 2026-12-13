@@ -20,10 +20,10 @@ docker images | grep vss-engine
 docker pull nvcr.io/nvidia/blueprint/vss-engine:2.4.1
 
 # Also needed: DeepStream image for header extraction (Stage 1 of Dockerfile).
-# Default matches Dockerfile's DS_IMAGE ARG default (DS-9.1 public). Until DS-9.1
+# Default matches Dockerfile's DS_IMAGE ARG default (DS-9.3 public). Until DS-9.3
 # is public, use a pre-release image and pass it via --build-arg DS_IMAGE=... at
 # `docker build` time (see Dockerfile comment).
-docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 ---

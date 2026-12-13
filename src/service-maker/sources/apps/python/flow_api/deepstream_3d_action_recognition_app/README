@@ -24,7 +24,7 @@ Compile custom lib:
   $ cd /opt/nvidia/deepstream/deepstream/sources/apps/sample_apps/deepstream-3d-action-recognition/custom_sequence_preprocess/
 
   $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
 
   $ sudo make install (sudo not required in case of docker containers)
 

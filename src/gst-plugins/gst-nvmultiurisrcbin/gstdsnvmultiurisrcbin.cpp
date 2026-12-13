@@ -4632,7 +4632,7 @@ gGstNvMultiUriSrcBinStaticInit ()
 {
   return gst_plugin_register_static (GST_VERSION_MAJOR, GST_VERSION_MINOR,
       "nvdsgst_deepstream_bins2",
-      DESCRIPTION, plugin_init_2, "9.2", LICENSE, BINARY_PACKAGE, PACKAGE,
+      DESCRIPTION, plugin_init_2, "9.3", LICENSE, BINARY_PACKAGE, PACKAGE,
       URL);
 }
 #endif

@@ -38,12 +38,12 @@ Classes the original model cannot output yet simply score 0 and are reported per
 ## Quickstart
 
 Prerequisites: Docker, an NVIDIA GPU, and the DeepStream image
-(`docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch`).
+(`docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch`).
 
 ```bash
 # 1. one-time bootstrap (venv + ds_image_eval C app), from your working root
 docker run --rm -it --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch .claude/skills/deepstream-eval-and-finetune/setup.sh
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch .claude/skills/deepstream-eval-and-finetune/setup.sh
 
 # 2. run a validated end-to-end example (inside the container)
 bash .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run.sh        # RT-DETR + aerial-sheep

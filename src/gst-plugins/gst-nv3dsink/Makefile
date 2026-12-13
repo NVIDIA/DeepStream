@@ -29,7 +29,7 @@ endif
 
 CC:= gcc
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 GST_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/gst-plugins/
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/

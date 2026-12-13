@@ -79,7 +79,7 @@ For more custom 3D preprocessing details, see source files in custom_sequence_pr
 To compile application deepstream-3d-action-recognition and custom lib
 custom_sequence_preprocess/libnvds_custom_sequence_preprocess.so:
 
-  $ export CUDA_VER=13.2 # x86, Jetson and SBSA. For IGX Thor, CUDA_VER=13.0
+  $ export CUDA_VER=13.5 # x86, Jetson, SBSA and IGX Thor
 
   $ cd custom_sequence_preprocess
   $ make && sudo -E make install

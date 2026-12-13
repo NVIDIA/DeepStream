@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Stage the complete, digest-pinned Triton 26.10 C++ SDK; never install it."""
+"""Stage the complete, digest-pinned Triton 26.11 C++ SDK; never install it."""
 
 import argparse
 import hashlib
@@ -17,17 +17,17 @@ import urllib.request
 
 REGISTRY = "https://nvcr.io/v2/nvidia/tritonserver/"
 # /workspace/install COPY layers, not complete images or runnable containers.
-# Source: nvcr.io/nvidia/tritonserver:26.10-py3-sdk, per-platform manifests.
+# Source: nvcr.io/nvidia/tritonserver:26.11-py3-sdk, per-platform manifests.
 PROVIDERS = {
     "x86": (
-        "1114e9c6e916ba0fd5ca8bcd0c6173f7226a603057979c15ca67f7906d22c969",
-        "01c2ce22fb5455aa92b4766f972dee969ad2b47a3c352802276cf6eab8578e23",
-        231350404,
+        "99a2b9553ca6a5f191794f1c007e7f4da8c1cbcf1ab2a763f96fee091724dd9c",
+        "b64ecaa1be4fd5235fdf25619bc1bfc29c2d1ae52230dad6956668fdd802fa02",
+        231350947,
     ),
     "aarch64": (
-        "f627e4010cdcdc23e84ad29721b6c2f703d1b6a83a73a68170645226eb6c143d",
-        "069ac3bbab47f333168e6040772970fc78ce58403e24d3419b0ff6c4cff68f08",
-        223522296,
+        "1ca56395caf80728bb8a9dccda7542165ef5f7d3c8c8357d266e7a08805ce923",
+        "259dab351bd6b22aedc01c22d615c9c0b3c6769d6a253eae970e8827225e0587",
+        223523066,
     ),
 }
 

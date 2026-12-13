@@ -35,7 +35,7 @@ How to test :
 Single Stream and Rendering
    $ cd gst-nvimage
    $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
    $ sudo make && sudo make install
 Sample gst-launch-1.0 pipelines mentioned in gstnvimageenc.cpp and
 gstnvimagedec.cpp source files.

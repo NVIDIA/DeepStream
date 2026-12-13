@@ -25,7 +25,7 @@ set -euo pipefail
 
 SK=.claude/skills/deepstream-eval-and-finetune
 PORT=${PORT:-8078}
-IMAGE=${IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}
+IMAGE=${IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}
 
 # Windows/WSL performance: keep high-frequency dataset + Arrow reads in a persistent
 # Linux-backed Docker volume. Native Linux stays unchanged unless explicitly enabled.

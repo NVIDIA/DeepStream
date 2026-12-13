@@ -17,13 +17,13 @@ Built by `bash build/build.sh` in the `gst-plugins` stage. `libnvds_lljpeg.so`
 must already be installed (the `utils` stage does this). To build alone:
 
 ```bash
-make CUDA_VER=13.4
-make CUDA_VER=13.4 install   # copies the plugin to <deepstream>/lib/gst-plugins/
+make CUDA_VER=13.5
+make CUDA_VER=13.5 install   # copies the plugin to <deepstream>/lib/gst-plugins/
 ```
 
 Headers come from `LLJPEG_DIR` (default `../../utils/nvds_lljpeg`). The
 library is linked from `LLJPEG_LIB_DIR` (default `LIB_INSTALL_DIR`,
-`/opt/nvidia/deepstream/deepstream-9.2/lib/`). Also links the BSP library
+`/opt/nvidia/deepstream/deepstream-9.3/lib/`). Also links the BSP library
 `libnvbufsurface.so`.
 
 ## License

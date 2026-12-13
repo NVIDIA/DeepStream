@@ -129,9 +129,9 @@ serialized metadata via the Gst-NvDsMetaUtils library.
 3. To compile:
 ===============================================================================
 
-  Set CUDA_VER to 13.2 for x86. The Deepstream UCX plugin does not work in
+  Set CUDA_VER to 13.5 for x86. The Deepstream UCX plugin does not work in
   Jetson.
-  $ export CUDA_VER=13.2
+  $ export CUDA_VER=13.5
   $ sudo make (sudo not required in case of docker containers)
 
   Note, the nvdsgst_ucx plugin is not supported on Jetson.

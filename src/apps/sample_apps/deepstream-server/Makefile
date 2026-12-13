@@ -33,7 +33,7 @@ CC:= g++
 
 TARGET_DEVICE = $(shell g++ -dumpmachine | cut -f1 -d -)
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 APP_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/bin/

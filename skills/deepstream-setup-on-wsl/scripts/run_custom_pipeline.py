@@ -25,7 +25,7 @@ prints + logs a PASS/FAIL verdict.
 
 Example:
   python scripts/run_custom_pipeline.py --target-profile ~/.deepstream-wsl/targets/my-box/target.json \\
-    --ds-image nvcr.io/nvidia/deepstream:9.1-triton-multiarch --name my-check \\
+    --ds-image ghcr.io/nvidia/deepstream:9.3-triton-multiarch --name my-check \\
     --input ./in.mp4 \\
     --cmd 'gst-launch-1.0 -e filesrc location=/work/in.mp4 ! qtdemux ! h264parse ! nvv4l2decoder ! fakesink' \\
     --expect-regex 'Got EOS'
@@ -349,7 +349,7 @@ def build_parser():
                    help="chmod-600 file holding the Windows password (one line); "
                         "or set $WINRM_PASS_FILE")
     p.add_argument("--distro", default="Ubuntu-24.04")
-    p.add_argument("--ds-image", default="nvcr.io/nvidia/deepstream:9.1-triton-multiarch")
+    p.add_argument("--ds-image", default="ghcr.io/nvidia/deepstream:9.3-triton-multiarch")
     p.add_argument("--name", default="custom", help="short name for the check / run dir")
     p.add_argument("--cmd", required=True,
                    help="pipeline command to run in the container (cwd=/work)")

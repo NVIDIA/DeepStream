@@ -104,7 +104,7 @@ def _tensorrt():
 
 def _deepstream():
     for p in ("/opt/nvidia/deepstream/deepstream/version",
-              "/opt/nvidia/deepstream/deepstream-9.1/version"):
+              "/opt/nvidia/deepstream/deepstream-9.3/version"):
         try:
             t = Path(p).read_text()
             m = re.search(r"Version:\s*([0-9.]+)", t)

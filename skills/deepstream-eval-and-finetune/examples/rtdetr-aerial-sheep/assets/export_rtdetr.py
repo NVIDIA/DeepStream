@@ -37,7 +37,7 @@ def main():
     # dynamo=False on purpose. RT-DETR specializes the batch dimension under the dynamo
     # exporter ("you marked batch as dynamic but your code specialized it to a constant"),
     # producing a static-batch graph; the TorchScript path keeps it dynamic. Verified against
-    # transformers 5.14.1 in the DeepStream 9.1 container — export yields ['b', 3, 640, 640].
+    # transformers 5.14.1 in the DeepStream 9.3 container — export yields ['b', 3, 640, 640].
     torch.onnx.export(
         Wrap(m), torch.randn(1, 3, 640, 640), args.out_onnx,
         input_names=["pixel_values"], output_names=["logits", "pred_boxes"],

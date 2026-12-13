@@ -32,9 +32,9 @@ SRCS:= gstnvtracker.cpp convbufmanager.cpp miscdatabufmanager.cpp nvtracker_proc
 INCS:= $(wildcard *.h)
 LIB:=libnvdsgst_tracker.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -std=c++17 -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -std=c++17 -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I ../../../includes \
      -I ../gst-nvdspreprocess \

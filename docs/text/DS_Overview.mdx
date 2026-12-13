@@ -3,11 +3,11 @@ title: "Welcome to the DeepStream Documentation"
 ---
 
 <Info>
-Ensure you understand how to migrate your DeepStream 9.1 custom models to DeepStream 9.2 before you start.
+Ensure you understand how to migrate your DeepStream 9.2 custom models to DeepStream 9.3 before you start.
 </Info>
 
 <Info>
-DeepStream 9.2 is the release that supports new features for NVIDIA <sup>®</sup> T4, NVIDIA <sup>®</sup> Hopper, NVIDIA <sup>®</sup> Ampere, NVIDIA <sup>®</sup> ADA,  NVIDIA <sup>®</sup> Blackwell, NVIDIA <sup>®</sup> RTX pro 4500, NVIDIA <sup>®</sup> Jetson™ AGX Thor, NVIDIA <sup>®</sup> Jetson™ Orin and NVIDIA <sup>®</sup> IGX Thor. It is the release with support for Ubuntu 24.04 LTS.
+DeepStream 9.3 is the release that supports new features for NVIDIA <sup>®</sup> T4, NVIDIA <sup>®</sup> Hopper, NVIDIA <sup>®</sup> Ampere, NVIDIA <sup>®</sup> ADA,  NVIDIA <sup>®</sup> Blackwell, NVIDIA <sup>®</sup> RTX pro 4500, NVIDIA <sup>®</sup> Jetson™ AGX Thor, NVIDIA <sup>®</sup> Jetson™ Orin and NVIDIA <sup>®</sup> IGX Thor. It is the release with support for Ubuntu 24.04 LTS.
 </Info>
 
 <Info>
@@ -15,15 +15,15 @@ For NVAIE customers, only x86 platform is supported.
 </Info>
 
 <Note>
-This checkout's DeepStream 9.2.1 upgrade targets use the Triton 26.10 stack on
-x86. SBSA follows the Jetson Docker recipe's Triton 26.04 base and TensorRT
-11.4.1.31 overlay, with matching SBSA media and VPI providers. Its declared
-CUDA 13.2.2 and cuDNN 9.20.0.46 targets follow Jetson's JetPack 7.2.2+ stack;
+This checkout's DeepStream 9.3 upgrade targets use the Triton 26.11 stack on
+x86, SBSA and Jetson. SBSA follows the Jetson Docker recipe's Triton base and TensorRT
+11.5.0.63 overlay, with matching SBSA media and VPI providers. Its declared
+CUDA 13.5.0 and cuDNN 9.28.0.42 targets follow Jetson's JetPack 7.3+ stack;
 the container inherits CUDA/cuDNN from the base and still needs exact-version
 and backend validation. See [Installation](/text/DS_Installation) for the exact
 platform versions. These are source and container-recipe targets; release and
 runtime qualification must be completed before production deployment. The
-existing IGX stack is unchanged.
+IGX stack follows Jetson.
 </Note>
 
 ## NVIDIA DeepStream Overview

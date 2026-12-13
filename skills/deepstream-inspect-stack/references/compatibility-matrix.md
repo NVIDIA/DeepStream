@@ -4,8 +4,8 @@ Use this file to compare a user's reported DeepStream stack against public NVIDI
 
 Authoritative public sources:
 
-- Current DeepStream documentation: https://docs.nvidia.com/deepstream/9.2
-- Current DeepStream installation guide: https://docs.nvidia.com/deepstream/9.2/text/DS_Installation
+- Current DeepStream documentation: https://docs.nvidia.com/deepstream/9.3
+- Current DeepStream installation guide: https://docs.nvidia.com/deepstream/9.3/text/DS_Installation
 - NGC DeepStream catalog: https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream
 - Public DeepStream coding-agent examples: https://github.com/NVIDIA-AI-IOT/DeepStream_Coding_Agent
 
@@ -19,6 +19,7 @@ Authority labels:
 
 | DS version | Ubuntu | NVIDIA driver | CUDA | TensorRT | Platforms listed in public docs | Authority |
 | --- | --- | --- | --- | --- | --- | --- |
+| 9.3 | 24.04 | 620.70.08 | 13.5 | 11.5.0.63 | Turing, Ampere, Hopper, Ada, Blackwell | [NVIDIA-sourced] |
 | 9.1 | 24.04 | 595.58.03 | 13.2 | 10.16.0.72 | Turing, Ampere, Hopper, Ada, Blackwell | [NVIDIA-sourced] |
 | 9.0 | 24.04 | 590.48.01 | 13.1 | 10.14.1.48 | Turing, Ampere, Hopper, Ada, Blackwell | [NVIDIA-sourced] |
 | 8.0 | 24.04 | 570.133.20 | 12.8 | 10.9.0.34 | Turing, Ampere, Hopper, Ada, Blackwell | [NVIDIA-sourced] |
@@ -31,6 +32,7 @@ The Jetson companion stack is not the same as the x86_64 stack at the same DeepS
 
 | DS version | JetPack | L4T | Ubuntu | CUDA | TensorRT | cuDNN | Publicly listed Jetson platforms | Authority |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9.3 | 7.3 | 39.3 | 24.04 | 13.5 | 11.5.0.63 | 9.28.0.42 | Jetson AGX Thor, Jetson Orin | [NVIDIA-sourced] |
 | 9.1 | 7.2 | 39.2 | 24.04 | 13.2 | 10.16.1.7 | 9.20.0.46 | Jetson AGX Thor, Jetson Orin | [NVIDIA-sourced] |
 | 9.0 | 7.1 | 38.4 | 24.04 | 13.0 | 10.13.2.6 | 9.12.0 | Jetson AGX Thor | [NVIDIA-sourced] |
 | 8.0 | 7.0 | 38.2 | 24.04 | 13.0 | 10.13.2.6 | 9.12.0 | Jetson AGX Thor | [NVIDIA-sourced] |
@@ -57,8 +59,8 @@ Use this table as an architecture gate. If the user's GPU architecture first app
 
 | Jetson SoC | First public DeepStream row in this matrix | Notes |
 | --- | --- | --- |
-| Thor | 8.0 | DS 9.1 is the current public recommendation for Thor. |
-| Orin | 6.1.1 | DS 9.1 is the current public recommendation for Orin on JetPack 7.2. |
+| Thor | 8.0 | DS 9.3 is the current public recommendation for Thor. |
+| Orin | 6.1.1 | DS 9.3 is the current public recommendation for Orin on JetPack 7.3. |
 | Xavier | 6.1.1 | Legacy platform; verify against release-specific docs before recommending new work. |
 | Nano | 6.3 | Legacy platform; verify release-specific support. |
 
@@ -66,7 +68,7 @@ Use this table as an architecture gate. If the user's GPU architecture first app
 
 | Platform | GPU/SoC | Public DeepStream path | Authority |
 | --- | --- | --- | --- |
-| DGX Spark | GB10 Blackwell | DS 9.1 ARM SBSA container path: `nvcr.io/nvidia/deepstream:9.1-triton-sbsa-dgx-spark` | [NVIDIA-sourced] |
+| DGX Spark | GB10 Blackwell | DS 9.3 ARM SBSA container path: `ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` | [NVIDIA-sourced] |
 
 ## How to use this matrix
 

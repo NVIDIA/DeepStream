@@ -11,7 +11,7 @@ with the user** before leasing/provisioning.
 - **Version-specific WSL doc** (lists what was validated for that release):
   `https://docs.nvidia.com/metropolis/deepstream/<VER>/dev-guide/text/DS_on_WSL2.html`
   e.g. `.../deepstream/7.1/dev-guide/text/DS_on_WSL2.html`. The **unversioned**
-  `https://docs.nvidia.com/deepstream/9.2/text/DS_on_WSL2` is
+  `https://docs.nvidia.com/deepstream/9.3/text/DS_on_WSL2` is
   the **current/latest** release.
 - **DeepStream release notes / "Platform and OS Compatibility"** for that version
   (driver, CUDA, TensorRT, Ubuntu).
@@ -36,6 +36,7 @@ with the user** before leasing/provisioning.
 
 | DeepStream | Ubuntu/WSL distro | Windows driver: CUDA minimum / WSL validated | Container CUDA / TensorRT | WSL2 | Status |
 | --- | --- | --- | --- | --- | --- |
+| 9.3-triton-multiarch | Ubuntu-24.04 | per release doc | 13.5 / 11.5 | release doc | resolve from doc |
 | 9.1-triton-multiarch | Ubuntu-24.04 | R580 / 595.79 | 13.2 / 10.16 | 2.7.3 validated | official baseline |
 | 9.0-triton-multiarch | Ubuntu-24.04 | resolve archived 9.0 docs | resolve archived 9.0 docs | release doc | resolve from doc |
 | 7.x | Ubuntu-22.04 (confirm) | per release doc | per release doc | release doc | resolve from doc |

@@ -5,7 +5,7 @@
 DeepStream Docker images are hosted on the NVIDIA NGC container registry (`nvcr.io`). They package all SDK dependencies (GStreamer, TensorRT, CUDA, models, sample streams) and require the NVIDIA Container Toolkit (`nvidia-container-toolkit`) for GPU access.
 
 - **NGC catalog page**: https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream
-- **Official docs**: https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers
+- **Official docs**: https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers
 
 ---
 
@@ -15,21 +15,21 @@ DeepStream Docker images are hosted on the NVIDIA NGC container registry (`nvcr.
 
 | Container | Pull Command | Description |
 |-----------|-------------|-------------|
-| **Samples** | `docker pull nvcr.io/nvidia/deepstream:9.1-samples-multiarch` | Runtime libraries, GStreamer plugins, reference apps, sample streams, models, configs. Best for running demos and deploying applications. |
-| **Triton** | `docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch` | Everything in samples + Triton Inference Server and dependencies + development environment. Use when Triton-based inference is needed or building custom DeepStream applications. |
+| **Samples** | `docker pull ghcr.io/nvidia/deepstream:9.3-samples-multiarch` | Runtime libraries, GStreamer plugins, reference apps, sample streams, models, configs. Best for running demos and deploying applications. |
+| **Triton** | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` | Everything in samples + Triton Inference Server and dependencies + development environment. Use when Triton-based inference is needed or building custom DeepStream applications. |
 
 ### Jetson (ARM64/aarch64)
 
 | Container | Pull Command | Description |
 |-----------|-------------|-------------|
-| **Samples** | `docker pull nvcr.io/nvidia/deepstream:9.1-samples-multiarch` | Runtime libraries, GStreamer plugins, reference apps, sample streams, models, configs. **Deployment only** — does not support development inside the container. |
-| **Triton** | `docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch` | Samples contents + devel libraries + Triton Inference Server backends. |
+| **Samples** | `docker pull ghcr.io/nvidia/deepstream:9.3-samples-multiarch` | Runtime libraries, GStreamer plugins, reference apps, sample streams, models, configs. **Deployment only** — does not support development inside the container. |
+| **Triton** | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` | Samples contents + devel libraries + Triton Inference Server backends. |
 
 ### dGPU on ARM (GH200, GB200, SBSA)
 
 | Container | Pull Command | Description |
 |-----------|-------------|-------------|
-| **Triton ARM SBSA** | `docker pull nvcr.io/nvidia/deepstream:9.1-triton-sbsa-dgx-spark` | Triton Inference Server + development environment for ARM SBSA platforms. |
+| **Triton ARM SBSA** | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` | Triton Inference Server + development environment for ARM SBSA platforms. |
 
 ---
 
@@ -37,10 +37,10 @@ DeepStream Docker images are hosted on the NVIDIA NGC container registry (`nvcr.
 
 | Use Case | Recommended Image |
 |----------|-------------------|
-| Running sample apps / demos | `9.1-samples-multiarch` |
-| pyservicemaker Python applications | `9.1-triton-multiarch` |
-| Triton Inference Server required | `9.1-triton-multiarch` |
-| Custom Dockerfile base image | `9.1-samples-multiarch` (minimal) or `9.1-triton-multiarch` (with Triton) |
+| Running sample apps / demos | `9.3-samples-multiarch` |
+| pyservicemaker Python applications | `9.3-triton-multiarch` |
+| Triton Inference Server required | `9.3-triton-multiarch` |
+| Custom Dockerfile base image | `9.3-samples-multiarch` (minimal) or `9.3-triton-multiarch` (with Triton) |
 
 ---
 
@@ -110,7 +110,7 @@ docker run -it --rm \
     --gpus all \
     -e DISPLAY=$DISPLAY \
     -v /tmp/.X11-unix/:/tmp/.X11-unix \
-    nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+    ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 ### Headless Run (no display)
@@ -118,7 +118,7 @@ docker run -it --rm \
 ```bash
 docker run -it --rm \
     --gpus all \
-    nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+    ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 > For headless mode, use `fakesink` instead of `nveglglessink`/`nv3dsink` in your pipeline, or output to a file with `filesink`.
@@ -131,7 +131,7 @@ docker run -it --rm \
     -e DISPLAY=$DISPLAY \
     -v /tmp/.X11-unix/:/tmp/.X11-unix \
     -v /path/to/videos:/data \
-    nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+    ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 ---
@@ -141,7 +141,7 @@ docker run -it --rm \
 Use a DeepStream image as the base for your application:
 
 ```dockerfile
-FROM nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # Install pyservicemaker
 RUN pip install --break-system-packages \

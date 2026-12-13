@@ -78,11 +78,11 @@ The output result will output to `yolo.mp4`
 
   * Install the required packages
 
-  Match `cuda-python` to the installed CUDA toolkit (x86 **CUDA 13.4** → `cuda-python==13.4.0`; Jetson, SBSA and IGX **CUDA 13.2** → `cuda-python==13.2.0`):
+  Match `cuda-python` to the installed CUDA toolkit (**CUDA 13.5** → `cuda-python==13.5.0`):
   ```bash
   python -m pip install \
     "onnx>=1.16" \
-    "cuda-python==13.2.0"
+    "cuda-python==13.5.0"
   ```
 
   * Insert QDQ from calib cache to generate QDQ ONNX model

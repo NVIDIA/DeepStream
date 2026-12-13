@@ -43,7 +43,7 @@ service-maker/
 
 ## Prerequisites
 
-- DeepStream 9.2 installed (via `build/build.sh` or the Debian package + `install.sh`)
+- DeepStream 9.3 installed (via `build/build.sh` or the Debian package + `install.sh`)
 - CMake 3.16+
 - GCC 9+
 
@@ -71,26 +71,26 @@ through `find_package(nvds_service_maker)`.
 Libraries are installed to:
 
 ```
-/opt/nvidia/deepstream/deepstream-9.2/lib/
+/opt/nvidia/deepstream/deepstream-9.3/lib/
 ```
 
 Binaries are installed to:
 
 ```
-/opt/nvidia/deepstream/deepstream-9.2/bin/service-maker-<app>
-/opt/nvidia/deepstream/deepstream-9.2/bin/ds-launch
+/opt/nvidia/deepstream/deepstream-9.3/bin/service-maker-<app>
+/opt/nvidia/deepstream/deepstream-9.3/bin/ds-launch
 ```
 
 Modules are installed to:
 
 ```
-/opt/nvidia/deepstream/deepstream-9.2/service-maker/modules/
+/opt/nvidia/deepstream/deepstream-9.3/service-maker/modules/
 ```
 
 The `pyservicemaker` wheel is installed to:
 
 ```
-/opt/nvidia/deepstream/deepstream-9.2/service-maker/python/
+/opt/nvidia/deepstream/deepstream-9.3/service-maker/python/
 ```
 
 overwriting the prebuilt wheel placed there by the `artifacts` stage, so the
@@ -114,12 +114,12 @@ version and `--arch aarch64` to cross-compile. Override `PYBIND11_ROOT` or
 
 ### Building the core library or engine alone
 
-`sources/core` and `sources/engine` use Makefiles rather than CMake. x86 uses `CUDA_VER=13.4`. Jetson, SBSA and IGX use `CUDA_VER=13.2`.
+`sources/core` and `sources/engine` use Makefiles rather than CMake. x86, Jetson, SBSA and IGX use `CUDA_VER=13.5`.
 
 ```bash
-make -C sources/core/src/gst/utils CUDA_VER=13.4
-make -C sources/core CUDA_VER=13.4
-make -C sources/engine CUDA_VER=13.4
+make -C sources/core/src/gst/utils CUDA_VER=13.5
+make -C sources/core CUDA_VER=13.5
+make -C sources/engine CUDA_VER=13.5
 sudo make -C sources/core install     # and likewise for the others
 ```
 
@@ -265,5 +265,5 @@ Located in `sources/modules/`. These are loadable shared-library modules that pl
 
 ## Further Reading
 
-- [DeepStream Service Maker Developer Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_service_maker_python)
-- [DeepStream SDK Documentation](https://docs.nvidia.com/deepstream/9.2)
+- [DeepStream Service Maker Developer Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_service_maker_python)
+- [DeepStream SDK Documentation](https://docs.nvidia.com/deepstream/9.3)

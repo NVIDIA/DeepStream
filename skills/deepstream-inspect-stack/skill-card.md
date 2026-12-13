@@ -31,8 +31,8 @@ Mitigation: Review and scan skill before deployment. <br>
 - [Python Bindings Troubleshooting](references/python-bindings.md) <br>
 - [Verify Commands](references/verify-commands.md) <br>
 - [Troubleshooting](references/troubleshooting.md) <br>
-- [DeepStream Developer Guide](https://docs.nvidia.com/deepstream/9.2) <br>
-- [DeepStream Installation Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation) <br>
+- [DeepStream Developer Guide](https://docs.nvidia.com/deepstream/9.3) <br>
+- [DeepStream Installation Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation) <br>
 - [NGC DeepStream Container Catalog](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream) <br>
 
 

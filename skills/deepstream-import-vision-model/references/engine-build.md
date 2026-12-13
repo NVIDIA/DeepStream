@@ -379,7 +379,7 @@ TensorRT engine files are **not portable** across TensorRT versions.
 get its version with `"$TRTEXEC" --version`. No host `dpkg`/`libnvinfer-bin` check is needed.
 
 ### Build and run in the SAME container image
-The engine is **built and run inside the same image** (`nvcr.io/nvidia/deepstream:9.1-triton-multiarch`),
+The engine is **built and run inside the same image** (`ghcr.io/nvidia/deepstream:9.3-triton-multiarch`),
 so the `libnvinfer` that `trtexec` builds against is byte-for-byte the one DeepStream loads at runtime —
 **there is no build-vs-runtime version skew.** This is the correct fix for TensorRT's engine
 non-portability: it *eliminates* the "Docker-built engine silently fails on a differently-versioned

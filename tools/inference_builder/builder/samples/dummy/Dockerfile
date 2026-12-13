@@ -15,7 +15,7 @@
 
 
 
-FROM ghcr.io/nvidia/deepstream:9.2-triton-multiarch AS inference_base
+FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch AS inference_base
 
 RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=cache,target=/var/cache/apt,sharing=locked \

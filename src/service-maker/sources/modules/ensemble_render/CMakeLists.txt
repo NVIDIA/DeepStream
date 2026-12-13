@@ -19,7 +19,7 @@ project(Sample)
 find_package(nvds_service_maker REQUIRED PATHS "${CMAKE_CURRENT_SOURCE_DIR}/../../../cmake")
 find_package(CUDA)
 
-set(DS_PATH "/opt/nvidia/deepstream/deepstream-9.2")
+set(DS_PATH "/opt/nvidia/deepstream/deepstream-9.3")
 add_library(ensemble_render SHARED ensemble_render.cpp)
 # Add include directories for cuda
 target_include_directories(ensemble_render PRIVATE ${CUDA_INCLUDE_DIRS})

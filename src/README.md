@@ -17,7 +17,7 @@ limitations under the License.
 
 # DeepStream Source Tree
 
-This directory contains the source for all DeepStream 9.1 components shipped from this repository, along with platform-specific notes, external-prerequisite caveats, and deprecation status.
+This directory contains the source for all DeepStream 9.3 components shipped from this repository, along with platform-specific notes, external-prerequisite caveats, and deprecation status.
 
 For build and install instructions, see [build/BUILD.md](../build/BUILD.md).
 
@@ -49,7 +49,7 @@ Supported models include: PeopleNet Transformer, CitySemSegFormer, Mask2Former, 
 
 Located in `service-maker/`. A C++ and Python SDK that abstracts GStreamer/GLib APIs for building DeepStream applications declaratively.
 
-See [`service-maker/README.md`](service-maker/README.md) for build instructions, API overview, and app list. See also the [Service Maker introduction](https://docs.nvidia.com/deepstream/9.2/text/DS_service_maker_intro).
+See [`service-maker/README.md`](service-maker/README.md) for build instructions, API overview, and app list. See also the [Service Maker introduction](https://docs.nvidia.com/deepstream/9.3/text/DS_service_maker_intro).
 
 - **Core** — `service-maker/sources/core/` — the runtime library (`libnvds_service_maker.so`)
   and its static helper archive (`libnvds_service_maker_utils.a`)
@@ -65,7 +65,7 @@ See [`service-maker/README.md`](service-maker/README.md) for build instructions,
 
 Located in `gst-plugins/`. Source for all DeepStream GStreamer plugins.
 
-See [`gst-plugins/README.md`](gst-plugins/README.md) for the full list. Each plugin has its own `README` at `gst-plugins/<plugin>/README` with properties and usage. See also the [DeepStream Plugins introduction](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_Intro).
+See [`gst-plugins/README.md`](gst-plugins/README.md) for the full list. Each plugin has its own `README` at `gst-plugins/<plugin>/README` with properties and usage. See also the [DeepStream Plugins introduction](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_Intro).
 
 ### GStreamer Utilities
 
@@ -118,7 +118,7 @@ Components that use `nvinferserver` (Gst-nvinferserver / Triton) require the Tri
 
 On x86 dGPU platforms, run these components inside DeepStream's Triton Inference Server container, which ships with Triton and the supported backend libraries pre-installed.
 
-1. Pull the container (`[version]` is the DeepStream version, e.g. `9.1`):
+1. Pull the container (`[version]` is the DeepStream version, e.g. `9.3`):
 
 ```bash
 docker pull ghcr.io/nvidia/deepstream:[version]-triton-multiarch
@@ -149,7 +149,7 @@ export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+${LD_LIBRARY_PATH}:}/opt/tritonserver
 
 > **Notes:**
 >
-> 1. First set both URL variables to reviewed Triton2.74.0 (26.10) server/client ZIPs with `/v2.74.0/` in each URL. No default is selected. Jetson requires a JetPack7.2.2/CUDA13.2/TRT11.4.1-compatible pair; stock SBSA binaries are not a substitute. Exact Jetson qualification remains pending. Provision matching native dependencies and stop DeepStream/Triton before applying; see `./triton_backend_setup.sh --help`.
+> 1. First set both URL variables to reviewed Triton2.75.0 (26.11) server/client ZIPs with `/v2.75.0/` in each URL. No default is selected. Jetson requires a JetPack7.3/CUDA13.5/TRT11.5.0-compatible pair; stock SBSA binaries are not a substitute. Exact Jetson qualification remains pending. Provision matching native dependencies and stop DeepStream/Triton before applying; see `./triton_backend_setup.sh --help`.
 > 2. The script extracts the Triton server executable to the `/opt/tritonserver/bin` folder. To run both the Triton server and DeepStream applications on the same Jetson device, use the following steps to start the Triton server:
 >
 > ```bash
@@ -206,7 +206,7 @@ For gRPC-based Triton usage, the same setup applies; Triton Server runs in a sep
 
 ## Deprecated Components
 
-The following components are **legacy and no longer maintained**. They are still shipped with the DeepStream 9.1 public release but have been excluded from this repository. Deprecation was announced as part of the DS 9.1 public release.
+The following components are **legacy and no longer maintained**. They are still shipped with the DeepStream 9.3 public release but have been excluded from this repository. Deprecation was announced as part of the DS 9.1 public release.
 
 ### Sample Applications
 
@@ -224,4 +224,4 @@ The following components are **legacy and no longer maintained**. They are still
 - `gst-nvdsspeech`
 - `gst-nvdstexttospeech`
 
-For component details, source, and configuration, refer to the [DeepStream 9.2 public release documentation](https://docs.nvidia.com/deepstream/9.2).
+For component details, source, and configuration, refer to the [DeepStream 9.3 public release documentation](https://docs.nvidia.com/deepstream/9.3).

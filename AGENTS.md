@@ -6,9 +6,9 @@ repository. For product/user documentation, read `README.md`; this file is about
 
 ## Project overview
 
-NVIDIA DeepStream SDK 9.2 repository — a GStreamer-based framework for multi-stream,
+NVIDIA DeepStream SDK 9.3 repository — a GStreamer-based framework for multi-stream,
 multi-model video-analytics pipelines on NVIDIA GPUs (x86 dGPU, Jetson, SBSA/DGX
-Spark). This repo holds the full DeepStream 9.2 source plus prebuilt proprietary
+Spark). This repo holds the full DeepStream 9.3 source plus prebuilt proprietary
 runtime assets (downloaded from GitHub Releases), build tooling, agent skills, and example prompts.
 
 ## Repository layout
@@ -72,8 +72,8 @@ bash build/build.sh
   `sample_apps`, `yolo`, `tao_apps`, `reference_apps`, `service-maker`) → `install.sh`.
 - Common flags: `--only=STAGE[,STAGE]`, `--resume`, `--skip-deps`, `--skip-artifacts`,
   `--install-method=deb|tar`, `--verbose`, `-j N`.
-- Defaults: `CUDA_VER=13.4` for x86, `13.2` for Jetson, SBSA and IGX; `NVDS_VERSION=9.2.1` (install tree uses the truncated `9.2`). Outputs install to
-  `/opt/nvidia/deepstream/deepstream-9.2/`.
+- Defaults: `CUDA_VER=13.5` for x86, Jetson, SBSA and IGX; `NVDS_VERSION=9.3.0` (install tree uses the truncated `9.3`). Outputs install to
+  `/opt/nvidia/deepstream/deepstream-9.3/`.
 - Each run writes a transcript to `build/build.log`; stage state lives in
   `build/.stage-state*` (enables `--resume`).
 - Full details, per-platform prerequisites, and CLI reference: **`build/BUILD.md`**.
@@ -210,19 +210,19 @@ sub-pages). When a task involves SDK usage, plugin/config semantics, Python APIs
 Service Maker, performance, or troubleshooting, **consult the public docs first
 instead of guessing from memory.**
 
-- Main docs (source of truth): https://docs.nvidia.com/deepstream/9.2
+- Main docs (source of truth): https://docs.nvidia.com/deepstream/9.3
 
 High-value entry points (prefer these targeted links when the area is known —
 don't recursively crawl the whole site):
 
-- Quickstart / setup: https://docs.nvidia.com/deepstream/9.2/text/DS_Quickstart
-- Plugins reference (intro): https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_Intro
-- Gst-nvinfer plugin: https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer
-- Gst-nvinferserver (Triton) plugin: https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinferserver
-- Service Maker: https://docs.nvidia.com/deepstream/9.2/text/DS_service_maker_intro
+- Quickstart / setup: https://docs.nvidia.com/deepstream/9.3/text/DS_Quickstart
+- Plugins reference (intro): https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_Intro
+- Gst-nvinfer plugin: https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer
+- Gst-nvinferserver (Triton) plugin: https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinferserver
+- Service Maker: https://docs.nvidia.com/deepstream/9.3/text/DS_service_maker_intro
 - Python API: https://docs.nvidia.com/metropolis/deepstream/dev-guide/python-api/index.html
-- Performance: https://docs.nvidia.com/deepstream/9.2/text/DS_Performance
-- Troubleshooting: https://docs.nvidia.com/deepstream/9.2/text/DS_troubleshooting
+- Performance: https://docs.nvidia.com/deepstream/9.3/text/DS_Performance
+- Troubleshooting: https://docs.nvidia.com/deepstream/9.3/text/DS_troubleshooting
 
 Use the main URL as the canonical reference, but prefer the targeted sub-page
 links above whenever the task maps to a known area.

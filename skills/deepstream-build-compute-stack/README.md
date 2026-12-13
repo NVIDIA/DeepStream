@@ -107,8 +107,8 @@ it reboots the machine. Then install the full stack and verify each component.
 
 **Specific versions:**
 ```
-Use deepstream-build-compute-stack to configure 10.0.0.5 with CUDA 13-2, driver 595.45.04,
-and TensorRT 10.16. Verify with nvidia-smi / nvcc / docker-GPU when done.
+Use deepstream-build-compute-stack to configure 10.0.0.5 with CUDA 13-5, driver 620.70.08,
+and TensorRT 11.5.0.63. Verify with nvidia-smi / nvcc / docker-GPU when done.
 ```
 
 **Single component (others must NOT be installed):**
@@ -147,10 +147,10 @@ named, otherwise the defaults apply.
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `nv_driver_version` | `595.45.04` | NVIDIA open driver; branch derived from the major |
-| `cuda_version` | `13-2` | format `XX-X`; drives the cuDNN pin |
-| `cudnn_version` / `cudnn_sub_version` | `9` / `9.20` | apt pin |
-| `trt_version` / `trt_sub_version` | `10` / `10.16` | apt pin |
+| `nv_driver_version` | `620.70.08` (x86), `620.82` (SBSA) | NVIDIA open driver; branch derived from the major |
+| `cuda_version` | `13-5` | format `XX-X`; drives the cuDNN pin |
+| `cudnn_version` / `cudnn_sub_version` | `9` / `9.28.0.42` | apt pin |
+| `trt_version` / `trt_sub_version` | `11` / `11.5.0.63` | apt pin |
 
 Install scope is controlled by `--tags`: no tag → the full generic stack; a single tag
 (`driver`, `cuda`, `cudnn`, `tensorrt`, `docker`) → that component only; `deepstream-deps` →
@@ -189,7 +189,7 @@ ansible -i /tmp/csb-inventory.ini target --private-key <key> \
 ansible-playbook -i /tmp/csb-inventory.ini \
   assets/compute-stack-provisioning/ubuntu_setup.yml \
   --private-key <key> --ask-become-pass \
-  -e "cuda_version=13-2"          # only for versions the operator overrode
+  -e "cuda_version=13-5"          # only for versions the operator overrode
 
 # Password auth (alternative to a key)
 ansible -i /tmp/csb-inventory.ini target --ask-pass \
@@ -198,7 +198,7 @@ ansible -i /tmp/csb-inventory.ini target --ask-pass \
 ansible-playbook -i /tmp/csb-inventory.ini \
   assets/compute-stack-provisioning/ubuntu_setup.yml \
   --ask-pass --ask-become-pass \
-  -e "cuda_version=13-2"          # only for versions the operator overrode
+  -e "cuda_version=13-5"          # only for versions the operator overrode
 ```
 
 `--ask-pass` prompts for the SSH password interactively — it is never written to the

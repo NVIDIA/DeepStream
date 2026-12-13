@@ -14,4 +14,4 @@
 # limitations under the License.
 
 gpu-id=0
-customlib-name=/opt/nvidia/deepstream/deepstream-9.2/lib/libnvdsgst_sparse4d.so
+customlib-name=/opt/nvidia/deepstream/deepstream-9.3/lib/libnvdsgst_sparse4d.so

@@ -59,7 +59,7 @@ scaling-pool-compute-hw=1
     # 6=NvBufSurfTransformInter_Default
 scaling-filter=0
     # custom library .so path having custom functionality for ocd/ocr
-custom-lib-path=/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/libcustom_preprocess_ocr.so
+custom-lib-path=/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/libcustom_preprocess_ocr.so
     # custom tensor preparation function name having predefined input/outputs
     # check the default custom library nvdspreprocess_lib for more info
 custom-tensor-preparation-function=CustomTensorPreparation

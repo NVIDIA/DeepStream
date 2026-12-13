@@ -1,6 +1,6 @@
 # deepstream-app Config Reference
 
-Validated for DeepStream SDK 9.2.x against
+Validated for DeepStream SDK 9.3.x against
 `src/apps/common/includes/deepstream_config_file_parser.h` and
 `src/apps/common/src/deepstream_config_file_parser.c`. Verify those parser sources before
 using this table with another DeepStream release. Use this as the lookup table

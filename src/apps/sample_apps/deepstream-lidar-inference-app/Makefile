@@ -14,7 +14,7 @@
 # limitations under the License.
 
 # Source builds must not execute an already installed (possibly older) SDK.
-NVDS_VERSION ?= 9.2.1
+NVDS_VERSION ?= 9.3.0
 DS_VER ?= $(word 1,$(subst ., ,$(NVDS_VERSION))).$(word 2,$(subst ., ,$(NVDS_VERSION)))
 DS_SRC_PATH ?= /opt/nvidia/deepstream/deepstream-$(DS_VER)
 

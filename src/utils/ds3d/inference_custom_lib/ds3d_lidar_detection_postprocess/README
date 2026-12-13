@@ -22,7 +22,7 @@ It exports interface 'CreateInferServerCustomProcess' for deepstream-triton post
 processing with ds3d inference plugin.
 
 More details, refer to the DeepStream SDK documentation for section of "DeepStream 3D Custom Manual".
-https://docs.nvidia.com/deepstream/9.2/text/DS_3D_Custom_Manual
+https://docs.nvidia.com/deepstream/9.3/text/DS_3D_Custom_Manual
 
 --------------------------------------------------------------------------------
 Pre-requisites:

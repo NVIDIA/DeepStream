@@ -40,9 +40,9 @@ SRCS:= gstnvdspreprocess.cpp gstnvdspreprocess_allocator.cpp \
 INCS:= $(wildcard *.h)
 LIB:=libnvdsgst_preprocess.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DHAVE_CONFIG_H -std=c++17 -Wall -Werror -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DHAVE_CONFIG_H -std=c++17 -Wall -Werror -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I include \
 	 -I ../../../includes

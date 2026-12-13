@@ -1,2 +1,2 @@
 Container,Container pull commands
-Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications,``docker pull ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark``
+Triton Inference Server docker with Triton Inference Server and dependencies installed along with a development environment for building DeepStream applications,``docker pull ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark``

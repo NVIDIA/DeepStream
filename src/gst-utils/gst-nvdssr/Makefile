@@ -35,9 +35,9 @@ INCS:= $(wildcard *.h) \
 LIB:=libnvdsgst_smartrecord.so
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
 	  -I../../../includes \
       -shared
 

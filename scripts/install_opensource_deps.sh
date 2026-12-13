@@ -26,7 +26,7 @@
 # Additional prerequisites installed:
 #   half               v2.1.0             -> /opt/half
 #   triton client SDK  reviewed matching vendor SDK -> /opt/tritonclient
-#                      x86 and Jetson: v2.74.0 nv26.10; SBSA: v2.68.0 nv26.04
+#                      x86, Jetson and SBSA: v2.75.0 nv26.11
 #                      for that architecture when the default tree is absent
 #   protobuf compiler  explicit SDK-matched provider, or the published compiler
 #                      for protobuf 3.21.12 and 33.5 -> /opt/proto
@@ -39,18 +39,18 @@
 #                 libprotobuf-dev, libglm-dev (prefer 0.9.9.8), libglfw3-dev
 #                 (prefer 3.3.10), openucx/libucx-dev (prefer 1.13.1), etc.
 #   mosquitto (from Ubuntu packages)
-#   libnvvpi4 + vpi4-dev 4.1.4 (x86, required by nvmultiobjecttracker)
+#   libnvvpi4 + vpi4-dev 4.1.10 (x86, required by nvmultiobjecttracker)
 #   Sparse4D: ds-sparse4d/configs/install_dependencies.sh (PyTorch 2.9.0+cu130,
 #             nlohmann-json, Eigen, OpenCV)
 #
 # Usage:
-#   sudo PLATFORM=x86 bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.2.1]
-#   sudo PLATFORM=aarch64 bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.2.1]
-#   sudo PLATFORM=sbsa bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.2.1]
+#   sudo PLATFORM=x86 bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.3.0]
+#   sudo PLATFORM=aarch64 bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.3.0]
+#   sudo PLATFORM=sbsa bash scripts/install_opensource_deps.sh [NVDS_VERSION=9.3.0]
 #     (SBSA/DGX Spark Docker: stages 1–3 and 5–7 skipped; azure-iot still built)
 #
 # Environment:
-#   NVDS_VERSION              MAJOR.MINOR.PATCH (default: 9.2.1).
+#   NVDS_VERSION              MAJOR.MINOR.PATCH (default: 9.3.0).
 #                             Install path still uses MAJOR.MINOR for now.
 #   RESUME=1                  Skip stages already marked DONE (used by build.sh --resume).
 #                             Default 0: always rebuild/install; stage state is reset first.
@@ -65,7 +65,7 @@
 #                            Triton SDK protobuf headers; copied to /opt/proto.
 #                            Must contain bin/protoc and include/. No image pull.
 #   VPI_DIR                  Explicit preprovisioned vendor VPI installation:
-#                            x86 4.1.4, ARM 4.1.6 (default: /opt/nvidia/vpi4).
+#                            4.1.10 (default: /opt/nvidia/vpi4).
 #                            An explicit x86 provider is validated, not installed
 #                            or replaced through APT.
 #   TORCH_PATH               Optional preprovisioned CUDA ABI1 LibTorch provider;
@@ -75,11 +75,11 @@ set -e
 
 export DEBIAN_FRONTEND=noninteractive
 
-NVDS_VERSION=${NVDS_VERSION:-9.2.1}
-# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.2.1). MAJOR.MINOR alone is
-# rejected. Install tree still uses MAJOR.MINOR for now (e.g. deepstream-9.2/).
+NVDS_VERSION=${NVDS_VERSION:-9.3.0}
+# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.3.0). MAJOR.MINOR alone is
+# rejected. Install tree still uses MAJOR.MINOR for now (e.g. deepstream-9.3/).
 if [[ ! "$NVDS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.2.1)" >&2
+  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.3.0)" >&2
   exit 1
 fi
 NVDS_VERSION="${NVDS_VERSION%.*}"
@@ -221,7 +221,7 @@ else
       https://github.com/civetweb/civetweb.git "$CIVETWEB_DIR"
 
   # Create linker version script
-  # This is necessary to avoid conflicts with the version script in the DS 9.2 SDK
+  # This is necessary to avoid conflicts with the version script in the DS 9.3 SDK
   cat > "$CIVETWEB_DIR/civetweb.ver" << 'VEOF'
 CIVETWEB_1.16 {
     global:
@@ -359,25 +359,12 @@ triton_client_library_dir_is_complete() {
 install_published_triton_sdk() {
   local tmp_dir include_dir lib_dir
   tmp_dir=$(mktemp -d) || return 1
-  if [[ "$PLATFORM" = sbsa ]]; then
-    echo "--- Triton client SDK: downloading SBSA 2.68.0 / 26.04 SDK ---"
-    if ! wget -q -O "$tmp_dir/sdk.zip" \
-        https://github.com/triton-inference-server/server/releases/download/v2.68.0/tritonserver_sdk-2.68.0+nv26.04-49346681-cu132-cp312-manylinux_2_28-aarch64.zip ||
-        ! unzip -q "$tmp_dir/sdk.zip" -d "$tmp_dir" ||
-        ! mkdir "$tmp_dir/sdk" ||
-        ! mv "$tmp_dir/tritonserver_sdk/install/include" "$tmp_dir/sdk/include" ||
-        ! mv "$tmp_dir/tritonserver_sdk/install/lib64" "$tmp_dir/sdk/lib"; then
-      rm -rf "$tmp_dir"
-      return 1
-    fi
-  else
-    echo "--- Triton client SDK: downloading complete $PLATFORM 2.74.0 / 26.10 SDK ---"
-    if ! mkdir "$tmp_dir/sdk" ||
-        ! python3 -I -B "$SCRIPT_DIR/download_triton_client_sdk.py" \
-            --platform "$PLATFORM" --destination "$tmp_dir/sdk"; then
-      rm -rf "$tmp_dir"
-      return 1
-    fi
+  echo "--- Triton client SDK: downloading complete $PLATFORM SDK ---"
+  if ! mkdir "$tmp_dir/sdk" ||
+      ! python3 -I -B "$SCRIPT_DIR/download_triton_client_sdk.py" \
+          --platform "${PLATFORM/sbsa/aarch64}" --destination "$tmp_dir/sdk"; then
+    rm -rf "$tmp_dir"
+    return 1
   fi
   include_dir=$tmp_dir/sdk/include
   lib_dir=$tmp_dir/sdk/lib
@@ -740,7 +727,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# VPI4 development headers (ARM must retain the target vendor4.1.6 provider)
+# VPI4 development headers (ARM must retain the target vendor4.1.10 provider)
 # ---------------------------------------------------------------------------
 
 ds_vpi_installed_package() {
@@ -771,7 +758,7 @@ ds_vpi_installed_package() {
 }
 
 ds_vpi_is_x86_package_version() {
-  [[ "$1" =~ ^([0-9]+:)?4\.1\.4([+-]|$) ]]
+  [[ "$1" =~ ^([0-9]+:)?4\.1\.10([+-]|$) ]]
 }
 
 ds_vpi_install_x86() {
@@ -785,14 +772,14 @@ ds_vpi_install_x86() {
     dev_version=$(ds_vpi_installed_package vpi4-dev) || return 1
     if [[ -n "$runtime_version" && "$runtime_version" == "$dev_version" ]] &&
        ds_vpi_is_x86_package_version "$runtime_version"; then
-      echo "--- VPI4.1.4 (healthy installed runtime/development pair; no APT changes) ---"
+      echo "--- VPI4.1.10 (healthy installed runtime/development pair; no APT changes) ---"
     else
       apt-get install -y gnupg software-properties-common || return 1
       apt-key adv --fetch-key https://repo.download.nvidia.com/jetson/jetson-ota-public.asc || return 1
       if [[ "$(lsb_release -cs)" == noble ]]; then
-        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.2 main' || return 1
+        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.3 main' || return 1
       else
-        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/jammy r39.2 main' || return 1
+        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/jammy r39.3 main' || return 1
       fi
       apt-get update || return 1
       runtime_versions=$(apt-cache madison libnvvpi4 | awk '{print $3}') || return 1
@@ -804,7 +791,7 @@ ds_vpi_install_x86() {
         fi
       done <<<"$runtime_versions"
       if [[ -z "$selected" ]]; then
-        echo "error: the x86 repository has no matching libnvvpi4/vpi4-dev VPI4.1.4 package pair." >&2
+        echo "error: the x86 repository has no matching libnvvpi4/vpi4-dev VPI4.1.10 package pair." >&2
         return 1
       fi
       holds=$(apt-mark showhold) || return 1
@@ -819,7 +806,7 @@ ds_vpi_install_x86() {
           echo "    $package $installed is newer than reviewed x86 VPI $selected; downgrading this pair only."
         fi
       done
-      # x86 stays on the reviewed 4.1.4 pair. A machine that already has 4.1.6
+      # x86 stays on the reviewed 4.1.10 pair. A machine that already has a newer pair
       # otherwise stops here, because apt refuses a versioned downgrade without
       # this flag. The flag applies only to this pair.
       apt-get install -y --no-remove --allow-downgrades "libnvvpi4=$selected" "vpi4-dev=$selected" || return 1
@@ -831,12 +818,12 @@ ds_vpi_install_x86() {
       fi
     fi
   else
-    echo "--- VPI4.1.4 (validating explicit preprovisioned x86 provider $provider; no APT changes) ---"
+    echo "--- VPI4.1.10 (validating explicit preprovisioned x86 provider $provider; no APT changes) ---"
   fi
   ds_vpi_validate_x86_headers "$provider" || return 1
   ds_vpi_stage_x86_runtime "$provider/lib/x86_64-linux-gnu" "$destination" || return 1
   mark_stage_done deps-vpi4
-  echo "    Stage deps-vpi4: DONE (x86 VPI4.1.4 headers and SDK runtime verified)"
+  echo "    Stage deps-vpi4: DONE (x86 VPI4.1.10 headers and SDK runtime verified)"
 }
 
 echo ""
@@ -844,17 +831,17 @@ if [[ "$PLATFORM" == aarch64 || "$PLATFORM" == sbsa ]]; then
   VPI_DIR=${VPI_DIR-/opt/nvidia/vpi4}
   VPI_HEADER="$VPI_DIR/include/vpi/VersionDef.h"
   if [[ ! -r "$VPI_HEADER" ]]; then
-    echo "error: ARM requires authentic VPI4.1.6 development headers at $VPI_DIR; install the matching vendor package first." >&2
+    echo "error: ARM requires authentic VPI4.1.10 development headers at $VPI_DIR; install the matching vendor package first." >&2
     exit 1
   fi
   VPI_VERSION=$(printf '%s\n' 'NV_VPI_VERSION_MAJOR NV_VPI_VERSION_MINOR NV_VPI_VERSION_PATCH' |
     cc -E -P -x c -include "$VPI_HEADER" -) || exit 1
   VPI_VERSION=$(echo "$VPI_VERSION" | xargs | tr ' ' '.')
-  if [[ "$VPI_VERSION" != 4.1.6 ]]; then
-    echo "error: ARM requires VPI4.1.6; selected headers declare $VPI_VERSION." >&2
+  if [[ "$VPI_VERSION" != 4.1.10 ]]; then
+    echo "error: ARM requires VPI4.1.10; selected headers declare $VPI_VERSION." >&2
     exit 1
   fi
-  echo "--- VPI4.1.6 (using existing ARM vendor headers; no x86 repository added) ---"
+  echo "--- VPI4.1.10 (using existing ARM vendor headers; no x86 repository added) ---"
   mark_stage_done deps-vpi4
 else
   # A previous DONE marker must not mask a 4.1.3 bundle restored by artifacts.

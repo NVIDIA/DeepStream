@@ -62,8 +62,8 @@ Both repositories must be on the same tag.
           -D CMAKE_CXX_STANDARD_REQUIRED=ON \
           -D CMAKE_C_COMPILER=/usr/bin/gcc-12 \
           -D CMAKE_CXX_COMPILER=/usr/bin/g++-12 \
-          -D CUDA_TOOLKIT_ROOT_DIR=/usr/local/cuda-13.2 \
-          -D CMAKE_CUDA_COMPILER=/usr/local/cuda-13.2/bin/nvcc \
+          -D CUDA_TOOLKIT_ROOT_DIR=/usr/local/cuda-13.5 \
+          -D CMAKE_CUDA_COMPILER=/usr/local/cuda-13.5/bin/nvcc \
           -D CUDA_HOST_COMPILER=/usr/bin/g++-12 \
           -D CMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 \
           -D OPENCV_EXTRA_MODULES_PATH=$HOME/opencv_contrib-4.14.0/modules \

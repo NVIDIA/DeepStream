@@ -17,7 +17,7 @@
 # accelerated ImageInputDataFlow and CVCUDA for pre-processing.
 
 # Pull the base image from Deepstream Triton multiarch image.
-FROM ghcr.io/nvidia/deepstream:9.2-triton-multiarch AS builder_base
+FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch AS builder_base
 
 # Install the Python dependencies required by THIS changenet sample
 # backend. These versions are pinned for reproducibility and may be
@@ -38,7 +38,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     transformers==4.54.1 \
     fastapi==0.115.12 \
     uvicorn==0.29.0 \
-    tritonclient[all]==2.63.0
+    tritonclient[all]==2.75.0
 
 # Install CVCUDA for pre-processing.
 # NOTE: These .deb files are built for x86_64 and specific CUDA/Python

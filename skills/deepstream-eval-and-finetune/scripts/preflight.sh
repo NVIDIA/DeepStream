@@ -13,10 +13,10 @@
 #   4. the shared venv has every Python package the skill needs
 #
 # Usage: bash scripts/preflight.sh [IMAGE] [VENV]
-#   IMAGE default: nvcr.io/nvidia/deepstream:9.1-triton-multiarch  (latest)
+#   IMAGE default: ghcr.io/nvidia/deepstream:9.3-triton-multiarch  (latest)
 #   VENV  default: build/.venv_train   (relative to the working root / $PWD)
 set -u
-IMG="${1:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}"
+IMG="${1:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}"
 VENV="${2:-build/.venv_train}"
 PKGS="torch transformers datasets torchmetrics pycocotools reportlab matplotlib albumentations onnx onnxscript huggingface_hub PIL yaml numpy"
 fail=0

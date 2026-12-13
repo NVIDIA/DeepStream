@@ -45,7 +45,7 @@ from artifacts import resolve_orig_dir
 # (including its own skip-if-exists guard). key/label drive the progress display.
 Stage = namedtuple("Stage", ["key", "label", "fn"])
 
-DS_IMAGE = "nvcr.io/nvidia/deepstream:9.1-triton-multiarch"
+DS_IMAGE = "ghcr.io/nvidia/deepstream:9.3-triton-multiarch"
 
 
 # ----------------------------------------------------------------------------- helpers

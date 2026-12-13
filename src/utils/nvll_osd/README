@@ -31,7 +31,7 @@ Pre-requisites:
 Compiling and installing the plugin:
 
 export CUDA_VER=<version> or set appropriate CUDA_VER in the Makefile.
-      For x86, Jetson & SBSA, CUDA_VER=13.2
+      For x86, Jetson & SBSA, CUDA_VER=13.5
 
 Run:
 - sudo make

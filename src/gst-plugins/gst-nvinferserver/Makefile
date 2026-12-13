@@ -19,7 +19,7 @@ NVDS_PROTOBUF_LEGACY_CXX_STANDARD := 17
 include ../../../includes/nvds_protobuf.mk
 
 LIB := libnvdsgst_inferserver.so
-NVDS_VERSION := 9.2
+NVDS_VERSION := 9.3
 
 CUDA_VER?=
 # Require CUDA_VER for every goal except a clean-only invocation.
@@ -78,7 +78,7 @@ CFLAGS+= \
     -DNDEBUG \
     -fPIC \
     -std=c++$(TRITON_CLIENT_CXX_STANDARD) \
-    -DDS_VERSION=\"9.2.1\" \
+    -DDS_VERSION=\"9.3.0\" \
     -DFOR_PRIVATE \
     $(NULL)
 

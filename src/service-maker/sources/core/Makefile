@@ -49,9 +49,9 @@ CSRCS:= src/gst/buffer_probe.c src/gst/signal_handler.c src/gst/signal_emitter.c
 INCS:= $(wildcard ../../includes/*.hpp) $(wildcard src/gst/*.h)
 LIB:=libnvds_service_maker.so
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DHAVE_CONFIG_H -DHAVE_X11 -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DHAVE_CONFIG_H -DHAVE_X11 -DDS_VERSION=\"9.3.0\" \
 	 -Wall -Wno-deprecated-declarations \
 	 -I../../includes \
 	 -I../../includes/lib \

@@ -31,8 +31,8 @@ Go to samples directory and run the following command to set up the Triton Serve
        ./triton_backend_setup.sh
 ```
 Notes:
-   First set both URL variables to reviewed Triton2.74.0 ZIP URLs containing
-   /v2.74.0/, qualified for JetPack7.2.2/CUDA13.2.2/TRT11.4.1. No default provider
+   First set both URL variables to reviewed Triton2.75.0 ZIP URLs containing
+   /v2.75.0/, qualified for JetPack7.3/CUDA13.5.0/TRT11.5.0.63. No default provider
    is selected; stock SBSA binaries are not a Jetson substitute.
    Provision matching native dependencies and stop DeepStream/Triton before
    applying; see ./triton_backend_setup.sh --help.

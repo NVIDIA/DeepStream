@@ -23,9 +23,9 @@ The parallel inferencing application constructs the parallel inferencing branche
 
 ## Main Features
 
-* Support multiple models inference with [nvinfer](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer)(TensorRT) or [nvinferserver](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinferserver)(Triton) in parallel
-* Support sources selection for different models with [nvstreammux](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvstreammux) and [nvstreamdemux](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvstreamdemux)
-* Support [new nvstreammux](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvstreammux2). you can set "export USE_NEW_NVSTREAMMUX=yes" to use new streammux.
+* Support multiple models inference with [nvinfer](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer)(TensorRT) or [nvinferserver](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinferserver)(Triton) in parallel
+* Support sources selection for different models with [nvstreammux](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvstreammux) and [nvstreamdemux](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvstreamdemux)
+* Support [new nvstreammux](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvstreammux2). you can set "export USE_NEW_NVSTREAMMUX=yes" to use new streammux.
 * Support to mux output meta from different sources and different models with **gst-nvdsmetamux** plugin newly introduced in DeepStream 6.1.1 or above
 * Support latency measurement and frame rate measurement with the enviroment varialble enabling.
 
@@ -39,8 +39,8 @@ The parallel inferencing application constructs the parallel inferencing branche
 # Prerequisites
 - If you are using a deepstream docker above DeepStream 6.1.1 version, please execute /opt/nvidia/deepstream/deepstream/user_additional_install.sh to install tools such as x264enc which is used in this sample.
 - DeepStream 6.1.1 or above, especially
-  - [nvmsgbroker](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvmsgbroker) if you want to enable nvmsgbroker sink, e.g. [Kafka](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvmsgbroker#nvds_kafka_proto-kafka-protocol-adapter)
-  - [nvinferserver](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinferserver) if running model with Triton
+  - [nvmsgbroker](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvmsgbroker) if you want to enable nvmsgbroker sink, e.g. [Kafka](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvmsgbroker#nvds_kafka_proto-kafka-protocol-adapter)
+  - [nvinferserver](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinferserver) if running model with Triton
 - Cloud server, e.g. Kafka server (version >= kafka_2.12-3.2.0), if you want to enable broker sink
 
 
@@ -62,9 +62,9 @@ The sample should be downloaded and built with **root** permission.
 
 2. Generate Inference Engines
 
-   Below instructions are only needed on **Jetson** (JetPack7.2.2+ for this upgrade).
-   First select reviewed Triton2.74.0 server/client ZIP URLs containing
-   `/v2.74.0/`, qualified for JetPack7.2.2/CUDA13.2/TRT11.4.1. There is no
+   Below instructions are only needed on **Jetson** (JetPack7.3+ for this upgrade).
+   First select reviewed Triton2.75.0 server/client ZIP URLs containing
+   `/v2.75.0/`, qualified for JetPack7.3/CUDA13.5/TRT11.5.0.63. There is no
    default provider; stock SBSA binaries are not a Jetson substitute.
    Provision matching native dependencies and stop DeepStream/Triton before
    applying; see the setup helper's `--help`.
@@ -106,9 +106,9 @@ The sample should be downloaded and built with **root** permission.
 
 # Application Configuration Semantics
 
-The parallel inferencing app uses the YAML configuration file to config GIEs, sources, and other features of the pipeline. The basic group semantics is the same as [deepstream-app](https://docs.nvidia.com/deepstream/9.2/text/DS_ref_app_deepstream#expected-output-for-the-deepstream-reference-application-deepstream-app).
+The parallel inferencing app uses the YAML configuration file to config GIEs, sources, and other features of the pipeline. The basic group semantics is the same as [deepstream-app](https://docs.nvidia.com/deepstream/9.3/text/DS_ref_app_deepstream#expected-output-for-the-deepstream-reference-application-deepstream-app).
 
-Please refer to deepstream-app [Configuration Groups](https://docs.nvidia.com/deepstream/9.2/text/DS_ref_app_deepstream#configuration-groups) part for the semantics of corresponding groups.
+Please refer to deepstream-app [Configuration Groups](https://docs.nvidia.com/deepstream/9.3/text/DS_ref_app_deepstream#configuration-groups) part for the semantics of corresponding groups.
 
 There are additional new groups introduced by the parallel inferencing app which enable the app to select sources for different inferencing branches and to select output metadata for different inferencing GIEs:
 

@@ -31,8 +31,8 @@ Mitigation: Review and scan skill before deployment. <br>
 - [VSS Object Detection and Tracking](https://docs.nvidia.com/vss/latest/object-detection-tracking.html) <br>
 - [VSS Behavior Analytics](https://docs.nvidia.com/vss/latest/behavior-analytics.html) <br>
 - [VSS Search Workflow](https://docs.nvidia.com/vss/latest/agent-workflow-search.html) <br>
-- [DeepStream Gst-nvmsgconv](https://docs.nvidia.com/metropolis/deepstream/9.1/text/DS_plugin_gst-nvmsgconv.html) <br>
-- [DeepStream Gst-nvmsgbroker](https://docs.nvidia.com/metropolis/deepstream/9.1/text/DS_plugin_gst-nvmsgbroker.html) <br>
+- [DeepStream Gst-nvmsgconv](https://docs.nvidia.com/metropolis/deepstream/9.3/text/DS_plugin_gst-nvmsgconv.html) <br>
+- [DeepStream Gst-nvmsgbroker](https://docs.nvidia.com/metropolis/deepstream/9.3/text/DS_plugin_gst-nvmsgbroker.html) <br>
 
 
 ## Skill Output: <br>

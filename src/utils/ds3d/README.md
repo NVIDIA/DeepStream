@@ -137,7 +137,7 @@ ds3d/
 The top-level [`Makefile`](Makefile) walks every subdirectory in dependency order — `common`, `glprocess`, and the RealSense stub first, since everything else links against them.
 
 ```bash
-export CUDA_VER=13.4        # x86. Jetson, SBSA and IGX Thor use CUDA_VER=13.2.
+export CUDA_VER=13.5
 make && sudo -E make install
 ```
 
@@ -168,4 +168,4 @@ To rebuild a single module, run `make` in its own directory after `common` (and 
 
 ## Documentation
 
-See the "DeepStream 3D Custom Manual" in the DeepStream SDK documentation: https://docs.nvidia.com/deepstream/9.2/text/DS_3D_Custom_Manual
+See the "DeepStream 3D Custom Manual" in the DeepStream SDK documentation: https://docs.nvidia.com/deepstream/9.3/text/DS_3D_Custom_Manual

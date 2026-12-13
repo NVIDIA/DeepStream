@@ -39,7 +39,7 @@ is exactly what the skill is meant to demonstrate.
 > (step 1) and the loop is driven with `--local-coco`, never `--dataset-id`.
 
 All stages run in the DeepStream container
-(`nvcr.io/nvidia/deepstream:9.1-triton-multiarch`, `--gpus all --shm-size=16g`);
+(`ghcr.io/nvidia/deepstream:9.3-triton-multiarch`, `--gpus all --shm-size=16g`);
 GPU stages run **sequentially** (call `gpu_guard.sh` before each). Paths below use
 `SK=.claude/skills/deepstream-eval-and-finetune` and the shared venv
 `build/.venv_train`.
@@ -53,7 +53,7 @@ the DeepStream container, after `preflight.sh` passes:
 
 ```bash
 docker run --rm --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run.sh
 # -> reports/rtdetr_sheep_report.pdf
 ```

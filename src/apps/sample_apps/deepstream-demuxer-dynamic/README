@@ -59,7 +59,7 @@ sources and processing branches without reconstructing the entire pipeline.
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
   $ sudo make (sudo not required in case of docker containers)
 
 ===============================================================================

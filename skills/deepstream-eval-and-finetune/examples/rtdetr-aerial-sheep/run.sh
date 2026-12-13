@@ -13,7 +13,7 @@
 # runs/, reports/, build/.venv_train live):
 #
 #   docker run --rm --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-#     --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+#     --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
 #     .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run.sh
 #
 # Preflight (scripts/preflight.sh) should PASS first. Stages are idempotent: a
@@ -107,7 +107,7 @@ fi
 banner "5. before/after report"
 mkdir -p reports
 # system/tool provenance for the report's §7 (GPU, driver, CUDA, DeepStream, TensorRT, package versions)
-$PY $SK/scripts/collect_env.py --out build/env_info.json --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch || true
+$PY $SK/scripts/collect_env.py --out build/env_info.json --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch || true
 $PY $SK/scripts/compare_runs.py \
   --original-metrics $ORIG/eval/engine_metrics.json --finetuned-metrics $FT/eval/engine_metrics.json \
   --original-perf $FT/eval/perf.json --finetuned-perf $FT/eval/perf.json \
@@ -121,7 +121,7 @@ $PY $SK/scripts/sample_overlays.py \
 $PY $SK/scripts/make_report.py --comparison reports/sheep_comparison.json --samples-dir reports/samples \
   --config runs/rtdetr_sheep/config.yaml --train-log runs/rtdetr_sheep/train.log --precision fp16 \
   --deployed-checkpoint $FT/model/deployed_checkpoint.json \
-  --env build/env_info.json --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --env build/env_info.json --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   --model-id "PekingU/rtdetr_r50vd (RT-DETR)" --model-link "https://huggingface.co/PekingU/rtdetr_r50vd" \
   --model-license "Apache-2.0" \
   --model-desc "RT-DETR R50vd. Baseline = stock COCO-80 model (has a 'sheep' class); fine-tuned = 30 epochs on aerial-sheep (1 class)." \

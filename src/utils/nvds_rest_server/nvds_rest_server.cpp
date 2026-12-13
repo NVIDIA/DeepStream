@@ -477,7 +477,7 @@ NvDsServerStatusCode
 VersionInfo (Json::Value & response, struct mg_connection *conn)
 {
   NvDsServerStatusCode ret = NvDsServerStatusCode::StatusOk;
-  response["version"] = "DeepStream-SDK " "9.2" " - REST API Version v1";
+  response["version"] = "DeepStream-SDK " "9.3" " - REST API Version v1";
   return ret;
 }
 

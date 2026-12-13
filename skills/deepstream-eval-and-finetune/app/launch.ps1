@@ -12,7 +12,7 @@
 #
 # Env knobs (mirror launch.sh):
 #   $env:PORT           published port (default 8078)
-#   $env:IMAGE          DeepStream image (default nvcr.io/nvidia/deepstream:9.1-triton-multiarch)
+#   $env:IMAGE          DeepStream image (default ghcr.io/nvidia/deepstream:9.3-triton-multiarch)
 #   $env:DATASETS_ROOT  one or more host roots (semicolon-separated when paths contain spaces);
 #                       mapped read-only under /datasets/windows-N and translated by the UI
 #   $env:DATASET_MOUNT  a single explicit mount, "src" or "src:dst"
@@ -25,7 +25,7 @@ $ErrorActionPreference = 'Stop'
 
 $SK    = ".claude/skills/deepstream-eval-and-finetune"
 $Port  = if ($env:PORT)  { $env:PORT }  else { "8078" }
-$Image = if ($env:IMAGE) { $env:IMAGE } else { "nvcr.io/nvidia/deepstream:9.1-triton-multiarch" }
+$Image = if ($env:IMAGE) { $env:IMAGE } else { "ghcr.io/nvidia/deepstream:9.3-triton-multiarch" }
 $CacheMode = if ($env:DS_DATA_CACHE) { $env:DS_DATA_CACHE.ToLowerInvariant() } else { "auto" }
 
 if (-not (Test-Path -LiteralPath $SK -PathType Container)) {

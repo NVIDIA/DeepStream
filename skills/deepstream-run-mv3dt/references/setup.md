@@ -67,7 +67,7 @@ Before full setup, explain that it may use `sudo`, install packages, download mo
 
 ```bash
 DOCKER_CMD="${DOCKER_CMD:-docker}"
-DEEPSTREAM_IMAGE="${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}"
+DEEPSTREAM_IMAGE="${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}"
 $DOCKER_CMD pull "${DEEPSTREAM_IMAGE}"
 ```
 
@@ -78,9 +78,9 @@ Optional environment values:
 ```bash
 export BASE_DIR=/path/to/install/kafka
 # Default DeepStream image for x86 and Jetson platforms:
-export DEEPSTREAM_IMAGE=nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+export DEEPSTREAM_IMAGE=ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 # ARM SBSA override, when needed:
-# export DEEPSTREAM_IMAGE=nvcr.io/nvidia/deepstream:9.1-triton-arm-sbsa
+# export DEEPSTREAM_IMAGE=ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark
 ```
 
 ## Focused Checks
@@ -93,7 +93,7 @@ Use these checks when setup fails:
 DOCKER_CMD="${DOCKER_CMD:-docker}"
 nvidia-smi
 $DOCKER_CMD info | grep -i runtimes
-$DOCKER_CMD run --rm --gpus all "${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}" nvidia-smi
+$DOCKER_CMD run --rm --gpus all "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}" nvidia-smi
 test -d datasets/mtmc_4cam && test -d datasets/mtmc_12cam
 test -d mv3dt_venv
 ./scripts/mosquitto_test.sh

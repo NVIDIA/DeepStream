@@ -60,7 +60,7 @@ cp "$ADDVAR99/sbsa/gst/libgstrtpmanager.so" ./sbsa_dockerfiles/
 cp "$ADDVAR99/sbsa/gst/libgstrtsp.so" ./sbsa_dockerfiles/
 cp "$ADDVAR99/sbsa/gst/libgstvideoparsersbad.so" ./sbsa_dockerfiles/
 
-trt_repo=nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4_1.0-1_arm64.deb
+trt_repo=nv-tensorrt-local-repo-ubuntu2404-11.5.0-cuda-13.5_1.0-1_arm64.deb
 if [[ ! -f "./sbsa_dockerfiles/$trt_repo" ]]; then
   cp "$ADDVAR99/sbsa/$trt_repo" ./sbsa_dockerfiles/
 fi
@@ -76,7 +76,7 @@ shopt -s nullglob
 vpi_debs=(./sbsa_dockerfiles/vpi/*.deb)
 if [[ ${#vpi_debs[@]} -eq 0 ]]; then
   echo "Error: ./sbsa_dockerfiles/vpi has no .deb files." >&2
-  echo "       Place the SBSA VPI 4.1.6 runtime and development debs in $ADDVAR99/sbsa/vpi/." >&2
+  echo "       Place the SBSA VPI 4.1.10 runtime and development debs in $ADDVAR99/sbsa/vpi/." >&2
   echo "       Remove an empty ./sbsa_dockerfiles/vpi directory, then rerun setup." >&2
   exit 1
 fi
@@ -104,8 +104,8 @@ if [[ ${#staged_bsp[@]} -eq 0 ]]; then
   cp "${source_bsp[0]}" ./sbsa_dockerfiles/
 fi
 staged_sdk=(./sbsa_dockerfiles/deepstream_sdk_v*_sbsa.tbz2)
-if [[ ${#staged_sdk[@]} -ne 1 || "$(basename "${staged_sdk[0]}")" != deepstream_sdk_v9.2.1_sbsa.tbz2 ]]; then
-  echo "Error: place exactly deepstream_sdk_v9.2.1_sbsa.tbz2 in ./sbsa_dockerfiles/." >&2
+if [[ ${#staged_sdk[@]} -ne 1 || "$(basename "${staged_sdk[0]}")" != deepstream_sdk_v9.3.0_sbsa.tbz2 ]]; then
+  echo "Error: place exactly deepstream_sdk_v9.3.0_sbsa.tbz2 in ./sbsa_dockerfiles/." >&2
   exit 1
 fi
 shopt -u nullglob

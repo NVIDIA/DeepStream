@@ -93,7 +93,7 @@ In another terminal with the exported endpoint values, verify broker metadata/to
 ```bash
 "$KAFKA_DIR/bin/kafka-topics.sh" --bootstrap-server "$MV3DT_KAFKA_HOST:$MV3DT_KAFKA_PORT" --list | grep '^mv3dt$'
 docker run --rm --network bridge --entrypoint /bin/bash \
-  "${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}" \
+  "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}" \
   -c 'exec 3<>/dev/tcp/$1/$2' -- "$MV3DT_KAFKA_HOST" "$MV3DT_KAFKA_PORT"
 ```
 
@@ -117,7 +117,7 @@ export MV3DT_MQTT_HOST="$MV3DT_KAFKA_HOST"  # or the operator's reachable broker
 export MV3DT_MQTT_PORT=11883
 export MV3DT_MQTT_CONFIG_FILE="/path/to/protected/mqtt-adapter.conf"
 docker run --rm --network bridge --entrypoint /bin/bash \
-  "${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}" \
+  "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}" \
   -c 'exec 3<>/dev/tcp/$1/$2' -- "$MV3DT_MQTT_HOST" "$MV3DT_MQTT_PORT"
 ```
 

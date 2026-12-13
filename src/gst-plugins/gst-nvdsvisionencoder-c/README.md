@@ -70,7 +70,7 @@ This plugin generates ReID (Re-Identification) embeddings for tracked objects us
 Run from this directory (`src/gst-plugins/gst-nvdsvisionencoder-c` in the repository):
 
 ```bash
-export CUDA_VER=13.4        # x86. Use 13.2 on Jetson, SBSA and IGX Thor.
+export CUDA_VER=13.5
 
 # Build the plugin
 make
@@ -265,6 +265,6 @@ curl localhost:8000/v2/models/YOUR_TRITON_MODEL/ready
 
 ## References
 
-- [DeepStream SDK Documentation](https://docs.nvidia.com/deepstream/9.2)
+- [DeepStream SDK Documentation](https://docs.nvidia.com/deepstream/9.3)
 - [GStreamer Plugin Writer's Guide](https://gstreamer.freedesktop.org/documentation/plugin-development/)
 - [Triton Client Libraries](https://github.com/triton-inference-server/client)

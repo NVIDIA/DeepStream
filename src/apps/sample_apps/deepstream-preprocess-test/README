@@ -69,7 +69,7 @@ how to:
   NOTE: <DS_ROOT> is the path where the repo is cloned.
 
   $ Set CUDA_VER in the MakeFile as per platform.
-    export CUDA_VER=13.2
+    export CUDA_VER=13.5
   $ cd <DS_ROOT>/src/gst-plugins/gst-nvdspreprocess
   $ sudo make && sudo make install (sudo not required in case of docker containers)
 

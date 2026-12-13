@@ -93,7 +93,7 @@ def main():
     ap.add_argument("--samples-dir", help="dir of sample_*.png from sample_overlays.py (qualitative §5e)")
     ap.add_argument("--env", help="env_info.json from collect_env.py (system/tool provenance, §7). "
                                   "If omitted, collected best-effort at report time.")
-    ap.add_argument("--image", default="nvcr.io/nvidia/deepstream:9.1-triton-multiarch",
+    ap.add_argument("--image", default="ghcr.io/nvidia/deepstream:9.3-triton-multiarch",
                     help="DeepStream container image, for the §7 provenance table")
     args = ap.parse_args()
 

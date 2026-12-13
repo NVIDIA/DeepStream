@@ -68,10 +68,10 @@ uridecoderbin -->streammux-->nvinfer(detection)-->nvosd-->
 
 ## Prerequisites
 
-* [DeepStream SDK 9.2 GA](https://developer.nvidia.com/deepstream-sdk)
+* [DeepStream SDK 9.3 GA](https://developer.nvidia.com/deepstream-sdk)
 
    Make sure deepstream-test1 sample can run successfully to verify your installation. According to the
-   [document](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers),
+   [document](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers),
    please run below command to install additional audio video packages.
 
   ```
@@ -140,7 +140,7 @@ And then run the app with the command:
 ```
 export CUDA_MODULE_LOADING=LAZY
 $ export CUDA_VER=<cuda_version>
-    CUDA_VER=13.4 on x86, CUDA_VER=13.2 on Jetson, SBSA and IGX
+    CUDA_VER=13.5 on x86, Jetson, SBSA and IGX
 make
 ```
 ## Run
@@ -195,7 +195,7 @@ User can find the detailed label information for the MODEL in the README.md and 
 
 The DeepStream configuration file includes some runtime parameters for DeepStream **nvinfer** plugin or **nvinferserver** plugin, such as model path, label file path, TensorRT inference precision, input and output node names, input dimensions and so on.  
 In this sample, each model has its own DeepStream configuration file, e.g. pgie_peoplenet_transformer_tao_config.txt for peoplenet transformer model.
-Please refer to [DeepStream Development Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer#gst-nvinfer-file-configuration-specifications) for detailed explanations of those parameters.
+Please refer to [DeepStream Development Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer#gst-nvinfer-file-configuration-specifications) for detailed explanations of those parameters.
 
 ### Model Outputs
 

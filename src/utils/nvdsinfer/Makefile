@@ -41,7 +41,7 @@ INCS:= $(wildcard *.h)
 LIB:=libnvds_infer.so
 ENGINE_BUILDER:=nvdsinfer-engine-builder
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 BIN_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/bin/

@@ -31,7 +31,7 @@
 # Usage:
 #   sudo bash scripts/install_artifacts.sh
 #   sudo INSTALL_METHOD=tar bash scripts/install_artifacts.sh
-#   sudo NVDS_VERSION=9.2.1 bash scripts/install_artifacts.sh
+#   sudo NVDS_VERSION=9.3.0 bash scripts/install_artifacts.sh
 #   sudo PLATFORM=x86 bash scripts/install_artifacts.sh
 #   sudo bash scripts/install_artifacts.sh --setup-only
 #
@@ -41,7 +41,7 @@
 #
 # Environment:
 #   INSTALL_METHOD            deb (default) | tar
-#   NVDS_VERSION              MAJOR.MINOR.PATCH (default: 9.2.1); the install
+#   NVDS_VERSION              MAJOR.MINOR.PATCH (default: 9.3.0); the install
 #                             tree uses MAJOR.MINOR only. It does not select
 #                             proprietary-libs / sample-data asset names.
 #   GITHUB_RELEASE_BASE       Asset directory. Default is the v9.2.0 GitHub
@@ -92,9 +92,9 @@ GITHUB_RELEASE_BASE="${GITHUB_RELEASE_BASE:-https://github.com/NVIDIA/DeepStream
 GITHUB_RELEASE_BASE="${GITHUB_RELEASE_BASE%/}"
 
 INSTALL_METHOD=${INSTALL_METHOD:-deb}
-NVDS_VERSION=${NVDS_VERSION:-9.2.1}
+NVDS_VERSION=${NVDS_VERSION:-9.3.0}
 if [[ ! "$NVDS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.2.1)" >&2
+  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.3.0)" >&2
   exit 1
 fi
 NVDS_FULL_VERSION="$NVDS_VERSION"

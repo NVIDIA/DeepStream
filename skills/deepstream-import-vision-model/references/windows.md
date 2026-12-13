@@ -13,7 +13,7 @@ the twin of `install.sh`. There are no `.ps1` duplicates of the compute scripts.
 
 ## Why this works
 The ONNX export, TensorRT engine build, custom nvinfer parser compile, DeepStream run, and PDF
-report all execute **inside** `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` (the venv
+report all execute **inside** `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` (the venv
 `build/.venv_optimum` + `wkhtmltopdf` are installed into that container by `setup.sh`). The container
 is the portability layer. The only per-shell difference is the `docker create` **bind-mount token**.
 

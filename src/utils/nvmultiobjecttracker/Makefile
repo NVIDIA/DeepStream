@@ -16,8 +16,8 @@
 # Builds libnvds_nvmultiobjecttracker.so, the low-level multi-object tracker
 # that gst-nvtracker loads through its "ll-lib-file" property.
 #
-#   make CUDA_VER=13.4            x86; use 13.2 for Jetson/SBSA
-#   make CUDA_VER=13.4 install    copy it to $(LIB_INSTALL_DIR)
+#   make CUDA_VER=13.5            x86, Jetson/SBSA
+#   make CUDA_VER=13.5 install    copy it to $(LIB_INSTALL_DIR)
 #   make clean                    remove the build tree
 #
 # Only the seven NvMOT_* entry points listed in EXPORTED_SYMS are visible in
@@ -39,10 +39,10 @@ CXX:= g++
 NVCC:= /usr/local/cuda-$(CUDA_VER)/bin/nvcc
 TARGET_DEVICE = $(shell $(CXX) -dumpmachine | cut -f1 -d -)
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 NVDS_VERSION_MAJOR:=9
-NVDS_VERSION_MINOR:=2
-NVDS_VERSION_MICRO:=1
+NVDS_VERSION_MINOR:=3
+NVDS_VERSION_MICRO:=0
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 VPI_DIR?=/opt/nvidia/vpi4
@@ -53,22 +53,22 @@ ifeq ($(wildcard $(VPI_DIR)/include/vpi/algo/DCFTracker.h),)
   $(error "VPI headers not found in $(VPI_DIR)/include. Install the vpi4-dev package or set VPI_DIR")
 endif
 # The x86 and ARM upgrade baselines use different matching vendor providers.
-# Do not compile 4.1.4 headers while linking the old SDK-bundled 4.1.3 runtime.
+# Do not compile 4.1.10 headers while linking the old SDK-bundled 4.1.3 runtime.
 ifeq ($(TARGET_DEVICE),x86_64)
 ifeq ($(wildcard $(VPI_DIR)/include/vpi/VersionDef.h),)
-  $(error "VPI4.1.4 x86 VersionDef.h missing in $(VPI_DIR)/include; install matching vendor headers")
+  $(error "VPI4.1.10 x86 VersionDef.h missing in $(VPI_DIR)/include; install matching vendor headers")
 endif
 _tracker_x86_empty :=
 _tracker_x86_space := $(_tracker_x86_empty) $(_tracker_x86_empty)
 _tracker_x86_vpi_version := $(subst $(_tracker_x86_space),.,$(strip $(shell version=$$(printf '%s\n' 'NV_VPI_VERSION_MAJOR NV_VPI_VERSION_MINOR NV_VPI_VERSION_PATCH' | $(CC) -E -P -x c -include "$(VPI_DIR)/include/vpi/VersionDef.h" - 2>/dev/null) && printf '%s\n' "$$version")))
-ifneq ($(_tracker_x86_vpi_version),4.1.4)
-  $(error "x86 tracker requires VPI4.1.4 headers; selected version '$(_tracker_x86_vpi_version)' at $(VPI_DIR)/include")
+ifneq ($(_tracker_x86_vpi_version),4.1.10)
+  $(error "x86 tracker requires VPI4.1.10 headers; selected version '$(_tracker_x86_vpi_version)' at $(VPI_DIR)/include")
 endif
-ifneq ($(notdir $(realpath $(LIB_INSTALL_DIR)/libnvvpi.so.4)),libnvvpi.so.4.1.4)
-  $(error "x86 tracker requires the matching libnvvpi.so.4.1.4 bundle in $(LIB_INSTALL_DIR); rerun dependency preparation")
+ifneq ($(notdir $(realpath $(LIB_INSTALL_DIR)/libnvvpi.so.4)),libnvvpi.so.4.1.10)
+  $(error "x86 tracker requires the matching libnvvpi.so.4.1.10 bundle in $(LIB_INSTALL_DIR); rerun dependency preparation")
 endif
 endif
-# The ARM upgrade baseline remains VPI4.1.6.
+# The ARM upgrade baseline is VPI4.1.10.
 # Inspect authentic target development headers; do not vendor or synthesize them.
 ifeq ($(TARGET_DEVICE),aarch64)
 DEEPSTREAM_VARIANT ?= $(if $(shell test -r /proc/device-tree/model && tr -d '\000' </proc/device-tree/model | grep -F IGX),igx,$(if $(wildcard /etc/nv_tegra_release),tegra,sbsa))
@@ -76,13 +76,13 @@ DEEPSTREAM_VARIANT ?= $(if $(shell test -r /proc/device-tree/model && tr -d '\00
 # keeping the original DCFTracker.h requirement above for every target.
 ifneq ($(DEEPSTREAM_VARIANT),igx)
 ifeq ($(wildcard $(VPI_DIR)/include/vpi/VersionDef.h),)
-  $(error "VPI4.1.6 ARM VersionDef.h missing in $(VPI_DIR)/include; supply matching vendor headers")
+  $(error "VPI4.1.10 ARM VersionDef.h missing in $(VPI_DIR)/include; supply matching vendor headers")
 endif
 _tracker_empty :=
 _tracker_space := $(_tracker_empty) $(_tracker_empty)
 _tracker_vpi_version := $(subst $(_tracker_space),.,$(strip $(shell version=$$(printf '%s\n' 'NV_VPI_VERSION_MAJOR NV_VPI_VERSION_MINOR NV_VPI_VERSION_PATCH' | $(CC) -E -P -x c -include "$(VPI_DIR)/include/vpi/VersionDef.h" - 2>/dev/null) && printf '%s\n' "$$version")))
-ifneq ($(_tracker_vpi_version),4.1.6)
-  $(error "ARM tracker requires VPI4.1.6 headers; selected version '$(_tracker_vpi_version)' at $(VPI_DIR)/include")
+ifneq ($(_tracker_vpi_version),4.1.10)
+  $(error "ARM tracker requires VPI4.1.10 headers; selected version '$(_tracker_vpi_version)' at $(VPI_DIR)/include")
 endif
 endif
 endif

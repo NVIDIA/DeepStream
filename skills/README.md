@@ -25,15 +25,15 @@ The following are required on the target execution environment:
 
 - **NVIDIA DeepStream SDK** — installed locally or available via [NVIDIA NGC container](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream)
 - **Python 3.12+** with the `pyservicemaker` package
-- **NVIDIA GPU** with driver version 595 or later
-- **CUDA 13.4** on x86, **CUDA 13.2** on Jetson, SBSA and IGX, and **TensorRT 10.16.0.72**
+- **NVIDIA GPU** with driver version 620 or later
+- **CUDA 13.5** and **TensorRT 11.5.0.63**
 - **Supported OS:** Ubuntu 24.04 (x86_64 or ARM64/Jetson)
 
 > Individual command-line skills may support an earlier Python version. Follow each skill's own prerequisites.
 
-> The `deepstream-import-vision-model` and `deepstream-eval-and-finetune` skills run their toolchains inside `nvcr.io/nvidia/deepstream:9.1-triton-multiarch`; the host needs Docker, NVIDIA Container Toolkit, and a compatible NVIDIA driver. Their setup and preflight scripts create and verify the mounted Python environments and runtime tools.
+> The `deepstream-import-vision-model` and `deepstream-eval-and-finetune` skills run their toolchains inside `ghcr.io/nvidia/deepstream:9.3-triton-multiarch`; the host needs Docker, NVIDIA Container Toolkit, and a compatible NVIDIA driver. Their setup and preflight scripts create and verify the mounted Python environments and runtime tools.
 
-> For detailed environment setup, refer to the [DeepStream SDK Developer Guide](https://docs.nvidia.com/deepstream/9.2).
+> For detailed environment setup, refer to the [DeepStream SDK Developer Guide](https://docs.nvidia.com/deepstream/9.3).
 
 ### DeepStream Version Compatibility
 
@@ -301,7 +301,7 @@ build a pipeline
 
 `deepstream-generate-config` generates ready-to-run **`deepstream-app` / `deepstream-test5-app` config files** from requirements. It drives a **spec → `render.py` → `validate.py` → run command** loop (never hand-writes configs in chat). Default mode is interactive Q&A; it also supports quickstart, YAML spec, and natural-language → spec.
 
-**Requirements:** Python 3.10+ with the PyYAML version pinned in `scripts/requirements.txt`; DeepStream SDK 9.2.x is required to run the generated config.
+**Requirements:** Python 3.10+ with the PyYAML version pinned in `scripts/requirements.txt`; DeepStream SDK 9.3.x is required to run the generated config.
 
 **Modes:**
 
@@ -534,7 +534,7 @@ After copying:
 
    For an interactive variant that prompts for inputs with defaults, see [`example_prompts/import_vision_model_detection_pipeline.md`](../example_prompts/import_vision_model_detection_pipeline.md).
 
-3. The agent should activate `deepstream-import-vision-model`, run the containerized setup and preflight checks (Docker, GPU, DeepStream 9.1, Python environment, TensorRT, and report tooling), and proceed through Steps 1–8 without further prompting.
+3. The agent should activate `deepstream-import-vision-model`, run the containerized setup and preflight checks (Docker, GPU, DeepStream 9.3, Python environment, TensorRT, and report tooling), and proceed through Steps 1–8 without further prompting.
 
 #### Output structure
 

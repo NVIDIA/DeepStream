@@ -15,14 +15,10 @@
 # limitations under the License.
 ################################################################################
 ---
-# Published legacy baseline, NOT the TRT11 upgrade branch's compute-stack profile.
-# Do not run this provisioner unchanged for CUDA13.4/TRT11.4 qualification; supply
-# reviewed platform-specific variables and use build/BUILD.md for upgrade inputs.
-# This task does not modify drivers or install a new stack on the operator's host.
 # Default variables for NVIDIA components installation
-cuda_version: "13-2"
-nv_driver_version: "595.45.04"
-trt_version: "10"
-trt_sub_version: "10.16"
+cuda_version: "13-5"
+nv_driver_version: "{{ '620.70.08' if ansible_facts['architecture'] == 'x86_64' else '620.82' }}"
+trt_version: "11"
+trt_sub_version: "11.5.0.63"
 cudnn_version: "9"
-cudnn_sub_version: "9.20"
+cudnn_sub_version: "9.28.0.42"

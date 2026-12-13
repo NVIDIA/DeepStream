@@ -9,14 +9,14 @@ ds_vpi_validate_x86_headers() {
   local root=$1 version compiler=${CC:-cc}
   if [[ ! -r "$root/include/vpi/VersionDef.h" ||
         ! -r "$root/include/vpi/algo/DCFTracker.h" ]]; then
-    echo "error: x86 requires vendor VPI4.1.4 development headers at $root." >&2
+    echo "error: x86 requires vendor VPI4.1.10 development headers at $root." >&2
     return 1
   fi
   version=$(printf '%s\n' 'NV_VPI_VERSION_MAJOR NV_VPI_VERSION_MINOR NV_VPI_VERSION_PATCH' |
     "$compiler" -E -P -x c -I"$root/include" -include "$root/include/vpi/VersionDef.h" -) || return 1
   version=$(printf '%s\n' "$version" | xargs | tr ' ' '.')
-  if [[ "$version" != 4.1.4 ]]; then
-    echo "error: x86 requires VPI4.1.4 headers; selected $version at $root." >&2
+  if [[ "$version" != 4.1.10 ]]; then
+    echo "error: x86 requires VPI4.1.10 headers; selected $version at $root." >&2
     return 1
   fi
 }
@@ -27,10 +27,10 @@ ds_vpi_validate_x86_runtime() {
     echo "error: missing x86 VPI runtime directory: $directory" >&2; return 1;
   }
   runtime=$(readlink -e -- "$canonical/libnvvpi.so.4") || {
-    echo "error: missing x86 VPI4.1.4 runtime alias in $directory." >&2; return 1;
+    echo "error: missing x86 VPI4.1.10 runtime alias in $directory." >&2; return 1;
   }
-  if [[ "$runtime" != "$canonical/libnvvpi.so.4.1.4" || ! -f "$runtime" ]]; then
-    echo "error: x86 VPI alias must resolve within $directory to libnvvpi.so.4.1.4." >&2
+  if [[ "$runtime" != "$canonical/libnvvpi.so.4.1.10" || ! -f "$runtime" ]]; then
+    echo "error: x86 VPI alias must resolve within $directory to libnvvpi.so.4.1.10." >&2
     return 1
   fi
   header=$(LC_ALL=C readelf -h -- "$runtime") || return 1
@@ -49,16 +49,16 @@ ds_vpi_validate_x86_bundle() {
   local directory=$1 runtime alias target
   runtime=$(ds_vpi_validate_x86_runtime "$directory") || return 1
   if [[ ! -L "$directory/libnvvpi.so.4" ||
-        "$(readlink -- "$directory/libnvvpi.so.4")" != libnvvpi.so.4.1.4 ]]; then
-    echo "error: SDK VPI alias must be relative: libnvvpi.so.4 -> libnvvpi.so.4.1.4." >&2
+        "$(readlink -- "$directory/libnvvpi.so.4")" != libnvvpi.so.4.1.10 ]]; then
+    echo "error: SDK VPI alias must be relative: libnvvpi.so.4 -> libnvvpi.so.4.1.10." >&2
     return 1
   fi
   if [[ -e "$directory/libnvvpi.so" || -L "$directory/libnvvpi.so" ]]; then
     target=$(readlink -- "$directory/libnvvpi.so") || return 1
     alias=$(readlink -e -- "$directory/libnvvpi.so") || return 1
-    if [[ ( "$target" != libnvvpi.so.4 && "$target" != libnvvpi.so.4.1.4 ) ||
+    if [[ ( "$target" != libnvvpi.so.4 && "$target" != libnvvpi.so.4.1.10 ) ||
           "$alias" != "$runtime" ]]; then
-      echo "error: the optional SDK libnvvpi.so alias must be relative and select VPI4.1.4." >&2
+      echo "error: the optional SDK libnvvpi.so alias must be relative and select VPI4.1.10." >&2
       return 1
     fi
   fi
@@ -66,7 +66,7 @@ ds_vpi_validate_x86_bundle() {
 
 ds_vpi_cleanup_stage() {
   local directory=$1
-  rm -f -- "$directory/libnvvpi.so.4.1.4" "$directory/libnvvpi.so.4" "$directory/libnvvpi.so"
+  rm -f -- "$directory/libnvvpi.so.4.1.10" "$directory/libnvvpi.so.4" "$directory/libnvvpi.so"
   rmdir -- "$directory"
 }
 
@@ -80,12 +80,12 @@ ds_vpi_stage_x86_runtime() {
   temporary=$(mktemp -d "$destination/.ds-vpi-stage.XXXXXX") || return 1
   # Publish a complete real file first; change the loader alias only afterwards.
   # Do not delete the old regular 4.1.3 file: an input package may still own it.
-  if ! cp -p -- "$runtime" "$temporary/libnvvpi.so.4.1.4" ||
-     ! ln -s libnvvpi.so.4.1.4 "$temporary/libnvvpi.so.4" ||
+  if ! cp -p -- "$runtime" "$temporary/libnvvpi.so.4.1.10" ||
+     ! ln -s libnvvpi.so.4.1.10 "$temporary/libnvvpi.so.4" ||
      ! ds_vpi_validate_x86_runtime "$temporary" >/dev/null ||
-     ! mv -fT -- "$temporary/libnvvpi.so.4.1.4" "$destination/libnvvpi.so.4.1.4"; then
+     ! mv -fT -- "$temporary/libnvvpi.so.4.1.10" "$destination/libnvvpi.so.4.1.10"; then
     ds_vpi_cleanup_stage "$temporary"
-    echo "error: failed to stage x86 VPI4.1.4; SDK loader aliases were not changed." >&2
+    echo "error: failed to stage x86 VPI4.1.10; SDK loader aliases were not changed." >&2
     return 1
   fi
   if [[ "$update_unversioned" -eq 1 ]]; then

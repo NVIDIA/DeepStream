@@ -162,7 +162,7 @@ $DOCKER_CMD run -t --rm --network bridge ${GPU_FLAG} \
   -v "${EXPERIMENT_DIR}:/workspace/experiments" \
   "${DOCKER_DISPLAY_ARGS[@]}" \
   -w /workspace/experiments \
-  "${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}" \
+  "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}" \
   deepstream-test5-app -c config_deepstream.txt || MV3DT_DEEPSTREAM_STATUS=$?
 
 if [ "${MV3DT_DEEPSTREAM_STATUS}" -ne 0 ] && [ -n "${MV3DT_OFFLINE_BEV_PID:-}" ] && kill -0 "${MV3DT_OFFLINE_BEV_PID}" 2>/dev/null; then

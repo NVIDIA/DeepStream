@@ -843,4 +843,4 @@ GST_PLUGIN_DEFINE (GST_VERSION_MAJOR,
     GST_VERSION_MINOR,
     nvdsgst_msgbroker,
     "Message broker",
-    plugin_init, "9.2", "Proprietary", "NvMsgBroker", "http://nvidia.com")
+    plugin_init, "9.3", "Proprietary", "NvMsgBroker", "http://nvidia.com")

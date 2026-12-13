@@ -42,7 +42,7 @@ Check what all OS images are available for wsl to install.
 $ wsl --list --online
 ```
 
-Install Ubuntu version required for Deepstream 9.2
+Install Ubuntu version required for Deepstream 9.3
 
 ```
 $ wsl --install Ubuntu-24.04
@@ -116,7 +116,7 @@ $ sudo systemctl restart docker
 **Pull the required deepstream docker container:**
 
 ```
-$ sudo docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+$ sudo docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 **Start the docker container:**
@@ -124,7 +124,7 @@ $ sudo docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
 ```
 $ sudo apt install x11-xserver-utils
 $ xhost +
-$ sudo docker run -it --privileged --rm --name=docker --net=host --gpus all -e DISPLAY=$DISPLAY -e CUDA_CACHE_DISABLE=0  -e NVIDIA_DRIVER_CAPABILITIES=all --device /dev/snd -v /tmp/.X11-unix/:/tmp/.X11-unix -v /usr/lib/wsl/lib/libnvcuvid.so.1:/usr/lib/x86_64-linux-gnu/libnvcuvid.so.1:ro -v /usr/lib/wsl/lib/libnvidia-encode.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1:ro ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+$ sudo docker run -it --privileged --rm --name=docker --net=host --gpus all -e DISPLAY=$DISPLAY -e CUDA_CACHE_DISABLE=0  -e NVIDIA_DRIVER_CAPABILITIES=all --device /dev/snd -v /tmp/.X11-unix/:/tmp/.X11-unix -v /usr/lib/wsl/lib/libnvcuvid.so.1:/usr/lib/x86_64-linux-gnu/libnvcuvid.so.1:ro -v /usr/lib/wsl/lib/libnvidia-encode.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1:ro ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 NOTE: The '-v' bind-mount destinations ('/usr/lib/x86_64-linux-gnu/') are for an x86_64 WSL2 host.

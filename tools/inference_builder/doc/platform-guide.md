@@ -9,9 +9,9 @@ for your target hardware **before** writing any Dockerfile or pipeline config.
 
 | Platform | Architecture | Example Hardware | Dockerfile Template | DeepStream Base Image |
 |---|---|---|---|---|
-| **x86_64 datacenter** | x86_64 | A100, H100, B200, RTX | `samples://dockerfile/ds_app/Dockerfile` | `ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
-| **Jetson / Tegra** | aarch64 | Orin, AGX Orin, Thor | `samples://dockerfile/ds_app/Dockerfile.tegra` | `ghcr.io/nvidia/deepstream:9.2-triton-multiarch` |
-| **arm-sbsa server** | aarch64 | GB10, GB300, DGX Spark | `samples://dockerfile/ds_app/Dockerfile.dgxspark` | `ghcr.io/nvidia/deepstream:9.2-triton-sbsa-dgx-spark` |
+| **x86_64 datacenter** | x86_64 | A100, H100, B200, RTX | `samples://dockerfile/ds_app/Dockerfile` | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
+| **Jetson / Tegra** | aarch64 | Orin, AGX Orin, Thor | `samples://dockerfile/ds_app/Dockerfile.tegra` | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
+| **arm-sbsa server** | aarch64 | GB10, GB300, DGX Spark | `samples://dockerfile/ds_app/Dockerfile.dgxspark` | `ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` |
 
 ---
 
@@ -44,7 +44,7 @@ If `nvidia-smi` reports GB10 / GB300 / GH200 / Grace and no Jetson device-tree â
 
 ### x86_64 (`Dockerfile`)
 - PyTorch installed via pip from `https://download.pytorch.org/whl/cu130`
-  (PyTorch wheel ABI; the DeepStream base image CUDA toolkit is 13.4)
+  (PyTorch wheel ABI; the DeepStream base image CUDA toolkit is 13.5)
 - TRT OSS GPU archs: `80;86;90;100` (Ampere, Ada, Hopper, Blackwell-x86)
 - CUDA headers at `/usr/local/cuda-<ver>/include`
 
@@ -54,7 +54,7 @@ If `nvidia-smi` reports GB10 / GB300 / GH200 / Grace and no Jetson device-tree â
 - Tegra BSP libraries (`libnvbufsurface.so`, etc.) **mounted at runtime** by the
   NVIDIA Container Toolkit â€” container will fail without `--runtime nvidia` on
   actual Jetson hardware
-- Base image: DeepStream 9.2 multiarch `-ma` release image
+- Base image: DeepStream 9.3 multiarch `-ma` release image
 - **Note (Jetson AGX Orin):** External storage integration is required to support
   the execution of the DeepStream microservice on the Jetson Orin platform.
 
@@ -94,9 +94,9 @@ cp libnvds_infercustomparser_tao.so /opt/nvidia/deepstream/deepstream/lib/
 ```
 
 CUDA version by platform:
-- x86_64 datacenter: `CUDA_VER=13.4`
-- Jetson / arm-sbsa server: `CUDA_VER=13.2`
+- x86_64 datacenter: `CUDA_VER=13.5`
+- Jetson / arm-sbsa server: `CUDA_VER=13.5`
 
 On arm-sbsa (GB10/GB300), if CUDA headers are not in the container, mount them
-from the host at `/usr/local/cuda-13.2` or pre-build the `.so` on the host and
+from the host at `/usr/local/cuda-13.5` or pre-build the `.so` on the host and
 `COPY` it into the Dockerfile.

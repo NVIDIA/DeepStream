@@ -92,7 +92,7 @@ cd "$MV3DT_DIR"
         -v /tmp/.X11-unix/:/tmp/.X11-unix \
         -e DISPLAY=$DISPLAY \
         -w /workspace/experiments \
-        ghcr.io/nvidia/deepstream:9.2-triton-multiarch \
+        ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
         deepstream-test5-app -c config_deepstream.txt
 
     # [Expected output] You should see a window named "DeepStreamTest5App" pop up and will display 4 camera views in a grid.
@@ -221,7 +221,7 @@ docker run -t --rm --gpus all --network bridge \
     -v "$DATASET_DIR:/workspace/inputs:ro" \
     -v "$EXPERIMENT_DIR:/workspace/experiments" \
     -w /workspace/experiments \
-    "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.2-triton-multiarch}" \
+    "${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}" \
     deepstream-test5-app -c config_deepstream.txt \
     2>&1 | tee "$EXPERIMENT_DIR/run_deepstream_app.log"
 grep -q 'App run successful' "$EXPERIMENT_DIR/run_deepstream_app.log"

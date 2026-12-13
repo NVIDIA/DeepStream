@@ -33,7 +33,7 @@ Pre-requisites:
 --------------------------------------------------------------------------------
 Compiling and installing the library:
 
-  $ export CUDA_VER=13.2 # x86, Jetson and SBSA. For IGX Thor, CUDA_VER=13.0
+  $ export CUDA_VER=13.5 # x86, Jetson, SBSA and IGX Thor
   $ make && sudo -E make install
 
 Skip sudo when already root (for example inside a container).

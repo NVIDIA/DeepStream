@@ -101,7 +101,7 @@ sinck_caps and src_caps.
 To compile application deepstream-3d-depth-camera:
 
   $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
 
   $ make
   $ sudo make install (sudo not required in case of docker containers)

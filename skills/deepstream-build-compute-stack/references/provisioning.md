@@ -22,7 +22,7 @@ on the machine as described in `SKILL.md` section 4.1; `ansible-playbook
 ```bash
 cd assets/compute-stack-provisioning
 ansible-playbook -i inventory.ini ubuntu_setup.yml \
-  -e "cuda_version=13-2"
+  -e "cuda_version=13-5"
   # ...only include -e lines for versions the operator overrode
   # Single component? append --tags <tag>, e.g. --tags cuda
 ```
@@ -62,8 +62,8 @@ before the driver loads, then re-verify.
   overrides, no `--tags`.
 - **Remote, password auth (no key):** “Provision `gpu-host-01`, I only have a
   username/password.” → push mode with `--ask-pass` instead of `--private-key`.
-- **Specific versions:** “Configure `10.0.0.5` with CUDA 13-2, driver
-  595.45.04, TensorRT 10.16.” → matching `-e` overrides for each.
+- **Specific versions:** “Configure `10.0.0.5` with CUDA 13-5, driver
+  620.70.08, TensorRT 11.5.0.63.” → matching `-e` overrides for each.
 - **Single component:** “Install just the NVIDIA driver on this host.” →
   `--tags driver`.
 - **Local machine:** “Set up the compute stack on this box.” → run-on-target

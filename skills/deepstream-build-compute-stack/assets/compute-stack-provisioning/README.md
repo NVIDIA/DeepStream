@@ -9,10 +9,10 @@ Ansible playbooks for provisioning Ubuntu hosts with the NVIDIA compute stack â€
 Packages | Status | Versions (default values shown; all configurable)
  --- | --- | ---
 OS Supported | **Ubuntu-24.04** | -
-NVIDIA Device Driver (Open) | *CONFIGURABLE* | **nv_driver_version=** 595.45.04
-CUDA | *CONFIGURABLE* | **cuda_version=** 13-2
-CuDNN    | *CONFIGURABLE* | **cudnn_version=** 9  **cudnn_sub_version=** 9.20
-TensorRT | *CONFIGURABLE* | **trt_version=** 10  **trt_sub_version=** 10.16
+NVIDIA Device Driver (Open) | *CONFIGURABLE* | **nv_driver_version=** 620.70.08 (x86), 620.82 (SBSA)
+CUDA | *CONFIGURABLE* | **cuda_version=** 13-5
+CuDNN    | *CONFIGURABLE* | **cudnn_version=** 9  **cudnn_sub_version=** 9.28.0.42
+TensorRT | *CONFIGURABLE* | **trt_version=** 11  **trt_sub_version=** 11.5.0.63
 Nvidia Docker | **ADDED** | -
 DeepStream OS deps | **OPTIONAL** | opt-in via `--tags deepstream-deps`
 
@@ -58,7 +58,7 @@ credential handling.
 ### Available Variables
 
 The supported variables and current defaults are defined in `defaults/main.yml`. Override only
-the values needed for a run with `-e variable=value`; for example, `-e cuda_version=13-2`.
+the values needed for a run with `-e variable=value`; for example, `-e cuda_version=13-5`.
 
 ### Basic Usage
 
@@ -75,8 +75,8 @@ This will use all default values and configure the local system. The playbook wi
 To override specific values while configuring local system:
 ```bash
 ansible-playbook -i inventory.ini ubuntu_setup.yml \
-  -e "cuda_version=13-2" \
-  -e "nv_driver_version=595.45.04"
+  -e "cuda_version=13-5" \
+  -e "nv_driver_version=620.70.08"
 ```
 
 #### Installing Individual Components

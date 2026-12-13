@@ -29,7 +29,7 @@ endif
 
 CC:= g++
 
-NVDS_VERSION:= 9.2
+NVDS_VERSION:= 9.3
 
 TARGET_DEVICE = $(shell gcc -dumpmachine | cut -f1 -d -)
 

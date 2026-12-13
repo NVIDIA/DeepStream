@@ -16,14 +16,14 @@ Built by `bash build/build.sh` in the `utils` stage, before the `gst-plugins`
 stage that links against it. To build alone:
 
 ```bash
-make CUDA_VER=13.4
-make CUDA_VER=13.4 install   # copies the library to <deepstream>/lib/
+make CUDA_VER=13.5
+make CUDA_VER=13.5 install   # copies the library to <deepstream>/lib/
 ```
 
 Requires the CUDA toolkit (nvJPEG, CUDA runtime) and GLib development
 packages. Links the BSP libraries `libnvbufsurface.so` and
 `libnvbufsurftransform.so` from `LIB_INSTALL_DIR`
-(default `/opt/nvidia/deepstream/deepstream-9.2/lib/`).
+(default `/opt/nvidia/deepstream/deepstream-9.3/lib/`).
 
 ## License
 

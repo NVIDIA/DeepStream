@@ -9,13 +9,13 @@
 # ds_image_eval C app. Idempotent — safe to re-run.
 #
 # Prerequisites: Docker + an NVIDIA GPU + the DeepStream image pulled
-#   docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+#   docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 #
 # Run it INSIDE the DeepStream container, from the working root (where models/, runs/,
 # reports/, build/ will live) — so torch/CUDA and the C app match the runtime:
 #
 #   docker run --rm -it --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-#     --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+#     --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
 #     .claude/skills/deepstream-eval-and-finetune/setup.sh
 #
 # Then run a demo (examples/rtdetr-aerial-sheep/run.sh) or launch the UI (app/launch.sh).

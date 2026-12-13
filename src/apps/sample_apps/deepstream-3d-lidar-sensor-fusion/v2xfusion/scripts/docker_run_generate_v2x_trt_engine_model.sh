@@ -30,7 +30,7 @@ function cleanup() {
 
 trap cleanup EXIT
 
-NVDS_VERSION=${NVDS_VERSION:-9.2}
+NVDS_VERSION=${NVDS_VERSION:-9.3}
 DEFAULT_IMAGE="ghcr.io/nvidia/deepstream:${NVDS_VERSION}-triton-multiarch"
 CONTAINER_NAME="v2x-trt-model-builder"
 TARGET_WORKSPACE=/opt/nvidia/deepstream/deepstream/sources/sample_apps/deepstream-3d-lidar-sensor-fusion

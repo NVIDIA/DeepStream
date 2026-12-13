@@ -290,7 +290,7 @@ def _nvdspostprocess(manifest) -> str:
         ]
     else:
         raise ManifestError(
-            f"nvdspostprocess in DeepStream 9.1 is not supported for task '{manifest.task}'; "
+            f"nvdspostprocess in DeepStream 9.3 is not supported for task '{manifest.task}'; "
             "use a custom postprocessor or application probe"
         )
     lines = [

@@ -38,10 +38,10 @@
 #   --keep-stage            Do not delete the staging dir on exit
 #
 # Environment overrides (CLI flags take precedence):
-#   NVDS_VERSION   MAJOR.MINOR.PATCH (default: 9.2.1)
+#   NVDS_VERSION   MAJOR.MINOR.PATCH (default: 9.3.0)
 #   PKG_VERSION    Package version recorded in control  (default: NVDS_VERSION)
-#   CUDA_VER       Toolkit family override (default: 13.4 x86, 13.2 Jetson/SBSA/IGX)
-#   TRT_VER        Full TensorRT build (11.4.0.106 x86; 11.4.1.31 Jetson/SBSA/IGX)
+#   CUDA_VER       Toolkit family override (default: 13.5 x86, Jetson/SBSA/IGX)
+#   TRT_VER        Full TensorRT build (11.5.0.63 x86, Jetson/SBSA/IGX)
 #   SKIP_SPARSE4D_OCR  0|1 (default: 1 on all platforms; OCR libraries are not shipped)
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -49,13 +49,13 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
-NVDS_VERSION=${NVDS_VERSION:-9.2.1}
+NVDS_VERSION=${NVDS_VERSION:-9.3.0}
 
-# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.2.1). MAJOR.MINOR alone is
+# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.3.0). MAJOR.MINOR alone is
 # rejected. The install tree and deb package name still stay at MAJOR.MINOR for
 # now; PKG_VERSION and output filenames use the full version.
 if [[ ! "$NVDS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.2.1)" >&2
+  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.3.0)" >&2
   exit 1
 fi
 NVDS_FULL_VERSION="$NVDS_VERSION"
@@ -95,15 +95,15 @@ Options:
   --output-dir=PATH   Where to write the .deb / .tbz2 (default: build/)
   --stage-dir=PATH    Scratch staging directory (default: build/.pkg-stage)
   --keep-stage        Do not delete the staging dir on exit
-  --runtime-root=PATH Complete SDK runtime directory (default: /opt/.../deepstream-9.2)
+  --runtime-root=PATH Complete SDK runtime directory (default: /opt/.../deepstream-9.3)
   --platform=NAME     x86 | jetson | sbsa | igx (default: native platform)
   --include-untracked-sources Include non-ignored new source files for local testing
 
 Environment overrides (CLI flags take precedence):
-  NVDS_VERSION   MAJOR.MINOR.PATCH (default: 9.2.1)
+  NVDS_VERSION   MAJOR.MINOR.PATCH (default: 9.3.0)
   PKG_VERSION    Package version recorded in control   (default: NVDS_VERSION)
-  CUDA_VER       Toolkit family override (13.4 x86, 13.2 Jetson/SBSA/IGX)
-  TRT_VER        Full TensorRT version (11.4.0.106 x86, 11.4.1.31 Jetson/SBSA/IGX)
+  CUDA_VER       Toolkit family override (13.5 x86, Jetson/SBSA/IGX)
+  TRT_VER        Full TensorRT version (11.5.0.63 x86, Jetson/SBSA/IGX)
   SKIP_SPARSE4D_OCR  0|1 (default: 1 on all platforms; OCR libraries are not shipped)
 EOF
 }
@@ -170,14 +170,14 @@ esac
 # Match the source-build profiles. Explicit build overrides must also reach the
 # package metadata; a same-major SONAME is not exact TensorRT patch provenance.
 case "$PLATFORM" in
-  x86) _cuda_default=13.4; _trt_default=11.4.0.106 ;;
-  jetson|sbsa|igx) _cuda_default=13.2; _trt_default=11.4.1.31 ;;
+  x86) _cuda_default=13.5; _trt_default=11.5.0.63 ;;
+  jetson|sbsa|igx) _cuda_default=13.5; _trt_default=11.5.0.63 ;;
 esac
 PACKAGE_CUDA_VER=${CUDA_VER-$_cuda_default}
 PACKAGE_TRT_VER=${TRT_VER-$_trt_default}
 PACKAGE_TRT_MAJOR=11
 if [[ ! "$PACKAGE_CUDA_VER" =~ ^[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
-  echo "error: invalid CUDA_VER='$PACKAGE_CUDA_VER' (expected toolkit family, e.g. 13.4)" >&2
+  echo "error: invalid CUDA_VER='$PACKAGE_CUDA_VER' (expected toolkit family, e.g. 13.5)" >&2
   exit 1
 fi
 if [[ ! "$PACKAGE_TRT_VER" =~ ^${PACKAGE_TRT_MAJOR}\.[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]; then
@@ -434,7 +434,7 @@ if [[ "$PLATFORM" = x86 ]]; then
   # unselected VPI4 provider only from this owned, disposable package stage;
   # never delete or retarget anything in DS_INSTALL_ROOT or another VPI major.
   for _vpi_provider in "$DS_ROOT"/lib/libnvvpi.so.4.*; do
-    [[ "$_vpi_provider" != "$DS_ROOT/lib/libnvvpi.so.4.1.4" ]] || continue
+    [[ "$_vpi_provider" != "$DS_ROOT/lib/libnvvpi.so.4.1.10" ]] || continue
     if [[ -f "$_vpi_provider" || -L "$_vpi_provider" ]]; then
       rm -f -- "$_vpi_provider"
     fi
@@ -984,7 +984,7 @@ build_deb() {
   trt_min=$PACKAGE_TRT_VER
   trt_upper="${trt_min%.*}.$((10#${trt_min##*.} + 1))"
   trt_dep="libnvinfer${PACKAGE_TRT_MAJOR} (>= ${trt_min}), libnvinfer${PACKAGE_TRT_MAJOR} (<< ${trt_upper}), libnvinfer-dev (>= ${trt_min}), libnvinfer-dev (<< ${trt_upper}), libnvonnxparsers${PACKAGE_TRT_MAJOR} (>= ${trt_min}), libnvonnxparsers${PACKAGE_TRT_MAJOR} (<< ${trt_upper}), libnvonnxparsers-dev (>= ${trt_min}), libnvonnxparsers-dev (<< ${trt_upper}), libnvinfer-plugin${PACKAGE_TRT_MAJOR} (>= ${trt_min}), libnvinfer-plugin${PACKAGE_TRT_MAJOR} (<< ${trt_upper}), libnvinfer-plugin-dev (>= ${trt_min}), libnvinfer-plugin-dev (<< ${trt_upper})"
-  local vpi_dep='libnvvpi4 (>= 4.1.6), libnvvpi4 (<< 4.1.7~)'
+  local vpi_dep='libnvvpi4 (>= 4.1.10), libnvvpi4 (<< 4.1.11~)'
   if [[ "$DEB_ARCH" = "arm64" ]]; then
     depends="cuda-cudart-${cuda_deb}, cuda-cudart-dev-${cuda_deb}, libnpp-${cuda_deb}, libnpp-dev-${cuda_deb}, libcufft-${cuda_deb}, libcairo2 (>= 1.16.0), libglib2.0-0 (>= 2.72.4), libgstreamer1.0-0 (>= 1.20.3), libgstreamer1.0-dev (>= 1.20.3), libgstreamer-plugins-base1.0-0 (>= 1.20.1), libgstreamer-plugins-base1.0-dev (>= 1.20.1), ${trt_dep}, libpangocairo-1.0-0 (>= 1.40.14), libx11-6, ${vpi_dep}, libyaml-cpp-dev (>=0.6.2), python3-pip (>=24.0+dfsg-1ubuntu1.1), libpython3.12t64"
     conflicts="deepstream-binaries-aarch64, deepstream-sample-data"

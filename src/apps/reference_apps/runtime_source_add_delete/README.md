@@ -15,7 +15,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# RUNTIME SOURCE ADDITION DELETION REFERENCE APP USING DEEPSTREAMSDK 9.2
+# RUNTIME SOURCE ADDITION DELETION REFERENCE APP USING DEEPSTREAMSDK 9.3
 
 ## Introduction
 The project contains Runtime source addition/deletion application to show the
@@ -35,7 +35,7 @@ The app can be built by the [repository build](../../../../build/BUILD.md)
 The app can also be built separatedly by the following commands:
 ```
   $ Set CUDA_VER in the MakeFile as per platform.
-      CUDA_VER=13.4 on x86, CUDA_VER=13.2 on Jetson, SBSA and IGX
+      CUDA_VER=13.5 on x86, Jetson, SBSA and IGX
   $ sudo make
 ```
 The app run command may be different on different devices:

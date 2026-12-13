@@ -216,7 +216,7 @@ Next steps in the target project ($TARGET):
 $PLUGIN_STEP
   2. One-time bootstrap (build venv + C app), from the target working root:
        docker run --rm -it --gpus all --shm-size=16g -v "\$PWD":/work -w /work \\
-         --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \\
+         --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \\
          .claude/skills/$SKILL_NAME/setup.sh
   3. Verify:  bash .claude/skills/$SKILL_NAME/scripts/preflight.sh   (expect PASS)
               bash .claude/skills/$SKILL_NAME/scripts/check_tao_skills.sh   (expect PASS)

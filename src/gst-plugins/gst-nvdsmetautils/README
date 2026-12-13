@@ -46,5 +46,5 @@ elements namely nvdsmetainsert & nvdsmetaextract in the pipeline.
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-      For x86, Jetson & SBSA, CUDA_VER=13.2
+      For x86, Jetson & SBSA, CUDA_VER=13.5
   $ sudo make

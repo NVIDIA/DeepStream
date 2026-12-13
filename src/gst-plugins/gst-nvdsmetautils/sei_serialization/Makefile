@@ -35,9 +35,9 @@ SRCS:= sei_serialization.cpp
 INCS:= $(wildcard *.h)
 LIB:=libnvds_sei_serialization.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I ../../../../includes
 

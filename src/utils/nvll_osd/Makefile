@@ -36,7 +36,7 @@ SRCS:= nvll_osd.cpp nvll_osd_int.cpp nvll_obb.cpp cuosd.cpp \
 INCS:= $(wildcard *.h)
 LIB:= libnvds_osd.so
 PKGS:= glib-2.0 gobject-2.0
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 
