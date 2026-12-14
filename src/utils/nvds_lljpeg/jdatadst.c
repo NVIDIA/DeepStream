@@ -3,13 +3,14 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (Tegra acceleration and output buffer changed
- * from an inline array to a pool-allocated pointer):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1994-1996, Thomas G. Lane.
  * Modified 2009-2022 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (Tegra acceleration and output buffer changed
+ * from an inline array to a pool-allocated pointer):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file contains compression data destination routines for the case of
  * emitting JPEG data to memory or to a file (or any stdio stream).

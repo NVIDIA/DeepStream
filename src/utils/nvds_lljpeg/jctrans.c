@@ -3,12 +3,13 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (Tegra acceleration):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1995-1998, Thomas G. Lane.
  * Modified 2000-2020 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (Tegra acceleration):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file contains library routines for transcoding compression,
  * that is, writing raw DCT coefficient arrays to an output JPEG file.

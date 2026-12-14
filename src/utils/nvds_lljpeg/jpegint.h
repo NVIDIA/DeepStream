@@ -3,12 +3,13 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (Tegra acceleration and JPEGINT_H include guard):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1991-1997, Thomas G. Lane.
  * Modified 1997-2020 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (Tegra acceleration and JPEGINT_H include guard):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file provides common declarations for the various JPEG modules.
  * These declarations are considered internal to the JPEG library; most
