@@ -347,7 +347,7 @@ RUN apt-get update && \
 
 
 # for reference apps
-RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.2/includes" "/opt/nvidia/deepstream/deepstream-9.2/sources/includes"
+RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.3/includes" "/opt/nvidia/deepstream/deepstream-9.3/sources/includes"
 
 
 # IP requirement for removal

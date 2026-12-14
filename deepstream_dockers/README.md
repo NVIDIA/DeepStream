@@ -139,14 +139,14 @@ See [Cuda Install Guide for Linux](https://docs.nvidia.com/cuda/cuda-installatio
 
 ## 2.1 x86 Docker Pre-requisites
 
-Please refer to the [Prerequisites section of the DeepStream Docker Containers documentation](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers#prerequisites) to build and run deepstream containers. Images are available on [GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream).
+Please refer to the [Prerequisites section of the DeepStream Docker Containers documentation](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers#prerequisites) to build and run deepstream containers. Images are available on [GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream).
 
 
 ### 2.1.1 Prerequisites; Mandatory; (DeepStreamSDK package and terminology)
 
-1) Place the DeepStream 9.2.1 x86 tarball in ``./x86_dockerfiles/``:
+1) Place the DeepStream 9.3.0 x86 tarball in ``./x86_dockerfiles/``:
 
-``cp deepstream_sdk_v9.2.1_x86_64.tbz2 ./x86_dockerfiles/``
+``cp deepstream_sdk_v9.3.0_x86_64.tbz2 ./x86_dockerfiles/``
 
 #### 2.1.2 x86 docker pre-requisites
 
@@ -182,7 +182,7 @@ NOTE: Make sure you run the x86 Build setup command first.
 
 ```
 cd $ROOT/x86_dockerfiles
-sudo docker build --network host --progress=plain --build-arg DS_DIR=/opt/nvidia/deepstream/deepstream-9.2 -t deepstream:9.2.1-triton-local -f Dockerfile_triton_x86 ..
+sudo docker build --network host --progress=plain --build-arg DS_DIR=/opt/nvidia/deepstream/deepstream-9.3 -t deepstream:9.3.0-triton-local -f Dockerfile_triton_x86 ..
 
 ```
 NOTE: There is an example build script called $ROOT/buildx86.sh with the same contents.
@@ -193,7 +193,7 @@ NOTE: Make sure you run the x86 Build setup command first.
 
 ```
 cd $ROOT/x86_dockerfiles
-sudo docker build --network host --progress=plain -t deepstream:9.2.1-samples-local -f Dockerfile_samples_x86 ..
+sudo docker build --network host --progress=plain -t deepstream:9.3.0-samples-local -f Dockerfile_samples_x86 ..
 
 ```
 
@@ -205,11 +205,11 @@ sudo docker build --network host --progress=plain -t deepstream:9.2.1-samples-lo
 
 Must be built on a x86 Linux machine.
 
-Please refer to the [Prerequisites section of the DeepStream Docker Containers documentation](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers#prerequisites) to run deepstream containers. Images are available on [GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream).
+Please refer to the [Prerequisites section of the DeepStream Docker Containers documentation](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers#prerequisites) to run deepstream containers. Images are available on [GHCR](https://github.com/orgs/NVIDIA/packages/container/package/deepstream).
 
-Place the DeepStream 9.2.1 Jetson tarball in ``./jetson_dockerfiles/``:
+Place the DeepStream 9.3.0 Jetson tarball in ``./jetson_dockerfiles/``:
 
-``cp deepstream_sdk_v9.2.1_jetson.tbz2 ./jetson_dockerfiles/ ``
+``cp deepstream_sdk_v9.3.0_jetson.tbz2 ./jetson_dockerfiles/ ``
 
 Both Jetson images install TensorRT ``11.4.1.31`` from [nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4_1.0-1_arm64.deb](https://developer.download.nvidia.com/compute/tensorrt/11.4.1/local_installers/nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4_1.0-1_arm64.deb). The Jetson CUDA toolkit is 13.2.
 
@@ -245,7 +245,7 @@ NOTE: Make sure you run the Jetson setup (x86 cross-compile) and Build setup com
 
 ```
 cd $ROOT/jetson_dockerfiles  
-sudo docker build --platform linux/arm64 --network host --progress=plain -t deepstream-l4t:9.2.1-triton-local -f Dockerfile_Jetson_Devel ..
+sudo docker build --platform linux/arm64 --network host --progress=plain -t deepstream-l4t:9.3.0-triton-local -f Dockerfile_Jetson_Devel ..
 
 ```
 
@@ -261,7 +261,7 @@ The samples image is ``nvcr.io/nvidia/cuda:13.2.1-cudnn-runtime-ubuntu24.04``. I
 
 ```
 cd $ROOT/jetson_dockerfiles  
-sudo docker build --platform linux/arm64 --network host --progress=plain -t deepstream-l4t:9.2.1-samples-local -f Dockerfile_Jetson_Run ..
+sudo docker build --platform linux/arm64 --network host --progress=plain -t deepstream-l4t:9.3.0-samples-local -f Dockerfile_Jetson_Run ..
 
 ```
 ## 4 Triton Migration Guide

@@ -242,7 +242,7 @@ RUN ln -s /usr/lib/x86_64-linux-gnu/libcudnn.so.9 /usr/lib/x86_64-linux-gnu/libc
 RUN ln -s /usr/local/cuda/lib64/libcudart.so.13  /usr/local/cuda/lib64/libcudart.so
 
 # for reference apps
-RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.2/includes" "/opt/nvidia/deepstream/deepstream-9.2/sources/includes"
+RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.3/includes" "/opt/nvidia/deepstream/deepstream-9.3/sources/includes"
 
 # ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video
 ENV NVIDIA_DRIVER_CAPABILITIES $NVIDIA_DRIVER_CAPABILITIES,video,compute,graphics,utility
