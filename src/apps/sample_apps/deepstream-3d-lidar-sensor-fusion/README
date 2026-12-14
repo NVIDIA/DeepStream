@@ -54,7 +54,7 @@ The following sensor fusion pipeline are integrated in this sample.
 1. Prerequisites:
 ===============================================================================
 
-Please follow instructions in the https://docs.nvidia.com/deepstream/9.2/text/DS_Installation on how
+Please follow instructions in the https://docs.nvidia.com/deepstream/9.3/text/DS_Installation on how
 to install the prerequisites for the Deepstream SDK, the DeepStream SDK itself,
 and the apps.
 

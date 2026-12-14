@@ -35,8 +35,8 @@ set -e
 
 # update BASE_IMAGE to deepstream triton release version, minumum version: 7.0.0
 # BASE_IMAGE=ghcr.io/nvidia/deepstream:{xx.xx.xx}-triton-multiarch
-BASE_IMAGE="ghcr.io/nvidia/deepstream:9.2-triton-multiarch"
-NVDS_VERSION=${NVDS_VERSION:-9.2}
+BASE_IMAGE="ghcr.io/nvidia/deepstream:9.3-triton-multiarch"
+NVDS_VERSION=${NVDS_VERSION:-9.3}
 TARGET_IMAGE="deepstream-triton-bevfusion:${NVDS_VERSION}"
 WORKSPACE=/opt/nvidia/deepstream/deepstream/sources/apps/sample_apps/deepstream-3d-lidar-sensor-fusion
 COMMIT_ID=7c1623f234d5a9794fd862c9456f68f87ae7b900

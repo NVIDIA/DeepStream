@@ -23,7 +23,7 @@ set -e
 # debug
 # set -x
 
-NVDS_VERSION=${NVDS_VERSION:-9.2}
+NVDS_VERSION=${NVDS_VERSION:-9.3}
 DEFAULT_TARGET_IMAGE="deepstream-triton-bevfusion:${NVDS_VERSION}"
 
 function usage() {

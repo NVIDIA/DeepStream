@@ -36,7 +36,7 @@ tracking, display, latency, RTSP, or message-broker settings.
 
 ## Prerequisites
 
-- DeepStream SDK 9.2.x with `deepstream-app` or `deepstream-test5-app` on `PATH`.
+- DeepStream SDK 9.3.x with `deepstream-app` or `deepstream-test5-app` on `PATH`.
 - Python 3.10+ and the PyYAML version pinned in `scripts/requirements.txt`.
 - A user-writable directory for the spec and generated output.
 
@@ -197,7 +197,7 @@ render, emits the normalized/default-resolved spec to standard error.
 
 ## Limitations
 
-- Parser keys and templates are validated for DeepStream 9.2.x only.
+- Parser keys and templates are validated for DeepStream 9.3.x only.
 - `validate.py` checks generated structure; it cannot prove that models,
   cameras, brokers, drivers, or plugins will work at runtime.
 - This workflow does not independently audit arbitrary pre-existing configs.

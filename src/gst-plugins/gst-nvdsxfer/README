@@ -30,7 +30,7 @@ Run make and sudo make install
 
 --------------------------------------------------------------------------------
 Build:
-$ export CUDA_VER=13.2
+$ export CUDA_VER=13.5
 $ cd gst-nvdsxfer
 $ make
 $ sudo -E make install

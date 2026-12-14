@@ -4,41 +4,41 @@ title: "Installation"
 
 NVIDIA <sup>®</sup> DeepStream Software Development Kit (SDK) is an accelerated AI framework to build intelligent video analytics (IVA) pipelines. DeepStream runs on NVIDIA <sup>®</sup> T4, NVIDIA® Hopper, NVIDIA <sup>®</sup> Blackwell, NVIDIA <sup>®</sup> Ampere, NVIDIA <sup>®</sup> ADA, NVIDIA® DGX Spark, and platforms such as NVIDIA <sup>®</sup> Jetson AGX Thor, NVIDIA <sup>®</sup> Jetson Orin and NVIDIA <sup>®</sup> IGX Thor. For dGPU platforms Enterprise GPUs are highly recommended for deployments that are expected to run 24x7. Gaming GPUs are not designed to perform in such type of environments.
 
-## DeepStream 9.2.1 upgrade targets
+## DeepStream 9.3 upgrade targets
 
-This checkout's source and packaging version is **9.2.1**; its installation
-directory remains `/opt/nvidia/deepstream/deepstream-9.2/`. The configured upgrade
+This checkout's source and packaging version is **9.3.0**; its installation
+directory is `/opt/nvidia/deepstream/deepstream-9.3/`. The configured upgrade
 targets below are separate from the older published 9.2.0 packages and container
 tags. A configured target is not a completed build or runtime qualification.
 
 | Platform | Environment / container input | CUDA | TensorRT | cuDNN | VPI |
 | --- | --- | --- | --- | --- | --- |
-| x86 dGPU | Ubuntu 24.04 / Python 3.12; matching AMD64 Triton 26.10 server/client images | 13.4.3 | 11.4.0.106 | 9.27.0.42 | 4.1.3 |
-| Generic SBSA / DGX Spark | Ubuntu 24.04 / Python 3.12; ARM64 Triton 26.04 base, 2.68.0 client ZIP and Jetson TensorRT repository overlay | 13.2.2 | 11.4.1.31 | 9.20.0.46 | 4.1.6, genuine SBSA inputs required |
-| Jetson AGX Orin / Thor | JetPack 7.2.2+ with matching BSP; devel recipe uses Triton 26.04 and a TensorRT repository overlay | 13.2.2 | 11.4.1.31 | 9.20.0.46 | 4.1.6 |
+| x86 dGPU | Ubuntu 24.04 / Python 3.12; matching AMD64 Triton 26.11 server/client images | 13.5.0 | 11.5.0.63 | 9.28.0.42 | 4.1.10 |
+| Generic SBSA / DGX Spark | Ubuntu 24.04 / Python 3.12; ARM64 Triton 26.11 base, 2.75.0 client ZIP and Jetson TensorRT repository overlay | 13.5.0 | 11.5.0.63 | 9.28.0.42 | 4.1.10, genuine SBSA inputs required |
+| Jetson AGX Orin / Thor | JetPack 7.3+ with matching BSP; devel recipe uses Triton 26.11 and a TensorRT repository overlay | 13.5.0 | 11.5.0.63 | 9.28.0.42 | 4.1.10 |
 
-The x86 core versions follow the [NVIDIA 26.10 container contents](https://docs.nvidia.com/deeplearning/frameworks/cuda-dl-release-notes/rel-26-10.html).
+The x86 core versions follow the [NVIDIA 26.11 container contents](https://docs.nvidia.com/deeplearning/frameworks/cuda-dl-release-notes/rel-26-11.html).
 SBSA source/package defaults follow the Jetson compute targets. Its Docker recipe
-uses the same Triton 26.04 base and pinned TensorRT 11.4.1.31 packages as Jetson.
+uses the same Triton 26.11 base and pinned TensorRT 11.5.0.63 packages as Jetson.
 CUDA and cuDNN are inherited from the base: the table declares the build targets,
 not verified installed CUDA/cuDNN patch versions. The retained Triton backends
 require target validation with the TensorRT overlay.
-Jetson eligibility follows the [TensorRT 11.4.1 Jetson migration guide](https://docs.nvidia.com/deeplearning/tensorrt/11.4.1/api/migration/tensorrt-10x-to-11x-jetson.html).
-The separate IGX legacy target is unchanged by this upgrade. DLA with TensorRT
-11.4.1 is an AGX Orin / JetPack path, not a Thor or generic SBSA capability.
+Jetson eligibility follows the [TensorRT 11.5.0 Jetson migration guide](https://docs.nvidia.com/deeplearning/tensorrt/11.5.0/api/migration/tensorrt-10x-to-11x-jetson.html).
+IGX follows the Jetson target. DLA with TensorRT
+11.5.0 is an AGX Orin / JetPack path, not a Thor or generic SBSA capability.
 
-`CUDA_VER` selects the toolkit family directory: **13.4** for x86 and
-**13.2** for Jetson/SBSA. It does not install or verify the full patch release.
+`CUDA_VER` selects the toolkit family directory: **13.5** for x86 and
+Jetson/SBSA. It does not install or verify the full patch release.
 Containers still need a compatible host NVIDIA driver or Jetson BSP. Use a
 driver supported by the selected CUDA/container release; the old 595.58.03
 baseline in the historical tables below is not the new driver recommendation.
 
 The monorepo Dockerfiles assemble a matching SDK tarball; they do not compile the
-SDK sources. Use the source-matched 9.2.1 runtime and the provider requirements in
+SDK sources. Use the source-matched 9.3.0 runtime and the provider requirements in
 `deepstream_dockers/README.md`. No new published image tag is implied. SBSA and
 Jetson retain separate platform media providers despite sharing the compute
 recipe baseline. See
-[Docker Containers](/text/DS_docker_containers#deepstream-921-upgrade-recipes).
+[Docker Containers](/text/DS_docker_containers#deepstream-93-upgrade-recipes).
 
 ## Install from the GitHub Mono-repo (Build from Source)
 
@@ -47,12 +47,12 @@ open-source components (GStreamer plugins, utilities, sample, reference and TAO
 applications, and Service Maker) together with `build/build.sh`. It can install
 release artifacts, build source components, or assemble a supplied complete SDK
 runtime with the available sources. The installation directory is
-`/opt/nvidia/deepstream/deepstream-9.2/`.
+`/opt/nvidia/deepstream/deepstream-9.3/`.
 
 <Note>
 The default artifact pins still select the published **v9.2.0** assets. Do not
-combine those older binaries with the TensorRT 11 upgrade merely because the
-installation directory is also named `9.2`. For the upgrade, provision a matching
+combine those older binaries with the TensorRT 11 upgrade; they were built for the
+`deepstream-9.2` installation directory. For the upgrade, provision a matching
 rebuilt runtime and use `--skip-artifacts` when rebuilding sources, or
 `--package-from` when assembling an approved complete runtime. Neither option
 converts older binaries to the new stack.
@@ -69,7 +69,7 @@ converts older binaries to the new stack.
 ### Prerequisites
 
 - The NVIDIA compute stack (driver, CUDA, cuDNN and TensorRT) for your platform.
-  Match the [9.2.1 upgrade targets](#deepstream-921-upgrade-targets), not the
+  Match the [9.3 upgrade targets](#deepstream-93-upgrade-targets), not the
   older published-release tables, when building this upgrade.
 - `git`, `git-lfs`, `cmake` and `wget`.
 - SBSA / DGX Spark: bare-metal installation is not supported. Build inside the DeepStream SBSA container instead. See [FAQ for DeepStream GitHub Mono-repo](/text/DS_Monorepo_FAQ).
@@ -87,7 +87,7 @@ git clone --recurse-submodules https://github.com/NVIDIA/DeepStream.git && cd De
 
 # Check out the reviewed upgrade revision; the default remote branch is not
 # evidence that its sources and runtime inputs match your selected drop.
-: "${DS_SOURCE_REVISION:?Set the reviewed DeepStream 9.2.1 source revision}"
+: "${DS_SOURCE_REVISION:?Set the reviewed DeepStream 9.3 source revision}"
 git checkout "$DS_SOURCE_REVISION"
 git submodule update --init --recursive
 
@@ -119,14 +119,14 @@ Commonly used options:
 | `-j N` | Number of parallel build jobs. |
 | `--verbose` | Show sub-make errors. |
 
-Source/package defaults are `NVDS_VERSION=9.2.1` and `CUDA_VER=13.4` on x86
-or `13.2` on Jetson/SBSA (`13.0` on unchanged IGX). `pyservicemaker` keeps its
+Source/package defaults are `NVDS_VERSION=9.3.0` and `CUDA_VER=13.5` on x86
+and Jetson/SBSA/IGX. `pyservicemaker` keeps its
 independent version **0.0.1**. Run `bash build/build.sh --help` for all options.
 For offline assembly without downloading, installing dependencies or compiling:
 
 ```bash
 bash build/build.sh --package \
-  --package-from=/absolute/path/extracted-sdk/opt/nvidia/deepstream/deepstream-9.2 \
+  --package-from=/absolute/path/extracted-sdk/opt/nvidia/deepstream/deepstream-9.3 \
   --package-platform=x86
 ```
 
@@ -145,7 +145,7 @@ Then clear the GStreamer plugin cache and run the reference application:
 
 ```bash
 rm -rf ~/.cache/gstreamer-1.0/
-cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app
+cd /opt/nvidia/deepstream/deepstream-9.3/samples/configs/deepstream-app
 deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt
 ```
 
@@ -169,9 +169,9 @@ Steps to install DeepStream SDK locally, assume that `~/.local/bin/` has been ad
 ### Install Jetson SDK components
 
 Download NVIDIA SDK Manager from https://developer.nvidia.com/embedded/jetpack.
-For the TensorRT 11 upgrade, provision JetPack **7.2.2+** and its matching BSP on
+For the TensorRT 11 upgrade, provision JetPack **7.3+** and its matching BSP on
 an eligible **AGX Orin or Thor** device, with the component versions in the
-[upgrade target matrix](#deepstream-921-upgrade-targets). Do not infer support for
+[upgrade target matrix](#deepstream-93-upgrade-targets). Do not infer support for
 other Orin modules from an earlier DeepStream release's compatibility table.
 
 - NVIDIA SDK Manager is a graphical application which flashes and installs the JetPack packages.
@@ -272,7 +272,7 @@ use the explicit Jetson image providers described in the monorepo Docker guide.
 ### Install the DeepStream SDK
 
 <Note>
-For the **9.2.1 upgrade**, use a matching rebuilt package or the monorepo Docker
+For the **9.3 upgrade**, use a matching rebuilt package or the monorepo Docker
 recipes; the older published assets below are not upgrade inputs. Methods 1–3
 describe the **published 9.2.0 baseline**, whose stack must be kept separate.
 Those native Debian and tar assets are listed at
@@ -282,7 +282,7 @@ https://github.com/NVIDIA/DeepStream/releases/tag/v9.2.0.
 - **Method 1**: Using SDK Manager
 
   For the published 9.2.0 baseline, select `DeepStreamSDK` with its supported
-  JetPack components if offered. This does not install the 9.2.1 upgrade stack.
+  JetPack components if offered. This does not install the 9.3 upgrade stack.
 
 - **Method 2**: Using the DeepStream tar package: https://github.com/NVIDIA/DeepStream/releases/tag/v9.2.0
 
@@ -331,7 +331,7 @@ Steps to install DeepStream SDK locally, assume that `~/.local/bin/` has been ad
 <Note>
 This document uses the term dGPU (“discrete GPU”) to refer to NVIDIA GPU expansion card products such as NVIDIA Tesla <sup>®</sup> T4, NVIDIA <sup>®</sup> Hopper, NVIDIA <sup>®</sup> Blackwell, NVIDIA <sup>®</sup> Ampere, NVIDIA <sup>®</sup> ADA, NVIDIA GeForce <sup>®</sup> RTX 2080, NVIDIA GeForce <sup>®</sup> RTX 3080, NVIDIA GeForce <sup>®</sup> RTX 4080, NVIDIA GeForce <sup>®</sup> RTX pro 4500 and GeForce <sup>®</sup>/NVIDIA RTX/QUADRO.
 GPU support depends on the selected NVIDIA driver and TensorRT release. This
-upgrade targets TensorRT **11.4.0.106**, not an open-ended “10.16 and later” range.
+upgrade targets TensorRT **11.5.0.63**, not an open-ended “10.16 and later” range.
 </Note>
 
 ### Prerequisites
@@ -340,10 +340,10 @@ You must install the following components:
 
 - Ubuntu 24.04
 - GStreamer 1.24.2
-- A host NVIDIA driver compatible with CUDA 13.4.3 and the selected container
-- CUDA 13.4.3 (`CUDA_VER=13.4` for source builds)
-- TensorRT 11.4.0.106
-- cuDNN 9.27.0.42
+- A host NVIDIA driver compatible with CUDA 13.5.0 and the selected container
+- CUDA 13.5.0 (`CUDA_VER=13.5` for source builds)
+- TensorRT 11.5.0.63
+- cuDNN 9.28.0.42
 - Python 3.12 for the selected build/runtime environment
 
 #### Remove all previous DeepStream installations
@@ -405,19 +405,19 @@ For OpenTelemetry installation, follow the steps in [Install OpenTelemetry](#ins
 under [Jetson Setup](#jetson-setup).
 </Note>
 
-#### Install CUDA Toolkit 13.4.3
+#### Install CUDA Toolkit 13.5.0
 
 Configure NVIDIA's Ubuntu 24.04 x86_64 repository using the
 [CUDA Linux installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/).
-Select the reviewed **13.4.3** toolkit package revision rather than an unpinned
+Select the reviewed **13.5.0** toolkit package revision rather than an unpinned
 latest toolkit. For example, after configuring the repository:
 
 ```bash
-apt-cache madison cuda-toolkit-13-4
-# Set CUDA_TOOLKIT_PACKAGE_VERSION to the reviewed 13.4.3 package revision.
-: "${CUDA_TOOLKIT_PACKAGE_VERSION:?Select the CUDA 13.4.3 toolkit package revision}"
-sudo apt-get install "cuda-toolkit-13-4=$CUDA_TOOLKIT_PACKAGE_VERSION"
-cat /usr/local/cuda-13.4/version.json
+apt-cache madison cuda-toolkit-13-5
+# Set CUDA_TOOLKIT_PACKAGE_VERSION to the reviewed 13.5.0 package revision.
+: "${CUDA_TOOLKIT_PACKAGE_VERSION:?Select the CUDA 13.5.0 toolkit package revision}"
+sudo apt-get install "cuda-toolkit-13-5=$CUDA_TOOLKIT_PACKAGE_VERSION"
+cat /usr/local/cuda-13.5/version.json
 ```
 
 <Note>
@@ -438,7 +438,7 @@ for your GPU and OS. Verify the loaded host driver with `nvidia-smi` before
 starting a container. Do not reuse the old 595.58.03 installation recipe solely
 because it appears in the published 9.2.0 compatibility table.
 
-#### Install TensorRT 11.4.0.106 and cuDNN 9.27.0.42
+#### Install TensorRT 11.5.0.63 and cuDNN 9.28.0.42
 
 Configure the matching NVIDIA Ubuntu 24.04 x86_64 repositories using the
 [TensorRT installation guide](https://docs.nvidia.com/deeplearning/tensorrt/latest/installing-tensorrt/installing.html)
@@ -446,8 +446,8 @@ and [cuDNN installation guide](https://docs.nvidia.com/deeplearning/cudnn/instal
 Install the exact package revisions used by the x86 samples recipe:
 
 ```bash
-trt_version="11.4.0.106-1+cuda13.4"
-cudnn_version="9.27.0.42-1"
+trt_version="11.5.0.63-1+cuda13.5"
+cudnn_version="9.28.0.42-1"
 sudo apt-get install \
   "libnvinfer11=$trt_version" "libnvinfer-dev=$trt_version" \
   "libnvinfer-plugin11=$trt_version" "libnvinfer-plugin-dev=$trt_version" \
@@ -501,7 +501,7 @@ sudo apt-get install librdkafka-dev
 ### Install the DeepStream SDK
 
 <Note>
-For the **9.2.1 upgrade**, use a matching rebuilt package or monorepo Docker
+For the **9.3 upgrade**, use a matching rebuilt package or monorepo Docker
 recipe. Methods 1–2 below describe the **published 9.2.0 baseline** only; do not
 install them on the new stack as a substitute for matching upgrade binaries.
 The older assets are listed at
@@ -548,7 +548,7 @@ This section explains how to prepare an `Ubuntu aarch64` system with NVIDIA dGPU
 
 You must install the following components:
 
-- A host NVIDIA driver compatible with the selected ARM64 image and its CUDA 13.2 family stack
+- A host NVIDIA driver compatible with the selected ARM64 image and its CUDA 13.5 family stack
 - Docker
 - Nvidia Container Toolkit
 
@@ -565,10 +565,10 @@ A compatible NVIDIA driver must be installed on the host for SBSA. The driver is
 </Note>
 
 1. Set `DS_SBSA_IMAGE` to the reviewed DeepStream image built with the monorepo
-   SBSA recipe and Jetson-aligned 26.04 inputs, then pull it if stored in a registry.
+   SBSA recipe and Jetson-aligned 26.11 inputs, then pull it if stored in a registry.
 
 ```bash
-: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.2.1 SBSA Triton image reference}"
+: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.3 SBSA Triton image reference}"
 docker pull "$DS_SBSA_IMAGE"
 ```
 
@@ -605,7 +605,7 @@ Refer [NVIDIA DGX Spark Release Notes](https://docs.nvidia.com/dgx/dgx-spark/rel
    Set `DS_SBSA_IMAGE` to its tag or digest, then pull it if needed.
 
 ```bash
-: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.2.1 DGX Spark Triton image reference}"
+: "${DS_SBSA_IMAGE:?Set a reviewed DeepStream 9.3 DGX Spark Triton image reference}"
 docker pull "$DS_SBSA_IMAGE"
 ```
 
@@ -636,42 +636,42 @@ DeepStream for RHEL is not supported in this release.
 ## Platform and OS Compatibility
 
 The following tables preserve the **published 9.2.0 and earlier baselines**.
-The `DS 9.2` columns below are not the 9.2.1 upgrade target. For the current
-checkout, use the [upgrade target matrix](#deepstream-921-upgrade-targets).
+The `DS 9.2` columns below are not the 9.3 upgrade target. For the current
+checkout, use the [upgrade target matrix](#deepstream-93-upgrade-targets).
 
 **Jetson model Platform and OS Compatibility**
 
-| DS release | DS 6.1.1 | DS 6.2 | DS 6.3 | DS 6.4 | DS 7.0 | DS 7.1 | DS 8.0 | DS 9.0 | DS 9.1 | DS 9.2 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jetson platforms | AGX Xavier, Jetson NX, Jetson Orin | Xavier AGX , Xavier NX,  AGX Orin, Orin NX | Xavier AGX , Xavier NX,  AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Thor | AGX Thor | AGX Thor, Jetson Orin | AGX Thor, Jetson Orin, IGX Thor |
-| OS | L4T Ubuntu 20.04 | L4T Ubuntu 20.04 | L4T Ubuntu 20.04 | L4T Ubuntu 22.04 | L4T Ubuntu 22.04 | L4T Ubuntu 22.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 |
-| JetPack release | 5.0.2 GA Revision 1 | 5.1 GA | 5.1.2 GA | 6.0 DP | 6.0 GA | 6.1 GA | 7.0 GA | 7.1 GA | 7.2 GA | 7.2.1 GA |
-| L4T release | 35.1 | 35.2.1 | 35.4 | 36.2 | 36.3 | 36.4 | 38.2 | 38.4 | 39.2 | 39.2 |
-| CUDA release | CUDA 11.4 | CUDA 11.4 | CUDA 11.4 | CUDA 12.2 | CUDA 12.2 | CUDA 12.6 | CUDA 13.0 | CUDA 13.0 | CUDA 13.2 | CUDA 13.2 |
-| cuDNN release | cuDNN 8.4.1.50+ | cuDNN 8.6.0.166+ | cuDNN 8.6.0.166+ | cuDNN 8.9.4.25+ | cuDNN 8.9.4.25+ | cuDNN 9.3.0 | CuDNN 9.12.0 | CuDNN 9.12.0 | CuDNN 9.20.0.46 | CuDNN 9.20.0.48 |
-| TensorRT release | TRT 8.4.1.5 | TRT 8.5.2.2 | TRT 8.5.2.2 | TRT 8.6.2.3 | TRT 8.6.2.3 | TRT 10.3.0.31 | TRT 10.13.2.6 | TRT 10.13.2.6 | TRT 10.16.1.7 | TRT 10.16.1.7 |
-| OpenCV release | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.5.4 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 |
-| VisionWorks | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
-| GStreamer | GStreamer 1.16.2 | GStreamer 1.16.3 | GStreamer 1.16.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 |
-| Docker image | deepstream-l4t:6.1.1 | deepstream-l4t:6.2 | deepstream-l4t:6.3 | deepstream:6.4 | deepstream:7.0 | deepstream:7.1 | deepstream:8.0 | deepstream:9.0 | deepstream:9.1 | deepstream:9.2 |
+| DS release | DS 6.1.1 | DS 6.2 | DS 6.3 | DS 6.4 | DS 7.0 | DS 7.1 | DS 8.0 | DS 9.0 | DS 9.1 | DS 9.2 | DS 9.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Jetson platforms | AGX Xavier, Jetson NX, Jetson Orin | Xavier AGX , Xavier NX,  AGX Orin, Orin NX | Xavier AGX , Xavier NX,  AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Orin, Orin NX, Orin nano | AGX Thor | AGX Thor | AGX Thor, Jetson Orin | AGX Thor, Jetson Orin, IGX Thor | AGX Thor, Jetson Orin, IGX Thor |
+| OS | L4T Ubuntu 20.04 | L4T Ubuntu 20.04 | L4T Ubuntu 20.04 | L4T Ubuntu 22.04 | L4T Ubuntu 22.04 | L4T Ubuntu 22.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 | L4T Ubuntu 24.04 |
+| JetPack release | 5.0.2 GA Revision 1 | 5.1 GA | 5.1.2 GA | 6.0 DP | 6.0 GA | 6.1 GA | 7.0 GA | 7.1 GA | 7.2 GA | 7.2.1 GA | 7.3 GA |
+| L4T release | 35.1 | 35.2.1 | 35.4 | 36.2 | 36.3 | 36.4 | 38.2 | 38.4 | 39.2 | 39.2 | 39.3 |
+| CUDA release | CUDA 11.4 | CUDA 11.4 | CUDA 11.4 | CUDA 12.2 | CUDA 12.2 | CUDA 12.6 | CUDA 13.0 | CUDA 13.0 | CUDA 13.2 | CUDA 13.2 | CUDA 13.5 |
+| cuDNN release | cuDNN 8.4.1.50+ | cuDNN 8.6.0.166+ | cuDNN 8.6.0.166+ | cuDNN 8.9.4.25+ | cuDNN 8.9.4.25+ | cuDNN 9.3.0 | CuDNN 9.12.0 | CuDNN 9.12.0 | CuDNN 9.20.0.46 | CuDNN 9.20.0.48 | CuDNN 9.28.0.42 |
+| TensorRT release | TRT 8.4.1.5 | TRT 8.5.2.2 | TRT 8.5.2.2 | TRT 8.6.2.3 | TRT 8.6.2.3 | TRT 10.3.0.31 | TRT 10.13.2.6 | TRT 10.13.2.6 | TRT 10.16.1.7 | TRT 10.16.1.7 | TRT 11.5.0.63 |
+| OpenCV release | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.5.4 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 | OpenCV 4.8.0 |
+| VisionWorks | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
+| GStreamer | GStreamer 1.16.2 | GStreamer 1.16.3 | GStreamer 1.16.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 |
+| Docker image | deepstream-l4t:6.1.1 | deepstream-l4t:6.2 | deepstream-l4t:6.3 | deepstream:6.4 | deepstream:7.0 | deepstream:7.1 | deepstream:8.0 | deepstream:9.0 | deepstream:9.1 | deepstream:9.2 | deepstream:9.3 |
 
 **dGPU model Platform and OS Compatibility**
 
-| DS release | DS 6.1.1 | DS 6.2 | DS 6.3 | DS 6.4 | DS 7.0 | DS 7.1 | DS 8.0 | DS 9.0 | DS 9.1 | DS 9.2 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GPU platforms | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0) | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell |
-| OS | Ubuntu 20.04 | Ubuntu 20.04 | Ubuntu 20.04 | Ubuntu 22.04 | Ubuntu 22.04 | Ubuntu 22.04 | Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 |
-| GCC | GCC 9.4.0 | GCC 9.4.0 | GCC 9.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 |
-| CUDA release | CUDA 11.7.1 | CUDA 11.8 | CUDA 12.1 | CUDA 12.2 | CUDA 12.2 | CUDA 12.6 | CUDA 12.8 | CUDA 13.1 | CUDA 13.2 | CUDA 13.2 |
-| cuDNN release | cuDNN 8.4.1.50+ | cuDNN 8.7.0.84-1+ | cuDNN 8.8.1.3-1+ | cuDNN 8.9.4.25-1+ | cuDNN 8.9.6.50-1+ | cuDNN 9.3.0 | CuDNN 9.7.1 | CuDNN 9.18.0 | CuDNN 9.20.0.48 | CuDNN 9.20.0.48 |
-| TRT release | TRT 8.4.1.5 | TRT 8.5.2.2 | TRT 8.5.3.1 | TRT 8.6.1.6 | TRT 8.6.1.6 | TRT 10.3.0.26 | TRT 10.9.0.34 | TRT 10.14.1.48 | TRT 10.16.0.72 | TRT 10.16.0.72 |
-| Display Driver | R515.65.01 | R525.85.12 | R525.125.06 | R535.104.12 | R535.161.08 | R535.183.06(Data Center GPUs), R560.35.03(RTX GPUs) | R570.133.20 | R590.48.01 | R595.58.03 | R595.58.03 |
-| VideoSDK release | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 |
-| OFSDK release | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 |
-| GStreamer release | GStreamer 1.16.2 | GStreamer 1.16.3 | GStreamer 1.16.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 |
-| OpenCV release | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.5.4 | OpenCV 4.5.4 | OpenCV 4.5.4 | OpenCV 4.6 | OpenCV 4.6 | OpenCV 4.6 | OpenCV 4.6 |
-| Docker image | deepstream:6.1.1 | deepstream:6.2 | deepstream:6.3 | deepstream:6.4 | deepstream:7.0 | deepstream:7.1 | deepstream:8.0 | deepstream:9.0 | deepstream:9.1 | deepstream:9.2 |
-| NVAIE release | NA | NVAIE-3.x | NVAIE-3.x | NVAIE-4.x | NA | NA | NA | NA | NA | NA |
+| DS release | DS 6.1.1 | DS 6.2 | DS 6.3 | DS 6.4 | DS 7.0 | DS 7.1 | DS 8.0 | DS 9.0 | DS 9.1 | DS 9.2 | DS 9.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GPU platforms | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0) | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, V100, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | T4, A2, A10, A30, A100, RTX Ampere (Ax000/RTX30x0), Hopper, ADA | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell | Turing, Ampere, Hopper, ADA, Blackwell |
+| OS | Ubuntu 20.04 | Ubuntu 20.04 | Ubuntu 20.04 | Ubuntu 22.04 | Ubuntu 22.04 | Ubuntu 22.04 | Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 |
+| GCC | GCC 9.4.0 | GCC 9.4.0 | GCC 9.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 | GCC 11.4.0 |
+| CUDA release | CUDA 11.7.1 | CUDA 11.8 | CUDA 12.1 | CUDA 12.2 | CUDA 12.2 | CUDA 12.6 | CUDA 12.8 | CUDA 13.1 | CUDA 13.2 | CUDA 13.2 | CUDA 13.5 |
+| cuDNN release | cuDNN 8.4.1.50+ | cuDNN 8.7.0.84-1+ | cuDNN 8.8.1.3-1+ | cuDNN 8.9.4.25-1+ | cuDNN 8.9.6.50-1+ | cuDNN 9.3.0 | CuDNN 9.7.1 | CuDNN 9.18.0 | CuDNN 9.20.0.48 | CuDNN 9.20.0.48 | CuDNN 9.28.0.42 |
+| TRT release | TRT 8.4.1.5 | TRT 8.5.2.2 | TRT 8.5.3.1 | TRT 8.6.1.6 | TRT 8.6.1.6 | TRT 10.3.0.26 | TRT 10.9.0.34 | TRT 10.14.1.48 | TRT 10.16.0.72 | TRT 10.16.0.72 | TRT 11.5.0.63 |
+| Display Driver | R515.65.01 | R525.85.12 | R525.125.06 | R535.104.12 | R535.161.08 | R535.183.06(Data Center GPUs), R560.35.03(RTX GPUs) | R570.133.20 | R590.48.01 | R595.58.03 | R595.58.03 | R620.70.08 |
+| VideoSDK release | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 | SDK 9.1 |
+| OFSDK release | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 | 2.0.23 |
+| GStreamer release | GStreamer 1.16.2 | GStreamer 1.16.3 | GStreamer 1.16.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.20.3 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 | GStreamer 1.24.2 |
+| OpenCV release | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.2.0 | OpenCV 4.5.4 | OpenCV 4.5.4 | OpenCV 4.5.4 | OpenCV 4.6 | OpenCV 4.6 | OpenCV 4.6 | OpenCV 4.6 | OpenCV 4.6 |
+| Docker image | deepstream:6.1.1 | deepstream:6.2 | deepstream:6.3 | deepstream:6.4 | deepstream:7.0 | deepstream:7.1 | deepstream:8.0 | deepstream:9.0 | deepstream:9.1 | deepstream:9.2 | deepstream:9.3 |
+| NVAIE release | NA | NVAIE-3.x | NVAIE-3.x | NVAIE-4.x | NA | NA | NA | NA | NA | NA | NA |
 
 <Note>
 By default, OpenCV has been deprecated. However, OpenCV can be enabled in plugins such as nvinfer (nvdsinfer) and dsexample (gst-dsexample) by setting `WITH_OPENCV=1` in the Makefile of these components. Please refer component README for more instructions.
@@ -679,4 +679,4 @@ By default, OpenCV has been deprecated. However, OpenCV can be enabled in plugin
 NA: "Not Applicable"
 </Note>
 
-DeepStream 9.2 support is currently enabled by SBSA triton docker. SBSA category currently supports GH200, GB200, and DGX Spark.
+DeepStream 9.3 support is currently enabled by SBSA triton docker. SBSA category currently supports GH200, GB200, and DGX Spark.

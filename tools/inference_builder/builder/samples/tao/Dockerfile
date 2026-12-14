@@ -20,7 +20,7 @@
 # all DeepStream deployments.
 
 # pull the latest DeepStream Triton multiarch image
-FROM ghcr.io/nvidia/deepstream:9.2-triton-multiarch AS cv_tao_base
+FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch AS cv_tao_base
 
 # Install system dependencies used to build DeepStream TAO post-processors
 # (yaml-cpp, cmake, etc.).
@@ -49,27 +49,27 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 ENV TRANSFORMERS_CACHE=/tmp
 
 ARG CUDA_VERSION_MAJOR=13
-ARG CUDA_VERSION_MINOR=2
-ARG CUDA_VERSION_PATCH=51
-ARG CUDA_VERSION_BUILD=37434383_0
+ARG CUDA_VERSION_MINOR=5
+ARG CUDA_VERSION_PATCH=37
+ARG CUDA_VERSION_BUILD=39125733_0
 ARG CUDA_VERSION_MAJOR_MINOR=$CUDA_VERSION_MAJOR.$CUDA_VERSION_MINOR
 ARG CUDA_VERSION_FULL=$CUDA_VERSION_MAJOR_MINOR.$CUDA_VERSION_PATCH.$CUDA_VERSION_BUILD
 
 WORKDIR /tmp
 
-# TensorRT OSS build is disabled by default. The DeepStream 9.2 base image
+# TensorRT OSS build is disabled by default. The DeepStream 9.3 base image
 # already includes TensorRT plugin/parser libraries and trtexec.
 # Enable the TensorRT OSS build if specific operators required by a model are missing.
 # To re-enable, uncomment and update the block below as needed.
-# ARG TRT_VERSION_MAJOR=10
-# ARG TRT_VERSION_MINOR=16
+# ARG TRT_VERSION_MAJOR=11
+# ARG TRT_VERSION_MINOR=5
 # ARG TRT_VERSION_PATCH=0
-# ARG TRT_VERSION_BUILD=72
+# ARG TRT_VERSION_BUILD=63
 #
 # ARG TRT_VERSION_MAJOR_MINOR=$TRT_VERSION_MAJOR.$TRT_VERSION_MINOR
 # ARG TRT_VERSION_MAJOR_MINOR_PATCH=$TRT_VERSION_MAJOR.$TRT_VERSION_MINOR.$TRT_VERSION_PATCH
 # ARG TRT_VERSION_FULL=$TRT_VERSION_MAJOR_MINOR_PATCH.$TRT_VERSION_BUILD
-# ARG CUDNN_VERSION=9.20.0.48
+# ARG CUDNN_VERSION=9.28.0.42
 #
 # ENV TRT_VERSION=$TRT_VERSION_FULL+cuda$CUDA_VERSION_FULL
 # ENV TRT_TAG="release/$TRT_VERSION_MAJOR_MINOR"

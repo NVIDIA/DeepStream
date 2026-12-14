@@ -25,7 +25,7 @@
 ===============================================================================
 
 Please follow instructions in the
-https://docs.nvidia.com/deepstream/9.2/text/DS_Installation on how
+https://docs.nvidia.com/deepstream/9.3/text/DS_Installation on how
 to install the prerequisites for the Deepstream SDK, the DeepStream SDK itself,
 and the apps.
 
@@ -48,8 +48,8 @@ Use deepstream:x.x-triton-multiarch from GHCR (https://github.com/orgs/NVIDIA/pa
 
 For Jetson:
 Go to samples directory and run the following command to set up the Triton Server and backends.
-First set both URL variables to reviewed JetPack7.2.2/CUDA13.2.2/TRT11.4.1-
-compatible Triton2.74.0 ZIP URLs containing /v2.74.0/. There is no default
+First set both URL variables to reviewed JetPack7.3/CUDA13.5.0/TRT11.5.0.63-
+compatible Triton2.75.0 ZIP URLs containing /v2.75.0/. There is no default
 provider; stock SBSA binaries are not a Jetson substitute.
 Provision matching native dependencies and stop DeepStream/Triton before
 applying; see ./triton_backend_setup.sh --help.

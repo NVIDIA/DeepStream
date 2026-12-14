@@ -1,11 +1,11 @@
 # Python dependencies for deepstream-eval-and-finetune (installed into build/.venv_train).
-# Release-candidate pins for Python 3.12 inside nvcr.io/nvidia/deepstream:9.1-triton-multiarch; run the GPU validation matrix before signing.
+# Release-candidate pins for Python 3.12 inside ghcr.io/nvidia/deepstream:9.3-triton-multiarch; run the GPU validation matrix before signing.
 # Install with: bash .claude/skills/deepstream-eval-and-finetune/setup.sh   (creates the venv + builds the C app)
 #
 # NOTE on torch: the default linux-x86_64 PyPI wheel for torch 2.13.0 bundles a CUDA 13 runtime
 # (nvidia-cudnn-cu13 / nccl-cu13 / cusparselt-cu13). It relies on NVIDIA driver compatibility rather
 # than the container CUDA toolkit; no special --index-url is needed. VALIDATE THIS EXACT STACK in the
-# DeepStream 9.1 release image before signing — this replaces the previous torch 2.6.0 / cu124 pin.
+# DeepStream 9.3 release image before signing — this replaces the previous torch 2.6.0 / cu124 pin.
 #
 # NOTE on versions: torch 2.6.0 and transformers 4.49.0 were pinned here previously and both carried
 # HIGH "known vulnerable dependency" advisories that block the NVSkills-Eval Tier-1 gate.
@@ -41,7 +41,7 @@ albumentations==1.4.24
 opencv-python-headless==4.11.0.86
 Pillow==12.3.0
 numpy==1.26.4          # pin <2: numpy 2.x broke several of the OLD pinned wheels — re-check during
-                       # the 9.1 GPU validation run, torch 2.13 / torchvision 0.28 may require numpy 2.x
+                       # the 9.3 GPU validation run, torch 2.13 / torchvision 0.28 may require numpy 2.x
 scipy==1.17.1
 PyYAML==6.0.3
 

@@ -12,7 +12,7 @@ installer never edits agent config files itself; if the `claude` CLI is not on P
 two plugin commands for you to run once.
 
 > Verified on: Ubuntu + Docker 29.x, NVIDIA RTX A6000 (48 GB), DeepStream
-> `9.1-triton-multiarch`. Baseline→fine-tuned on the aerial-sheep demo: mAP@50 ~0.19 → ~0.87.
+> `9.3-triton-multiarch`. Baseline→fine-tuned on the aerial-sheep demo: mAP@50 ~0.19 → ~0.87.
 
 > **Windows / macOS:** the steps below use `bash`; on **Windows with Docker Desktop** the same scripts
 > run **through the container** (every bash script runs inside Linux) — see
@@ -30,13 +30,13 @@ access to GitHub + HuggingFace.
 
 ```bash
 # NVIDIA driver + Docker + NVIDIA Container Toolkit installed and working, then:
-docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # sanity checks — GPU is verified THROUGH the container (no native nvidia-smi needed;
 # only the host NVIDIA driver + Docker GPU access must be present)
 docker --version
 docker run --rm --gpus all --entrypoint nvidia-smi \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch -L     # GPU visible in-container
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch -L     # GPU visible in-container
 claude --version                                         # Claude Code CLI present (host orchestrator)
 ```
 
@@ -87,7 +87,7 @@ torch/CUDA and the C app match the runtime:
 
 ```bash
 docker run --rm -it --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   .claude/skills/deepstream-eval-and-finetune/setup.sh
 ```
 
@@ -119,7 +119,7 @@ fine-tune lane):
 
 ```bash
 docker run --rm -it --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run.sh
 ```
 Expected: baseline mAP@50 ~0.19 → fine-tuned ~0.87, ~605 FPS (FP16), before/after PDF under
@@ -160,7 +160,7 @@ details.
 
 | Symptom | Fix |
 |---------|-----|
-| preflight: `image not pulled` | `docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
+| preflight: `image not pulled` | `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 | preflight: `no GPU through --gpus all` | install/repair NVIDIA Container Toolkit; verify `docker run --rm --gpus all … nvidia-smi -L` |
 | preflight: `venv not found` | run step 3 (`setup.sh`) |
 | check_tao_skills: `INSTALL-NEEDED` | run `scripts/install_tao_skills.sh`, then start a new session |

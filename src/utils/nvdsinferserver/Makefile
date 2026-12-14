@@ -14,7 +14,7 @@
 # limitations under the License.
 
 LIB:=libnvds_infer_server.so
-NVDS_VERSION := 9.2
+NVDS_VERSION := 9.3
 LIB_INSTALL_DIR ?= /opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 TRITON_SERVER_STUB ?= build/nvdsinferserver
 

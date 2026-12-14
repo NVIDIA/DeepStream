@@ -48,7 +48,7 @@ INCS:= $(wildcard *.h) \
 # another stack must not suppress relinking when switching back to this one.
 LIB = $(BUILD_DIR)/libnvdsgst_sparse4d.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 # LibTorch paths
 TORCH_PATH ?= /usr/local/lib/python3/dist-packages/torch
@@ -80,19 +80,19 @@ ifeq ($(strip $(TRT_VER)),)
 override TRT_VER := $(TRT_HEADER_VERSION)
 endif
 else ifeq ($(DEEPSTREAM_VARIANT),tegra)
-TRT_VER ?= 11.4.1.31
+TRT_VER ?= 11.5.0.63
 else ifeq ($(DEEPSTREAM_VARIANT),sbsa)
-TRT_VER ?= 11.4.1.31
+TRT_VER ?= 11.5.0.63
 else
 $(error DEEPSTREAM_VARIANT must be tegra, sbsa or igx for an AArch64 Sparse4D build)
 endif
 else
-TRT_VER ?= 11.4.0.106
+TRT_VER ?= 11.5.0.63
 endif
 BUILD_DIR ?= .build/$(TARGET_DEVICE)-cuda$(CUDA_VER)-trt$(TRT_VER)
 
 # Repository paths are rewritten to sources/libs by build/package.sh.
-CFLAGS+= -O3 -fPIC -DDS_VERSION=\"9.2.1\" -std=c++$(TORCH_CXX_STANDARD) -Wall -Werror -Wno-error=deprecated-declarations \
+CFLAGS+= -O3 -fPIC -DDS_VERSION=\"9.3.0\" -std=c++$(TORCH_CXX_STANDARD) -Wall -Werror -Wno-error=deprecated-declarations \
          -DHAVE_CONFIG_H -fexceptions \
          -I. -I../includes -I../../../../includes \
          -I../../../utils/nvdsinfer -I../../../utils/nvdsinferutils/include \

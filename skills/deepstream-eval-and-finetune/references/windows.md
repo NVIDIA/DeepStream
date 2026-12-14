@@ -40,7 +40,7 @@ The only per-shell difference is the `docker run` **bind-mount token** for the w
 3. In Docker Desktop → Settings → Resources → **File Sharing**, ensure the drive holding your working
    directory is shared, so `-v` bind mounts resolve.
 4. Pull the images once:
-   `docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch` and (for fine-tune) `nvcr.io/nvidia/pytorch:25.03-py3`.
+   `docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch` and (for fine-tune) `nvcr.io/nvidia/pytorch:25.03-py3`.
 5. **Claude Code for Windows** (`irm https://claude.ai/install.ps1 | iex` in PowerShell) and **Git for
    Windows** (Claude Code uses Git Bash for its Bash tool; the marketplace add clones a git repo).
 
@@ -92,13 +92,13 @@ the host OS):
 ```powershell
 # one-time bootstrap: venv + deps + ds_image_eval (idempotent), from the working root
 docker run --rm -it --gpus all --shm-size=16g -v "${PWD}:/work" -w /work `
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch `
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch `
   .claude/skills/deepstream-eval-and-finetune/setup.sh
 
 # preflight — run it THROUGH the container (container-mode auto-detects /.dockerenv and
 # checks GPU + venv directly; no host bash needed)
 docker run --rm --gpus all -v "${PWD}:/work" -w /work `
-  --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch `
+  --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch `
   .claude/skills/deepstream-eval-and-finetune/scripts/preflight.sh
 ```
 Then run a validated example the same way (swap `setup.sh` for `examples/rtdetr-aerial-sheep/run.sh`).
@@ -157,7 +157,7 @@ container. Fix: prefix every `docker run` call:
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm --gpus all --shm-size=16g \
   -v "$(pwd)":/work -w /work \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   bash /work/.claude/skills/deepstream-eval-and-finetune/scripts/preflight.sh
 ```
 
@@ -188,7 +188,7 @@ The validated per-stage scripts for the rtdetr-aerial-sheep example are already 
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm --gpus all --shm-size=16g \
   -v "$(pwd)":/work -w /work \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   bash /work/.claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run_stages_02.sh
 ```
 
@@ -201,7 +201,7 @@ the UI), use `-d` (detached) without `-it`:
 MSYS_NO_PATHCONV=1 docker run --rm -d \
   -v "$(pwd)":/work -w /work \
   -p 127.0.0.1:8078:8078 \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   bash /work/.claude/skills/deepstream-eval-and-finetune/examples/rtdetr-aerial-sheep/run_ui.sh
 # → open http://localhost:8078
 ```

@@ -41,7 +41,7 @@ Every other DS3D module links against this library, so it must be built and
 installed first.
 
 More details, refer to the DeepStream SDK documentation for section of "DeepStream 3D Custom Manual".
-https://docs.nvidia.com/deepstream/9.2/text/DS_3D_Custom_Manual
+https://docs.nvidia.com/deepstream/9.3/text/DS_3D_Custom_Manual
 
 --------------------------------------------------------------------------------
 Pre-requisites:
@@ -50,7 +50,7 @@ Pre-requisites:
 --------------------------------------------------------------------------------
 Compiling and installing this lib:
 - Export CUDA_VER, then build. sudo -E keeps the variable for make.
-  $ export CUDA_VER=13.2 # x86, Jetson and SBSA. For IGX Thor, CUDA_VER=13.0
+  $ export CUDA_VER=13.5 # x86, Jetson, SBSA and IGX Thor
   $ make && sudo -E make install
 - Verify `libnvds_3d_common.so` exist and installed well.
 

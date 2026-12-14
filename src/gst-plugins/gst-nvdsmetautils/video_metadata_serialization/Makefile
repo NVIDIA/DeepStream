@@ -17,7 +17,7 @@ CC:= g++
 
 PKGS:= glib-2.0 gobject-2.0 json-glib-1.0 uuid gstreamer-1.0
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 
@@ -43,7 +43,7 @@ MESSAGE_PROTOBUF_LIBS := -L"$(MESSAGE_PROTOBUF_LIB_DIR)" -Wl,--start-group -l:li
 
 CFLAGS:= -Wall -std=c++$(PROTOBUF_CXX_STANDARD) -shared -fPIC
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I ../../../../includes
 

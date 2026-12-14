@@ -228,7 +228,7 @@ RUN  ln -s /usr/local/cuda-13.2/lib64/libcufft.so.12.2.0.46 /usr/local/cuda-13.2
      ln -s /usr/local/cuda-13.2/targets/sbsa-linux/lib/libcudart.so.13.2.75 /usr/local/cuda-13.2/targets/sbsa-linux/lib/libcudart.so 
 
 # for reference apps
-RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.2/includes" "/opt/nvidia/deepstream/deepstream-9.2/sources/includes"
+RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.3/includes" "/opt/nvidia/deepstream/deepstream-9.3/sources/includes"
 
 
 
@@ -269,7 +269,7 @@ WORKDIR /opt/nvidia/deepstream/deepstream
 
 ENTRYPOINT ["/opt/nvidia/deepstream/deepstream/entrypoint.sh"]
 
-ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/cuda-13.2/lib64:/opt/nvidia/deepstream/deepstream-9.2/lib
+ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/cuda-13.2/lib64:/opt/nvidia/deepstream/deepstream-9.3/lib
 
 ENV NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=all

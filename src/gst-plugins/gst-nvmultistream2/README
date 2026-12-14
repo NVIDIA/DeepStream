@@ -40,7 +40,7 @@ Ensure below order for build
 From the repo clone:
    $ cd <DS_ROOT>/src/utils/nvstreammux
    $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
    $ sudo make
    $ cd <DS_ROOT>/src/gst-plugins/gst-nvmultistream2
    $ sudo make && sudo make install
@@ -49,7 +49,7 @@ From the installed SDK (deb/tar/Docker):
    $ ls -d $SDK_ROOT/sources/libs/nvstreammux $SDK_ROOT/sources/gst-plugins/gst-nvmultistream2
    $ cd $SDK_ROOT/sources/libs/nvstreammux
    $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
    $ sudo make
    $ cd $SDK_ROOT/sources/gst-plugins/gst-nvmultistream2
    $ sudo make && sudo make install

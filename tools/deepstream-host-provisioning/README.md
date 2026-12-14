@@ -6,10 +6,10 @@ Ansible playbooks for provisioning Ubuntu hosts with the NVIDIA driver, CUDA, cu
 Packages | Status | Versions (default values shown; all configurable)
  --- | --- | ---
 OS Supported | **Ubuntu-24** | 
-NVIDIA Device Driver (Open) | *CONFIGURABLE* | **nv_driver_version=** 595.45.04
-CUDA | *CONFIGURABLE* | **cuda_version=** 13-2
-CuDNN    | *CONFIGURABLE* | **cudnn_version=** 9  **cudnn_sub_version=** 9.20
-TensorRT | *CONFIGURABLE* | **trt_version=** 10  **trt_sub_version=** 10.16
+NVIDIA Device Driver (Open) | *CONFIGURABLE* | **nv_driver_version=** 620.70.08 (x86), 620.82 (SBSA)
+CUDA | *CONFIGURABLE* | **cuda_version=** 13-5
+CuDNN    | *CONFIGURABLE* | **cudnn_version=** 9  **cudnn_sub_version=** 9.28.0.42
+TensorRT | *CONFIGURABLE* | **trt_version=** 11  **trt_sub_version=** 11.5.0.63
 Nvidia Docker | **ADDED** | 
 
 ## Running the Playbook
@@ -45,12 +45,12 @@ Nvidia Docker | **ADDED** |
 ### Available Variables
 All variables are optional and have default values. If not specified, the following default values will be used:
 
-- `nv_driver_version`: NVIDIA driver version (default: "595.45.04")
-- `cuda_version`: CUDA version (format: XX-X) (default: "13-2")
+- `nv_driver_version`: NVIDIA driver version (default: "620.70.08" on x86, "620.82" on SBSA)
+- `cuda_version`: CUDA version (format: XX-X) (default: "13-5")
 - `cudnn_version`: cuDNN major version (default: "9")
-- `cudnn_sub_version`: cuDNN sub-version (default: "9.20")
-- `trt_version`: TensorRT major version (default: "10")
-- `trt_sub_version`: TensorRT sub-version (default: "10.16")
+- `cudnn_sub_version`: cuDNN sub-version (default: "9.28.0.42")
+- `trt_version`: TensorRT major version (default: "11")
+- `trt_sub_version`: TensorRT sub-version (default: "11.5.0.63")
 
 You can override any of these values by passing them as extra variables (-e) when running the playbook.
 
@@ -69,8 +69,8 @@ This will use all default values and configure the local system. The playbook wi
 To override specific values while configuring local system:
 ```bash
 ansible-playbook -i inventory.ini ubuntu_setup.yml \
-  -e "cuda_version=13-2" \
-  -e "nv_driver_version=595.45.04"
+  -e "cuda_version=13-5" \
+  -e "nv_driver_version=620.70.08"
 ```
 
 #### Remote System Configuration

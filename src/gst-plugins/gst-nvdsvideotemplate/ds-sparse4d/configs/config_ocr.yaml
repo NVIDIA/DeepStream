@@ -35,10 +35,10 @@ input_data_format: NHWC
 # OCDNet (Text Detection) Configuration
 ocdnet:
   # Path to the ONNX model file for OCDNet
-  onnx_model_path: "/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/ocdnet.onnx"
+  onnx_model_path: "/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/ocdnet.onnx"
 
   # Path to the TensorRT engine file for OCDNet
-  trt_engine_path: "/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/ocdnet.engine"
+  trt_engine_path: "/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/ocdnet.engine"
 
   # Input shape for OCDNet inference [channels, height, width]
   infer_input_shape: [3, 224, 224]
@@ -73,13 +73,13 @@ rectifier:
 # OCRNet (Text Recognition) Configuration
 ocrnet:
   # Path to the ONNX model file for OCRNet
-  onnx_model_path: "/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/ocrnet.onnx"
+  onnx_model_path: "/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/ocrnet.onnx"
 
   # Path to the TensorRT engine file for OCRNet
-  trt_engine_path: "/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/ocrnet.engine"
+  trt_engine_path: "/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/ocrnet.engine"
 
   # Path to the dictionary file containing character set
-  dict_file: "/opt/nvidia/deepstream/deepstream-9.2/sources/sparse4d/character_list.txt"
+  dict_file: "/opt/nvidia/deepstream/deepstream-9.3/sources/sparse4d/character_list.txt"
 
   # Input shape for OCRNet inference [channels, height, width]
   infer_input_shape: [1, 32, 100]

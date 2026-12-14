@@ -5,7 +5,7 @@ truth for this skill. It preserves the supported stack while narrowing broad
 container, network, and X11 permissions. Record any further deviation in the run
 report.
 
-Source: <https://docs.nvidia.com/deepstream/9.2/text/DS_on_WSL2>
+Source: <https://docs.nvidia.com/deepstream/9.3/text/DS_on_WSL2>
 
 ## Prerequisites (validated matrix from the guide)
 
@@ -135,17 +135,17 @@ sudo dockerd >/var/log/dockerd.log 2>&1 &
 ## Step 5 — Pull and run the DeepStream container (inside Ubuntu WSL)
 
 > **SUPPLY-CHAIN WARNING:** Always pin by digest in production to prevent tag substitution.
-> Get the digest: `docker inspect --format='{{index .RepoDigests 0}}' nvcr.io/nvidia/deepstream:9.1-triton-multiarch`
+> Get the digest: `docker inspect --format='{{index .RepoDigests 0}}' ghcr.io/nvidia/deepstream:9.3-triton-multiarch`
 
 ```bash
 # RECOMMENDED (digest-pinned, production):
-sudo docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch@sha256:<verified-from-ngc>
+sudo docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch@sha256:<verified-from-ngc>
 # Development/testing only (mutable tag):
-# sudo docker pull nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+# sudo docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
 > **NOTE:** The official NVIDIA guide uses additional runtime flags for display/audio access.
-> For that form, see: https://docs.nvidia.com/deepstream/9.2/text/DS_on_WSL2
+> For that form, see: https://docs.nvidia.com/deepstream/9.3/text/DS_on_WSL2
 > Those host interfaces are not granted by this skill. The default smoke run is
 > headless, has no network, and does not expose the host display or sound device.
 
@@ -156,7 +156,7 @@ sudo docker run --rm --name=deepstream-smoke --gpus all \
   -v /usr/lib/wsl/lib/libnvcuvid.so.1:/usr/lib/x86_64-linux-gnu/libnvcuvid.so.1:ro \
   -v /usr/lib/wsl/lib/libnvidia-encode.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1:ro \
   --entrypoint deepstream-app \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch@sha256:<verified-from-ngc> \
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch@sha256:<verified-from-ngc> \
   --version-all
 ```
 

@@ -23,7 +23,7 @@ set -e
 # debug
 # set -x
 
-NVDS_VERSION=${NVDS_VERSION:-9.2}
+NVDS_VERSION=${NVDS_VERSION:-9.3}
 DEFAULT_TARGET_IMAGE="deepstream-triton-bevfusion:${NVDS_VERSION}"
 DEFAULT_CONFIG_FILE="ds3d_lidar_plus_multi_cam_bev_fusion.yaml"
 TARGET_DEVICE=$(uname -m)

@@ -41,8 +41,8 @@ W=$(echo "$INSPECT_OUT"          | grep -oP 'width:\s*\K[0-9]+')
 
 # Detect installed CUDA version for parser compilation
 CUDA_VER=$(ls /usr/local/ 2>/dev/null | grep -oP '^cuda-\K[0-9]+\.[0-9]+$' | sort -V | tail -1)
-# Fallback when no toolkit directory is found: 13.4 on x86, 13.2 on Jetson, SBSA and IGX.
-[ -z "$CUDA_VER" ] && CUDA_VER=13.2
+# Fallback when no toolkit directory is found: 13.5.
+[ -z "$CUDA_VER" ] && CUDA_VER=13.5
 echo "CUDA_VER=$CUDA_VER"
 
 # Count labels
@@ -69,7 +69,7 @@ VIDEO="${DS_VIDEO:-/opt/nvidia/deepstream/deepstream/samples/streams/sample_720p
 [ -f "$VIDEO" ] || {
   echo "ERROR: Video file not found: $VIDEO"
   echo "  Fix 1: Set DS_VIDEO=/path/to/sample_720p.mp4 before running"
-  echo "  Fix 2: Install DeepStream samples (DeepStream 9.1 samples): apt-get install deepstream-9.1-samples"
+  echo "  Fix 2: Install DeepStream samples (DeepStream 9.3 samples): apt-get install deepstream-9.3-samples"
   exit 1
 }
 

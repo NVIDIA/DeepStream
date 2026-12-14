@@ -14,13 +14,13 @@ On Jetson the stage skips it because the L4T BSP already provides
 `nveglglessink`. To build alone:
 
 ```bash
-make CUDA_VER=13.4
-make CUDA_VER=13.4 install   # copies the plugin to <deepstream>/lib/gst-plugins/
+make CUDA_VER=13.5
+make CUDA_VER=13.5 install   # copies the plugin to <deepstream>/lib/gst-plugins/
 ```
 
 Requires GStreamer, GLESv2, EGL and X11 development packages and the CUDA
 toolkit (NVML stub). Links the BSP library `libnvbuf_fdmap.so` from
-`LIB_INSTALL_DIR` (default `/opt/nvidia/deepstream/deepstream-9.2/lib/`).
+`LIB_INSTALL_DIR` (default `/opt/nvidia/deepstream/deepstream-9.3/lib/`).
 
 ## License
 

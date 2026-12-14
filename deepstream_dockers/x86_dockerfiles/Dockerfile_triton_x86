@@ -261,7 +261,7 @@ RUN ln -s /usr/lib/x86_64-linux-gnu/libnvidia-encode.so.1 /usr/lib/x86_64-linux-
  ln -s /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1 /usr/lib/x86_64-linux-gnu/libnvidia-ml.so 
 
 # for reference apps
-RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.2/includes" "/opt/nvidia/deepstream/deepstream-9.2/sources/includes"
+RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.3/includes" "/opt/nvidia/deepstream/deepstream-9.3/sources/includes"
 
 
 ENV PATH="/opt/proto/bin:${PATH}:${HOME}/.local/bin"

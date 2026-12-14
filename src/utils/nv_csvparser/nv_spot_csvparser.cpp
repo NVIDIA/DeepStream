@@ -288,7 +288,8 @@ uint32_t SpotCSVParser::prepareSpotCSVMaxViews (uint32_t cam_id, vector<int>* ve
 
   for (iter = temp.begin(); iter != temp.end(); iter++)
   {
-    std::pair<int, int> &surfaceid_type_pair = (std::pair<int, int>  &) iter->first;
+    std::pair<int, int> surfaceid_type_pair = {static_cast<int>(iter->first.first),
+                                               static_cast<int>(iter->first.second)};
 
     if (surface_id != surfaceid_type_pair.first)
     {

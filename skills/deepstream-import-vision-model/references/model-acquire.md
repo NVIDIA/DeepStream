@@ -344,7 +344,7 @@ When the repo only has `.safetensors` (or `.bin`) files and no ONNX export, conv
   report that path to the user, and abort before Step 3.
 
 > **Gotchas for recent PyTorch/transformers** (verified on torch 2.13.0 + transformers 5.14.1
-> inside `nvcr.io/nvidia/deepstream:9.1-triton-multiarch`):
+> inside `ghcr.io/nvidia/deepstream:9.3-triton-multiarch`):
 > - **Neither backend works for every architecture — try `dynamo=True` first, fall back to `dynamo=False`.** `safetensors_to_onnx.py` does this automatically and reports which backend won.
 > - **`dynamo=True` can silently produce a STATIC batch dimension.** The model's own code may specialize `shape[0]`; `torch.export` then reports *"you marked batch as dynamic but your code specialized it to a constant"*. **RT-DETR (`PekingU/rtdetr_r50vd`, the default model) does exactly this** — dynamo yields `[2, 3, 640, 640]`, the TorchScript path yields `['batch', 3, 640, 640]`. Always verify with `onnx.load()`; the exporter asserts it.
 > - **`dynamo=False` does NOT crash on transformers 5.5+ for vision detectors.** An earlier revision of this document claimed it did, via `create_bidirectional_mask`. That applies to **text-conditioned** models (Grounding DINO and friends, which run a BERT text encoder) — not to pure-vision detectors. RT-DETR and YOLOS both export cleanly through TorchScript on transformers 5.14.1.

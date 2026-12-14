@@ -1,6 +1,6 @@
 # Python dependencies for deepstream-import-vision-model (installed into build/.venv_optimum).
-# Run INSIDE nvcr.io/nvidia/deepstream:9.1-triton-multiarch via setup.sh — NOT on the host.
-# Release target: DeepStream 9.1 Triton image (Python 3.12); run the GPU validation matrix before signing.
+# Run INSIDE ghcr.io/nvidia/deepstream:9.3-triton-multiarch via setup.sh — NOT on the host.
+# Release target: DeepStream 9.3 Triton image (Python 3.12); run the GPU validation matrix before signing.
 #
 # NOTE on torch: the default linux-x86_64 PyPI wheel for torch 2.13.0 bundles a CUDA 13 runtime
 # (nvidia-cudnn-cu13 / nccl-cu13 / cusparselt-cu13). It relies on NVIDIA driver compatibility rather

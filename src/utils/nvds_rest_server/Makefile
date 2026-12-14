@@ -40,9 +40,9 @@ SRCS:= nvds_dec_parse.cpp nvds_infer_parse.cpp \
 INCS:= $(wildcard *.h)
 LIB:=libnvds_rest_server.so
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
  	 -I../../../includes \
  	 -I/usr/local/cuda-$(CUDA_VER)/include \
 	 -I/usr/include/jsoncpp

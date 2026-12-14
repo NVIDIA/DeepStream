@@ -139,7 +139,7 @@ os.environ["REPO_ROOT"] = str(_repo)
 # they show in the left file browser. Edit here to relocate.
 os.environ["OUTPUT_ROOT"] = str(pathlib.Path(os.environ["REPO_ROOT"]) / "deploy" / "brev" / "outputs")
 os.environ["WORKSPACE"] = str(pathlib.Path(os.environ["OUTPUT_ROOT"]) / "workspace")
-os.environ["DEEPSTREAM_IMAGE"] = "nvcr.io/nvidia/deepstream:9.1-triton-multiarch"
+os.environ["DEEPSTREAM_IMAGE"] = "ghcr.io/nvidia/deepstream:9.3-triton-multiarch"
 os.environ["AGENT_CONTAINER"] = "ds-agent-work"
 os.environ["AGENT_HOME"] = "/home/agent"
 # Optional provider credentials for advanced/headless use. Keep these commented in shared copies;

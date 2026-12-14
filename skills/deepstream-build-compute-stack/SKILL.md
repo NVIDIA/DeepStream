@@ -91,12 +91,12 @@ tagged `never`). What each role/tag installs is in §2.1's tag-mapping table.
 | `ssh_key` | If remote (push) and no password | Path to SSH private key | `/path/to/private-key` |
 | `ssh_auth` | If remote (push) | `key` (default, uses `ssh_key`) or `password` — password is always collected interactively, never as a parameter value | `password` |
 | `mode` | No | `push` or `on-target`. Auto: remote `host` → `push`; else `on-target` | `push` |
-| `nv_driver_version` | No | NVIDIA open driver version. Default `595.45.04` | `595.45.04` |
-| `cuda_version` | No | CUDA version, format `XX-X`. Default `13-2` | `13-2` |
+| `nv_driver_version` | No | NVIDIA open driver version. Default `620.70.08` (x86), `620.82` (SBSA) | `620.70.08` |
+| `cuda_version` | No | CUDA version, format `XX-X`. Default `13-5` | `13-5` |
 | `cudnn_version` | No | cuDNN major version. Default `9` | `9` |
-| `cudnn_sub_version` | No | cuDNN sub-version (apt pin). Default `9.20` | `9.20` |
-| `trt_version` | No | TensorRT major version. Default `10` | `10` |
-| `trt_sub_version` | No | TensorRT sub-version (apt pin). Default `10.16` | `10.16` |
+| `cudnn_sub_version` | No | cuDNN sub-version (apt pin). Default `9.28.0.42` | `9.28.0.42` |
+| `trt_version` | No | TensorRT major version. Default `11` | `11` |
+| `trt_sub_version` | No | TensorRT sub-version (apt pin). Default `11.5.0.63` | `11.5.0.63` |
 | `components` | No | Which components to install. Default: the **generic stack** (driver, CUDA, cuDNN, TensorRT, Docker). Set to install a single component or a subset, or `deepstream-deps` for the optional DeepStream layer | `driver` |
 
 **Input source precedence:** a value the operator explicitly names in their prompt always
@@ -150,10 +150,10 @@ Each version parameter maps to concrete apt packages and pins. The playbook deri
 plus how to check that a requested version exists in the NVIDIA repo, is in
 [`references/versions.md`](references/versions.md). Quick summary:
 
-- `cuda_version=13-2` → `cuda-toolkit-13-2`; major `13` also drives the cuDNN pin.
-- `nv_driver_version=595.45.04` → branch `595` → `nvidia-open-595` + `nvidia-driver-pinning-595.45.04`.
-- `cudnn_version=9` / `cudnn_sub_version=9.20` → `libcudnn9...-cuda-13=9.20*`.
-- `trt_version=10` / `trt_sub_version=10.16` → `libnvinfer10=10.16*` family.
+- `cuda_version=13-5` → `cuda-toolkit-13-5`; major `13` also drives the cuDNN pin.
+- `nv_driver_version=620.70.08` → branch `620` → `nvidia-open-620` + `nvidia-driver-pinning-620.70.08`.
+- `cudnn_version=9` / `cudnn_sub_version=9.28.0.42` → `libcudnn9...-cuda-13=9.28.0.42*`.
+- `trt_version=11` / `trt_sub_version=11.5.0.63` → `libnvinfer11=11.5.0.63*` family.
 
 ---
 
@@ -233,8 +233,8 @@ Password auth: swap `--private-key <path>` for `--ask-pass`.
 ansible-playbook -i /tmp/csb-inventory.ini \
   assets/compute-stack-provisioning/ubuntu_setup.yml \
   --private-key <path> --ask-become-pass \
-  -e "cuda_version=13-2" \
-  -e "nv_driver_version=595.45.04"
+  -e "cuda_version=13-5" \
+  -e "nv_driver_version=620.70.08"
   # ...only include -e lines for versions the operator overrode
   # Single component? append --tags <tag>, e.g. --tags driver  (see §2.1)
 ```

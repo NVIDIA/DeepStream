@@ -8,14 +8,14 @@
   "properties": {
     "infer_config_path": {
       "type": "array",
-      "description": "Paths (inside the model repository) to DeepStream nvinfer runtime configuration files (for example, nvdsinfer_config.yaml). These files are used by the DeepStream nvinfer plugin at runtime. **Creating or locating config files:** (1) The configuration file typically accompanies the ONNX model from the remote model repository (NGC) as a YAML or TXT file containing all required inference parameters - always prefer using this provided configuration when available. (2) If no configuration file is provided with the model, one must be created based on the model architecture, inference implementation details, and post-processing approaches specific to the model. (3) The config file must be copied into the model repository before deployment. Refer to https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer#gst-nvinfer-file-configuration-specifications for the complete configuration specification.",
+      "description": "Paths (inside the model repository) to DeepStream nvinfer runtime configuration files (for example, nvdsinfer_config.yaml). These files are used by the DeepStream nvinfer plugin at runtime. **Creating or locating config files:** (1) The configuration file typically accompanies the ONNX model from the remote model repository (NGC) as a YAML or TXT file containing all required inference parameters - always prefer using this provided configuration when available. (2) If no configuration file is provided with the model, one must be created based on the model architecture, inference implementation details, and post-processing approaches specific to the model. (3) The config file must be copied into the model repository before deployment. Refer to https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer#gst-nvinfer-file-configuration-specifications for the complete configuration specification.",
       "items": {
         "type": "string"
       }
     },
     "preprocess_config_path": {
       "type": "array",
-      "description": "Paths (inside the model repository) to DeepStream nvdspreprocess runtime configuration files (for example, nvdspreprocess_config*.yaml). These files define preprocessing operations that run before inference and are required when non-image tensors must be injected into the pipeline. They must already be copied into the model repository before deployment. Refer to https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvdspreprocess for more details.",
+      "description": "Paths (inside the model repository) to DeepStream nvdspreprocess runtime configuration files (for example, nvdspreprocess_config*.yaml). These files define preprocessing operations that run before inference and are required when non-image tensors must be injected into the pipeline. They must already be copied into the model repository before deployment. Refer to https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvdspreprocess for more details.",
       "items": {
         "type": "string"
       }
@@ -82,7 +82,7 @@
         },
         "msgconv_config_path": {
           "type": "string",
-          "description": "Path to the message conversion configuration file, refer to https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvmsgconv for more details"
+          "description": "Path to the message conversion configuration file, refer to https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvmsgconv for more details"
         },
         "msgconv_payload_type": {
           "type": "integer",
@@ -175,7 +175,7 @@
     },
     "analytics_config": {
       "type": "object",
-      "description": "Configuration for nvdsanalytics (ROI, line-crossing, overcrowding, direction). Absence means no analytics. Typically used after tracker. Refer to https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvdsanalytics",
+      "description": "Configuration for nvdsanalytics (ROI, line-crossing, overcrowding, direction). Absence means no analytics. Typically used after tracker. Refer to https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvdsanalytics",
       "required": ["config_file_path"],
       "properties": {
         "config_file_path": {

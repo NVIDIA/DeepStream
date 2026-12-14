@@ -24,7 +24,7 @@
 #
 # Run INSIDE the DeepStream container from the working root:
 #   docker run --rm --gpus all --shm-size=16g -v "$PWD":/work -w /work \
-#     --entrypoint bash nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+#     --entrypoint bash ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
 #     .claude/skills/deepstream-eval-and-finetune/examples/rtdetr-pcb/run.sh
 set -euo pipefail
 
@@ -111,7 +111,7 @@ fi
 
 banner "5. before/after report"
 mkdir -p reports
-$PY $SK/scripts/collect_env.py --out build/env_info.json --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch || true
+$PY $SK/scripts/collect_env.py --out build/env_info.json --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch || true
 $PY $SK/scripts/compare_runs.py \
   --original-metrics $ORIG/eval/engine_metrics.json --finetuned-metrics $FT/eval/engine_metrics.json \
   --original-perf $FT/eval/perf.json --finetuned-perf $FT/eval/perf.json \
@@ -124,7 +124,7 @@ $PY $SK/scripts/sample_overlays.py \
 $PY $SK/scripts/make_report.py --comparison reports/pcb_comparison.json --samples-dir reports/samples_pcb \
   --config runs/rtdetr_pcb/config.yaml --train-log runs/rtdetr_pcb/train.log --precision fp16 \
   --deployed-checkpoint $FT/model/deployed_checkpoint.json \
-  --env build/env_info.json --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --env build/env_info.json --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   --model-id "PekingU/rtdetr_r50vd (RT-DETR)" --model-link "https://huggingface.co/PekingU/rtdetr_r50vd" \
   --model-license "Apache-2.0" \
   --model-desc "RT-DETR R50vd. Baseline = stock COCO-80 model (no PCB-defect class -> honest mAP 0); fine-tuned = 30 epochs on PKU/HRIPCB (6 defect classes)." \

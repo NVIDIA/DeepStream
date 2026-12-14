@@ -18,9 +18,9 @@ SRCS:= gstnvmsgbroker.cpp
 INCS:= gstnvmsgbroker.h
 LIB:=libnvdsgst_msgbroker.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -DDS_VERSION=\"9.3.0\" \
 	 -I../../../includes
 
 GST_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/gst-plugins/

@@ -60,7 +60,7 @@ This sample is only supported for Jetson platform
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-      For Jetson, CUDA_VER=13.2
+      For Jetson, CUDA_VER=13.5
   $ sudo make (sudo not required in case of docker containers)
 
 NOTE: To compile the sources, run make with "sudo" or root permission.

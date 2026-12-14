@@ -46,7 +46,7 @@ In this mode as uncompressed video input, only YUV 4:2:2 and RGB with 8 or 10 bi
   * `tttocea608` and `ccconverter` — provided by the `closedcaption` plugin (`libgstrsclosedcaption.so`).
   * `cctost2038anc` — provided by the `rtp` plugin (`libgstrsrtp.so`). This element was added in `gst-plugins-rs` 0.13, which is aligned with **GStreamer 1.26**.
 
-  DeepStream 9.2 is based on Ubuntu 24.04 with **GStreamer 1.24.2**, so `cctost2038anc` is not available in the bundled GStreamer stack and must be built from `gst-plugins-rs` source. The `closedcaption` plugin is rebuilt from the same source tree to keep `tttocea608` / `ccconverter` versions consistent with the `rtp` plugin.
+  DeepStream 9.3 is based on Ubuntu 24.04 with **GStreamer 1.24.2**, so `cctost2038anc` is not available in the bundled GStreamer stack and must be built from `gst-plugins-rs` source. The `closedcaption` plugin is rebuilt from the same source tree to keep `tttocea608` / `ccconverter` versions consistent with the `rtp` plugin.
 
   Run the following commands once, either on the bare-metal DeepStream host or inside the running DeepStream container (e.g. after `docker exec -it <container> bash`). The commands install the Rust toolchain, fetch the matching `gst-plugins-rs` source, build the two required plugins, and install them next to the system GStreamer plugins:
 
@@ -78,7 +78,7 @@ In this mode as uncompressed video input, only YUV 4:2:2 and RGB with 8 or 10 bi
 * Inside the DeepStream container the default user is `root`, so `sudo` is a no-op and can be omitted; on a bare-metal host it is required.
 * If you are running these steps inside the container, the installed plugins live only in that container's writable layer and will be lost when the container is removed. Either commit the container to a new image (`docker commit`) or re-run these steps each time a fresh container is started.
 * Build the two plugins from the **same** `gst-plugins-rs` tag (`gstreamer-1.26.11` shown above). Mixing versions may produce element re-registration warnings against the GStreamer 1.24.2 runtime.
-* This is a temporary prerequisite specific to DeepStream 9.2 on Ubuntu 24.04. Once the bundled GStreamer stack is upgraded to 1.26 (or `gst-plugins-rs` 0.13+ is packaged for Ubuntu 24.04), this manual build step will no longer be required.
+* This is a temporary prerequisite specific to DeepStream 9.3 on Ubuntu 24.04. Once the bundled GStreamer stack is upgraded to 1.26 (or `gst-plugins-rs` 0.13+ is packaged for Ubuntu 24.04), this manual build step will no longer be required.
 </Note>
 
   Sample SDP file for a single ST 2110-40 ancillary stream:
@@ -243,7 +243,7 @@ Refer to the `SMPTE ST 2110-20:2017` for more information.
 System can also have Gstreamer provided OSS implementation of udp sink (`udpsink`) component. In that case system would have two implementations for udp sink - `udpsink` and `nvdsudpsink`.
 `nvdsudpsink` component can only be used with NVIDIA ConnectX-5 and above cards after having installed `Rivermax` SDK and its license.
 
-* Download and setup the `Rivermax` 1.70.x SDK here: https://developer.nvidia.com/networking/rivermax-getting-started.
+* Download and setup the `Rivermax` 1.80.24 SDK here: https://developer.nvidia.com/networking/rivermax-getting-started.
 
 * Follow the instruction on the SDK page to obtain development license for Rivermax.
 

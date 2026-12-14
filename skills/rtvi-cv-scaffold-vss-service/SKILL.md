@@ -34,7 +34,7 @@ metadata:
   compatibility: >
     Scaffolding requires Python 3.10+. The generated microservice runs on a
     Linux host with NVIDIA GPU, Docker with the NVIDIA container runtime, and
-    DeepStream 9.1 (image nvcr.io/nvidia/deepstream:9.1-triton-multiarch).
+    DeepStream 9.3 (image ghcr.io/nvidia/deepstream:9.3-triton-multiarch).
     Plugging into VSS requires a working VSS deployment -- Search Profile,
     Alerts Profile, or both -- with Kafka reachable through its standard host
     listener.
@@ -144,8 +144,8 @@ documented VSS data path rather than a generic Kafka producer:
 4. VSS Object Detection and Tracking — `https://docs.nvidia.com/vss/latest/object-detection-tracking.html`
 5. VSS Behavior Analytics — `https://docs.nvidia.com/vss/latest/behavior-analytics.html`
 6. VSS Search Workflow — `https://docs.nvidia.com/vss/latest/agent-workflow-search.html`
-7. DeepStream `Gst-nvmsgconv` — `https://docs.nvidia.com/metropolis/deepstream/9.1/text/DS_plugin_gst-nvmsgconv.html`
-8. DeepStream `Gst-nvmsgbroker` — `https://docs.nvidia.com/metropolis/deepstream/9.1/text/DS_plugin_gst-nvmsgbroker.html`
+7. DeepStream `Gst-nvmsgconv` — `https://docs.nvidia.com/metropolis/deepstream/9.3/text/DS_plugin_gst-nvmsgconv.html`
+8. DeepStream `Gst-nvmsgbroker` — `https://docs.nvidia.com/metropolis/deepstream/9.3/text/DS_plugin_gst-nvmsgbroker.html`
 
 ## Inputs to confirm
 
@@ -257,7 +257,7 @@ The scaffolder emits this layout:
 
 ```
 <service-name>/
-├── Dockerfile                            DeepStream 9.1 + custom parser hook
+├── Dockerfile                            DeepStream 9.3 + custom parser hook
 ├── README.md                             customer-facing build/run/plug-in guide
 ├── service_config.json                   declarative config (topic, profile flags, paths)
 ├── compose/

@@ -25,7 +25,7 @@ $ sudo rm -rf /usr/lib/x86_64-linux-gnu/libv41/plugins/libcuvidv4l2_plugin.so
 
 * For Jetson: Flash the target device with the latest release of JetPack.
 
-### What types of input streams does DeepStream 9.2 support?
+### What types of input streams does DeepStream 9.3 support?
 
 It supports H.264, H.265, JPEG, and MJPEG streams.
 
@@ -227,8 +227,8 @@ Why do I get the error `Makefile:13: *** "CUDA_VER is not set".  Stop` when I co
 Export the CUDA toolkit family selected for your platform:
 
 ```bash
-export CUDA_VER=13.4  # x86 (CUDA 13.4.3 toolkit)
-# For Jetson/SBSA, use CUDA_VER=13.2 (declared CUDA 13.2.2 toolkit target).
+export CUDA_VER=13.5  # x86 (CUDA 13.5.0 toolkit)
+# For Jetson/SBSA, use CUDA_VER=13.5 (declared CUDA 13.5.0 toolkit target).
 ```
 
 Use the matching installed toolkit; changing `CUDA_VER` does not install or

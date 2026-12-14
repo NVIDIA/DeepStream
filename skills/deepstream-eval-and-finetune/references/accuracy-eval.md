@@ -81,7 +81,7 @@ why the deployed mAP tracks the PyTorch reference closely.
 Stages run in the DeepStream container (always `triton-multiarch`, latest):
 ```
 docker run --rm --gpus all --shm-size=16g -v "$(pwd)":/work -w /work \
-  nvcr.io/nvidia/deepstream:9.1-triton-multiarch bash -lc '<stage>'
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch bash -lc '<stage>'
 ```
 `--shm-size=16g` (or `--ipc=host`) is REQUIRED (default `/dev/shm` 64 MB deadlocks
 DataLoader workers). Make venvs with `virtualenv` (container python lacks ensurepip).

@@ -34,12 +34,12 @@ To start Triton Server with DeepStream Triton container, the docker should be ru
 
 ```bash
 # start Triton docker, 10001:8001 is used to map docker container's 8000 port to host's 10000 port, these ports can be changed.
-$ sudo docker run --gpus all -it --ipc=host --rm --privileged -v /tmp/.X11-unix:/tmp/.X11-unix  -p 10000:8000 -p 10001:8001 -p 10002:8002 -v $(pwd):/samples -e DISPLAY=$DISPLAY -w /samples ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+$ sudo docker run --gpus all -it --ipc=host --rm --privileged -v /tmp/.X11-unix:/tmp/.X11-unix  -p 10000:8000 -p 10001:8001 -p 10002:8002 -v $(pwd):/samples -e DISPLAY=$DISPLAY -w /samples ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 $ ./prepare_triton_models.sh
 ```
 
-For DGX Spark platform, please refer to [DGX Spark Triton docker](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation#run-dgx-spark-docker) to run Triton docker on DGX Spark.
+For DGX Spark platform, please refer to [DGX Spark Triton docker](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation#run-dgx-spark-docker) to run Triton docker on DGX Spark.
 
 If the server is running in the same machine as the DeepStream application, the following command can be used directly. If it is not, please set the gRPC url as the IP address of the server machine in all the configuration files in deepstream_app_tao_configs/triton-grpc:
 

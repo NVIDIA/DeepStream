@@ -16,7 +16,7 @@
 CXX:=g++
 DS_INC:= ../../../../../includes
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 DS_LIB:=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 

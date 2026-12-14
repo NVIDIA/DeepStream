@@ -18,9 +18,9 @@ SRCS:= gstnvreplay.cpp
 INCS:= $(wildcard *.h)
 LIB:=libnvdsgst_replay.so
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
-CFLAGS+= -fPIC -std=c++11 -DDS_VERSION=\"9.2.1\" \
+CFLAGS+= -fPIC -std=c++11 -DDS_VERSION=\"9.3.0\" \
 	 -I /usr/local/cuda-$(CUDA_VER)/include \
 	 -I ../../../includes
 

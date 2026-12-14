@@ -125,7 +125,7 @@ pipeline, and symmetric padding without aspect-ratio preservation.
 ## `nvdspostprocess` usage
 
 `nvdspostprocess` consumes inference tensor metadata and calls a postprocess
-library/config. On the local DeepStream 9.1 runtime, the documented native task
+library/config. On the local DeepStream 9.3 runtime, the documented native task
 coverage is detection and classification. For pose, depth, segmentation,
 embedding, and optical flow, use a custom postprocess library or application
 probe and document the output schema. Always assert that tensor metadata is

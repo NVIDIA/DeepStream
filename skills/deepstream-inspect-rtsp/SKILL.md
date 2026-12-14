@@ -53,7 +53,7 @@ Collect or infer these fields. If at least symptom, platform, source count, and 
 | FPS/resolution | 25 FPS 1920x1080, 30 FPS 4K |
 | Codec | H.264, H.265, MJPEG, unknown |
 | Platform | Jetson Orin, dGPU model, container/bare metal |
-| DeepStream/GStreamer version | DS 7.1, DS 9.1, container tag, `gst-launch-1.0 --version` |
+| DeepStream/GStreamer version | DS 7.1, DS 9.3, container tag, `gst-launch-1.0 --version` |
 | Current pipeline/config | `gst-launch` string, deepstream-app `[source#]`, `[streammux]`, `[sink#]` snippets |
 | Network/camera context | wired/Wi-Fi, switch/NVR path, camera model, bitrate/GOP, TCP/UDP, NAT/VPN |
 | Logs and counters | GStreamer warnings, late-buffer messages, FPS output, RSS/memory trend, NIC drops |

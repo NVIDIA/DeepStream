@@ -18,9 +18,9 @@ limitations under the License.
 ## Manual Setup Instructions
 
 
-1. Please check [Deepstream Container Prerequisites](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers#prerequisites) for Deepstream container setup, and download the latest DeepStream container image. 
+1. Please check [Deepstream Container Prerequisites](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers#prerequisites) for Deepstream container setup, and download the latest DeepStream container image. 
     ```bash
-    docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+    docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
     ```
 2. Set the checkout path, clone DeepStream, and enter the app directory. Reuse `DS_DIR` if already set in the [prerequisites](../README.md#prerequisites).
     ```bash
@@ -58,7 +58,7 @@ limitations under the License.
         -v "$MV3DT_DIR/models:/workspace/models" \
         -w /workspace/models/PeopleNetTransformer \
         --entrypoint /bin/bash \
-        ghcr.io/nvidia/deepstream:9.2-triton-multiarch \
+        ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
         -c "cd custom_parser && make clean && make"
     # [Expected output] You should see "libnvds_infercustomparser_tao.so" built under models/PeopleNetTransformer/custom_parser/. Warnings during build are expected.
 
@@ -67,7 +67,7 @@ limitations under the License.
         -v "$MV3DT_DIR/models:/workspace/models" \
         -w /workspace/models/RTDETR \
         --entrypoint /bin/bash \
-        ghcr.io/nvidia/deepstream:9.2-triton-multiarch \
+        ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
         -c "cd custom_parser && make clean && make"
     # [Expected output] You should see "libnvds_infercustomparser_tao.so" built under models/RTDETR/custom_parser/. Warnings during build are expected.
     ```
@@ -211,7 +211,7 @@ limitations under the License.
     ```bash
     # Create a temporary Dockerfile
     cat > ./Dockerfile.ib_mv3dt << 'EOF'
-    FROM ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+    FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch
     RUN pip3 install torch==2.7.0 omegaconf==2.3.0
     ENV GST_PLUGIN_PATH=/opt/nvidia/deepstream/deepstream/lib/gst-plugins
     ENV LD_LIBRARY_PATH=/opt/nvidia/deepstream/deepstream/lib:$LD_LIBRARY_PATH

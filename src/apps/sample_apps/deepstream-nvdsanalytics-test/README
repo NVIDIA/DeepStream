@@ -63,7 +63,7 @@ This sample builds on top of the deepstream-test3 sample to demonstrate how to:
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-     For x86, Jetson & SBSA, CUDA_VER=13.2
+     For x86, Jetson & SBSA, CUDA_VER=13.5
   $ sudo make (sudo not required in case of docker containers)
 
 NOTE: To compile the sources, run make with "sudo" or root permission.

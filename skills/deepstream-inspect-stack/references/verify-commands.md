@@ -4,7 +4,7 @@ Use this file when building the "Verify (run these and paste output)" section of
 
 In Mode A, render commands as copy-paste shell snippets for the user to run. In Mode B, run only announced read-only system commands after user opt-in. Never autonomously run a `python3 -c "import ..."` probe: it is client-mediated and requires pasted user output. In both modes, never run commands that install, remove, download, pull containers, edit config, or modify state.
 
-Before asking for or relaying container output, tell the user to redact non-public registry hostnames, private project paths, unpublished build identifiers, and credentials from image names. Keep public NGC image names such as `nvcr.io/nvidia/deepstream:9.1-triton-multiarch`; replace internal or private image prefixes with placeholders such as `<private-registry>/<private-image>:<tag>`. In Mode B, redact those fields before including command output in the final diagnostic.
+Before asking for or relaying container output, tell the user to redact non-public registry hostnames, private project paths, unpublished build identifiers, and credentials from image names. Keep public NGC image names such as `ghcr.io/nvidia/deepstream:9.3-triton-multiarch`; replace internal or private image prefixes with placeholders such as `<private-registry>/<private-image>:<tag>`. In Mode B, redact those fields before including command output in the final diagnostic.
 
 ## One-shot intake script
 
@@ -165,7 +165,7 @@ ls /opt/nvidia/deepstream/deepstream/samples/streams/*.mp4 2>&1
 | You see | It means |
 | --- | --- |
 | Blackwell GPU with DS 7.x or earlier | Public matrix says the DS line is too old. Risk: HIGH or BLOCKED. |
-| DS 9.1 on dGPU with driver below the public DS 9.1 row | Driver likely too old. Risk: HIGH. |
+| DS 9.3 on dGPU with driver below the public DS 9.3 row | Driver likely too old. Risk: HIGH. |
 | `deepstream-app: command not found` | DS not installed or PATH not set. Verify `/opt/nvidia/deepstream/`. |
 | `pyservicemaker` missing in a venv | Install the bundled wheel into the venv. Risk: LOW. |
 | `nvidia-container-cli: command not found` | NVIDIA Container Toolkit missing. Risk: HIGH. |

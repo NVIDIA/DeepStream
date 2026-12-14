@@ -75,7 +75,7 @@ mkdir -p reports
 
 $PY $SK/scripts/collect_env.py \
   --out build/env_info.json \
-  --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch || true
+  --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch || true
 
 $PY $SK/scripts/compare_runs.py \
   --original-metrics $ORIG/eval/engine_metrics.json \
@@ -101,7 +101,7 @@ $PY $SK/scripts/make_report.py \
   --precision fp16 \
   --deployed-checkpoint $FT/model/deployed_checkpoint.json \
   --env build/env_info.json \
-  --image nvcr.io/nvidia/deepstream:9.1-triton-multiarch \
+  --image ghcr.io/nvidia/deepstream:9.3-triton-multiarch \
   --model-id "PekingU/rtdetr_r50vd (RT-DETR)" \
   --model-link "https://huggingface.co/PekingU/rtdetr_r50vd" \
   --model-license "Apache-2.0" \

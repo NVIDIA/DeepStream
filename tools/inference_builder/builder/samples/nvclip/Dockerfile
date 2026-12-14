@@ -17,7 +17,7 @@
 # DeepStream for hardware-accelerated video decoding and a
 # TensorRT backend for inference. This is a reference for this specific
 # sample, not a universal template for all deployments.em
-FROM ghcr.io/nvidia/deepstream:9.2-triton-multiarch AS builder_base
+FROM ghcr.io/nvidia/deepstream:9.3-triton-multiarch AS builder_base
 
 # Install Python dependencies required by THIS NVCLIP sample (CLIP
 # model, TensorRT bindings, FastAPI server, etc.). Versions are pinned
@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     transformers==4.54.1 \
     fastapi==0.115.12 \
     uvicorn==0.29.0 \
-    tensorrt==10.16.0.72 --extra-index-url https://pypi.nvidia.com \
+    tensorrt==11.5.0.63 --extra-index-url https://pypi.nvidia.com \
     polygraphy==0.49.24
 ENV TRANSFORMERS_CACHE=/tmp
 

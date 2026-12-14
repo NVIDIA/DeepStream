@@ -19,22 +19,22 @@ limitations under the License.
 
 ## TensorRT 11 upgrade branch
 
-Source builds and packages in this branch default to **DeepStream 9.2.1**; the
-install directory remains `deepstream-9.2`. Published release-asset pins remain
+Source builds and packages in this branch default to **DeepStream 9.3.0**; the
+install directory is `deepstream-9.3`. Published release-asset pins remain
 independent of this source version. A version bump does not rebuild or relabel
 existing runtime binaries; supply a matching rebuilt runtime for an upgrade drop.
 
-The x86 upgrade candidate follows Triton 26.10's core versions:
-CUDA **13.4**, TensorRT **11.4.0.106** and cuDNN **9.27.0.42**.
-Jetson uses CUDA **13.2**, TensorRT **11.4.1.31** and cuDNN
-**9.20.0.46**. The SBSA container uses the same driver, CUDA, TensorRT and
-cuDNN versions as Jetson. Jetson uses driver **595.113**. IGX uses driver
-**595.78** and the Jetson CUDA, TensorRT and cuDNN versions. ARM uses VPI **4.1.6**;
-x86 uses VPI **4.1.4**. These are declared build targets, not completed
-build/runtime qualification. See the [official Triton 26.10 contents](https://docs.nvidia.com/deeplearning/triton-inference-server/release-notes/rel-26-10.html).
+The x86 upgrade candidate follows Triton 26.11's core versions:
+CUDA **13.5**, TensorRT **11.5.0.63** and cuDNN **9.28.0.42**.
+Jetson uses CUDA **13.5**, TensorRT **11.5.0.63** and cuDNN
+**9.28.0.42**. The SBSA container uses the same driver, CUDA, TensorRT and
+cuDNN versions as Jetson. Jetson uses driver **620.82**. IGX uses driver
+**620.82** and the Jetson CUDA, TensorRT and cuDNN versions. x86 and ARM use VPI **4.1.10**.
+These are declared build targets, not completed
+build/runtime qualification. See the [official Triton 26.11 contents](https://docs.nvidia.com/deeplearning/triton-inference-server/release-notes/rel-26-11.html).
 
-`CUDA_VER` selects the toolkit **family directory** (`13.4` x86, `13.2`
-Jetson/SBSA/IGX). Install the matching toolkit separately; setting `CUDA_VER=13.4`
+`CUDA_VER` selects the toolkit **family directory** (`13.5` x86,
+Jetson/SBSA/IGX). Install the matching toolkit separately; setting `CUDA_VER=13.5`
 selects that family and does not by itself install the toolkit. Explicit
 environment or command-line `CUDA_VER` overrides are retained. TensorRT selection
 is passed as `TRT_VER`; `CUDNN_VERSION` records the declared baseline only, not a
@@ -44,11 +44,11 @@ Explicit `VPI_DIR`, `TORCH_PATH`, `TRT_INCLUDE_DIR`, `TRT_LIB_DIR`,
 overrides are forwarded as individual Make arguments for build and install,
 including when `sudo` filters the invoking environment. ARM builds otherwise
 pass the detected `tegra`, `sbsa` or `igx` variant explicitly. IGX uses the
-Jetson CUDA, TensorRT and cuDNN versions. Its driver is **595.78**.
+Jetson CUDA, TensorRT and cuDNN versions. Its driver is **620.82**.
 
 Use matching runtime binaries for the selected upgrade stack. Do not combine
 these sources with opaque binaries from an older TensorRT stack merely because
-the SDK version is also 9.2. A source build still needs all development packages
+the SDK version is also 9.3. A source build still needs all development packages
 and component-specific prerequisites documented below.
 
 For an engineering drop retaining **all** supplied SDK runtime binaries, first
@@ -57,9 +57,9 @@ install it):
 
 ```bash
 mkdir -p /absolute/path/sdk-input
-dpkg-deb -x /absolute/path/deepstream-9.2_9.2.1-1_amd64.deb /absolute/path/sdk-input
+dpkg-deb -x /absolute/path/deepstream-9.3_9.3.0-1_amd64.deb /absolute/path/sdk-input
 bash build/build.sh --package \
-  --package-from=/absolute/path/sdk-input/opt/nvidia/deepstream/deepstream-9.2 \
+  --package-from=/absolute/path/sdk-input/opt/nvidia/deepstream/deepstream-9.3 \
   --package-platform=x86
 ```
 
@@ -93,21 +93,21 @@ its supported container. Current upgrade targets are:
 
 | Platform | OS | Driver | CUDA | cuDNN | TensorRT |
 |---|---|---|---|---|---|
-| x86 dGPU | Ubuntu 24.04 | 620.70.06 | 13.4 | 9.27.0.42 | 11.4.0.106 |
-| Jetson (aarch64) | Ubuntu 24.04 | 595.113 | 13.2 | 9.20.0.46 | 11.4.1.31 |
-| IGX Thor (aarch64) | Ubuntu 24.04 | 595.78 | 13.2 | 9.20.0.46 | 11.4.1.31 |
-| ARM SBSA / DGX Spark (container only) | Ubuntu 24.04 | 595.113 | 13.2 | 9.20.0.46 | 11.4.1.31 |
+| x86 dGPU | Ubuntu 24.04 | 620.70.08 | 13.5 | 9.28.0.42 | 11.5.0.63 |
+| Jetson (aarch64) | Ubuntu 24.04 | 620.82 | 13.5 | 9.28.0.42 | 11.5.0.63 |
+| IGX Thor (aarch64) | Ubuntu 24.04 | 620.82 | 13.5 | 9.28.0.42 | 11.5.0.63 |
+| ARM SBSA / DGX Spark (container only) | Ubuntu 24.04 | 620.82 | 13.5 | 9.28.0.42 | 11.5.0.63 |
 
-The CUDA column is the toolkit/build version. x86 uses CUDA Toolkit **13.4**.
-With driver **620.70.06**, `nvidia-smi` may report CUDA UMD **13.5**. That reading
-is driver capability, not the installed toolkit. Jetson uses driver **595.113**.
-IGX uses driver **595.78** and the Jetson CUDA, cuDNN and TensorRT versions.
+The CUDA column is the toolkit/build version. x86 uses CUDA Toolkit **13.5**.
+With driver **620.70.08**, `nvidia-smi` may report CUDA UMD **13.5**. That reading
+is driver capability, not the installed toolkit. Jetson uses driver **620.82**.
+IGX uses driver **620.82** and the Jetson CUDA, cuDNN and TensorRT versions.
 
-For installation instructions, refer to the official [DeepStream SDK Installation Guide](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation).
+For installation instructions, refer to the official [DeepStream SDK Installation Guide](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation).
 
 > **Docker users:** use a reviewed image matching the selected upgrade stack and
 > SDK binaries. An older DeepStream 9.2 image is not automatically compatible
-> merely because the install directory still ends in `9.2`. Containers still
+> with these sources: it installs to `deepstream-9.2`. Containers still
 > require a supported host driver/BSP.
 
 ### Matching Triton client SDK and VPI inputs
@@ -115,21 +115,19 @@ For installation instructions, refer to the official [DeepStream SDK Installatio
 For x86 and Jetson, the dependency script no longer downloads the old
 x8626.03/Jetson26.04 client SDKs. When the default `/opt/tritonclient` has missing
 headers or incomplete libraries, `scripts/install_opensource_deps.sh` stages the
-complete Triton 2.74.0 SDK from the architecture-matched `26.10-py3-sdk` provider. The downloader pins
+complete Triton 2.75.0 SDK from the architecture-matched `26.11-py3-sdk` provider. The downloader pins
 and verifies the platform manifest and SDK payload SHA-256, then extracts only
 `/workspace/install/include` and its libraries. It does not pull a complete image,
-run a container, or require Docker. x86 selects AMD64; Jetson selects ARM64
+run a container, or require Docker. x86 selects AMD64; Jetson and SBSA select ARM64
 client libraries, not a server/backend image.
-SBSA selects the Triton **2.68.0 / 26.04** aarch64 client ZIP used by the
-Jetson Docker recipe, with matching system protobuf headers and compiler.
-For the modern 2.74.0 core, the manylinux SDK ZIPs are not a substitute: they
+For the modern 2.75.0 core, the manylinux SDK ZIPs are not a substitute: they
 omit static gRPC archives required by that inference-server core. The complete SDK has protobuf
 6.33.5 headers; dependency setup selects protoc 33.5 for the same architecture.
 Library completeness is rechecked on resume, repairing an incomplete default
 provider left by an earlier build. An incomplete nondefault
 `TRITON_CLIENT_SDK_ROOT` is rejected without replacing it. The SDK container's
 complete `/workspace/install` remains a valid explicit provider. See the
-[Triton 2.74.0 release](https://github.com/triton-inference-server/server/releases/tag/v2.74.0).
+[Triton 2.75.0 release](https://github.com/triton-inference-server/server/releases/tag/v2.75.0).
 SBSA dependency installation still has to run inside the matching SBSA container.
 
 For protobuf 6+, provider checks require the static client, gRPC, protobuf,
@@ -163,7 +161,7 @@ For protobuf 6.33.5, it downloads the pinned matching protoc 33.5 compiler when
 needed. Other modern versions require an explicit matching `PROTOC_ROOT`, never
 the legacy 21.12 compiler. The legacy download remains available for protobuf
 3.21.12 headers.
-For the October 2.74.0 SDK, use protoc 33.5 with its protobuf 6.33.5 runtime.
+For the November 2.75.0 SDK, use protoc 33.5 with its protobuf 6.33.5 runtime.
 The message Makefiles regenerate their protobuf sources with `/opt/proto/bin/protoc`
 (or `PROTOBUF_BIN_DIR`) and link the SDK's matching static runtime and support
 archives. Do not compile those generated sources against the system protobuf
@@ -195,14 +193,14 @@ Torch wheel. Empty, missing, CPU-only, ABI0 or unknown providers fail explicitly
 These checks do not establish vendor provenance or qualify the runtime stack.
 When `TORCH_PATH` is unset, the existing default PyTorch installation is retained.
 
-ARM must already have genuine matching **VPI4.1.6** development headers at
+ARM must already have genuine matching **VPI4.1.10** development headers at
 `/opt/nvidia/vpi4` (or `VPI_DIR`). Missing/mismatched headers fail rather than
 adding an x86 repository or guessing a vendor download. Provision the target
-vendor VPI runtime independently. IGX uses the same VPI 4.1.6 stack as Jetson.
-The x86 installer selects matching **4.1.4** `libnvvpi4` and `vpi4-dev` packages,
+vendor VPI runtime independently. IGX uses the same VPI 4.1.10 stack as Jetson.
+The x86 installer selects matching **4.1.10** `libnvvpi4` and `vpi4-dev` packages,
 or an explicit matching `VPI_DIR`. It respects holds. An unheld newer pair is
-returned to 4.1.4 with `--allow-downgrades` on that install only.
-It stages `libnvvpi.so.4.1.4` with relative aliases in the SDK, whose library path
+returned to 4.1.10 with `--allow-downgrades` on that install only.
+It stages `libnvvpi.so.4.1.10` with relative aliases in the SDK, whose library path
 takes precedence over system VPI. Package assembly excludes older VPI4 providers
 from its staging tree only; the input SDK is not pruned. `--skip-deps` requires
 matching headers and an SDK-bundled runtime. Refresh affected outputs and rerun
@@ -221,7 +219,7 @@ owns the link; uninstall removes only the selected SDK's registration.
 For a version mismatch, inspect the canonical executable directly:
 
 ```bash
-/opt/nvidia/deepstream/deepstream-9.2/bin/deepstream-app --version-all
+/opt/nvidia/deepstream/deepstream-9.3/bin/deepstream-app --version-all
 ```
 
 Review package ownership before migrating an old `/usr/bin/deepstream-app`;
@@ -268,7 +266,7 @@ the [DeepStream GitHub release](https://github.com/NVIDIA/DeepStream/releases) i
      python3-dev
    ```
 
-   See also the [DeepStream Installation Guide — Install Prerequisite Packages](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation#install-prerequisite-packages).
+   See also the [DeepStream Installation Guide — Install Prerequisite Packages](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation#install-prerequisite-packages).
 
 2. Install the VPI development headers, which `src/utils/nvmultiobjecttracker`
    needs to build. They come from NVIDIA's public VPI repository (Ubuntu 24.04
@@ -277,11 +275,11 @@ the [DeepStream GitHub release](https://github.com/NVIDIA/DeepStream/releases) i
    ```bash
    sudo apt install gnupg software-properties-common
    sudo apt-key adv --fetch-key https://repo.download.nvidia.com/jetson/jetson-ota-public.asc
-   sudo add-apt-repository 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.2 main'
+   sudo add-apt-repository 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.3 main'
    sudo apt update
-   # Select matching reviewed 4.1.4 runtime and development revisions.
+   # Select matching reviewed 4.1.10 runtime and development revisions.
    apt-cache policy libnvvpi4 vpi4-dev
-   sudo apt install --allow-downgrades 'libnvvpi4=4.1.4' 'vpi4-dev=4.1.4'
+   sudo apt install --allow-downgrades 'libnvvpi4=4.1.10' 'vpi4-dev=4.1.10'
    ```
    The headers install to `/opt/nvidia/vpi4/include`. Override the location with
    `VPI_DIR=<path>` when running `make` in `src/utils/nvmultiobjecttracker`.
@@ -316,7 +314,7 @@ the [DeepStream GitHub release](https://github.com/NVIDIA/DeepStream/releases) i
      python3-dev
    ```
 
-   See also the [DeepStream Installation Guide — Install Prerequisite Packages](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation#install-prerequisite-packages).
+   See also the [DeepStream Installation Guide — Install Prerequisite Packages](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation#install-prerequisite-packages).
 
 ### SBSA / DGX Spark (Server Base System Architecture)
 
@@ -402,7 +400,7 @@ For a source build with matching proprietary libraries and sample-data packages
 already installed, prepare the build layout without reinstalling release assets:
 
 ```bash
-sudo env NVDS_VERSION=9.2.1 bash scripts/install_artifacts.sh --setup-only
+sudo env NVDS_VERSION=9.3.0 bash scripts/install_artifacts.sh --setup-only
 bash build/build.sh --skip-artifacts --package
 ```
 
@@ -508,7 +506,7 @@ bash build/build.sh --help
 | `--deepstream-libraries-wheel[=DIR]` | Build only the DeepStream Libraries wheel. Output defaults to `artifacts/`; a relative `DIR` is resolved from the repository root. |
 | `--deepstream-libraries-wheel-version=VERSION` | Build the DeepStream Libraries wheel at `VERSION` (default: `1.4`). |
 
-Environment variables may also be passed on the command line: `CUDA_VER=13.4`, `NVDS_VERSION=9.2.1`, `CMAKE_BIN=/usr/bin/cmake`. To switch to tarball install: `INSTALL_METHOD=tar`.
+Environment variables may also be passed on the command line: `CUDA_VER=13.5`, `NVDS_VERSION=9.3.0`, `CMAKE_BIN=/usr/bin/cmake`. To switch to tarball install: `INSTALL_METHOD=tar`.
 
 ### Examples
 
@@ -556,19 +554,19 @@ bash build/build.sh --deepstream-libraries-wheel=artifacts
 bash build/build.sh --deepstream-libraries-wheel-version=1.4
 ```
 
-Default toolkit families are `13.4` for x86 and `13.2` for Jetson, SBSA and IGX.
+Default toolkit family is `13.5` for x86, Jetson, SBSA and IGX.
 Set `CUDA_VER` explicitly when selecting another supported
 toolkit family; environment and CLI overrides are not overwritten:
 
 ```bash
-CUDA_VER=13.4 bash build/build.sh
+CUDA_VER=13.5 bash build/build.sh
 ```
 
 Offline `--package-from --package-platform=jetson|sbsa|x86|igx` uses the selected
 package target's defaults, not the packaging host's defaults. It still bypasses
 dependency installation, compilation, stage state and system integration.
-IGX uses the Jetson CUDA, TensorRT and cuDNN versions: CUDA 13.2, TensorRT
-11.4.1.31 and cuDNN 9.20.0.46. Its driver is 595.78. Jetson's driver is 595.113.
+IGX uses the Jetson CUDA, TensorRT and cuDNN versions: CUDA 13.5, TensorRT
+11.5.0.63 and cuDNN 9.28.0.42. Its driver is 620.82, as is Jetson's.
 Its inference runtime must be ARM64 and TensorRT 11, the same requirement as
 Jetson. The ELF check does not prove the declared full TensorRT patch/build
 provenance. IGX tarballs use the `_igx` suffix, not `_jetson`; like every
@@ -597,11 +595,11 @@ this identity or state from another stack instead of silently skipping rebuilds.
 Clean old component objects explicitly before a stack change, then run without
 `--resume`; recording new stage identity does not itself rebuild stale objects.
 
-To override the DeepStream version (default: `9.2.1`, must be `MAJOR.MINOR.PATCH`;
+To override the DeepStream version (default: `9.3.0`, must be `MAJOR.MINOR.PATCH`;
 the install tree uses the truncated `MAJOR.MINOR` form):
 
 ```bash
-NVDS_VERSION=9.2.1 bash build/build.sh
+NVDS_VERSION=9.3.0 bash build/build.sh
 ```
 
 If a user-local `cmake` wrapper shadows the system CMake, either remove it from `PATH` or point the build script at a known-good binary:
@@ -640,13 +638,13 @@ rm -rf ~/.cache/gstreamer-1.0/
 To remove a DeepStream installation from `/opt`:
 
 ```bash
-# Remove DeepStream 9.2 (default version 9.2.1 → install tree deepstream-9.2/)
+# Remove DeepStream 9.3 (default version 9.3.0 → install tree deepstream-9.3/)
 sudo bash scripts/uninstall.sh
 
 # Remove a specific version (MAJOR.MINOR.PATCH)
-sudo bash scripts/uninstall.sh 9.2.1
+sudo bash scripts/uninstall.sh 9.3.0
 # or equivalently:
-sudo PREV_DS_VER=9.2.1 bash scripts/uninstall.sh
+sudo PREV_DS_VER=9.3.0 bash scripts/uninstall.sh
 ```
 
 `uninstall.sh` removes binaries, libs, samples, and service-maker files from
@@ -701,8 +699,8 @@ directory that contains those packages, and set `GITHUB_ASSET_VERSION` to the
 version in their filenames:
 
 ```bash
-export GITHUB_RELEASE_BASE='https://<url where deepstream-binaries-aarch64_9.2.1_arm64.deb (required for Jetson), deepstream-binaries-x86_9.2.1_amd64.deb (required for x86), and deepstream-sample-data_9.2.1.deb (required for both x86 and Jetson) are available>'
-export GITHUB_ASSET_VERSION=9.2.1
+export GITHUB_RELEASE_BASE='https://<url where deepstream-binaries-aarch64_9.3.0_arm64.deb (required for Jetson), deepstream-binaries-x86_9.3.0_amd64.deb (required for x86), and deepstream-sample-data_9.3.0.deb (required for both x86 and Jetson) are available>'
+export GITHUB_ASSET_VERSION=9.3.0
 bash build/build.sh --package
 ```
 
@@ -769,7 +767,7 @@ bash build/package.sh --help
 | `--platform=x86\|jetson\|sbsa\|igx` | Select platform-specific dependencies, source filters and tarball name |
 | `--include-untracked-sources` | Local validation only: include non-ignored new source files |
 
-Environment overrides: `NVDS_VERSION` (default `9.2.1`, must be `MAJOR.MINOR.PATCH`) and `PKG_VERSION`
+Environment overrides: `NVDS_VERSION` (default `9.3.0`, must be `MAJOR.MINOR.PATCH`) and `PKG_VERSION`
 (default: same as `NVDS_VERSION`).
 
 Source filters use the selected platform rather than CPU architecture alone.
@@ -843,7 +841,7 @@ The runner itself does not repair missing providers or change drivers/BSP.
 explicit platform pins and no `--resume`, workspace ModelOpt setup, then two
 source4 pipeline runs. It rejects old source objects rather than deleting them.
 Default public artifact downloads remain pinned to 9.2.0, so the matching
-9.2.1 runtime must be provisioned beforehand. This does **not** use
+9.3.0 runtime must be provisioned beforehand. This does **not** use
 `--package-from` as a substitute for compiling the PR.
 
 Individual stages are available with `--stage build`, `models`, or `runtime` and
@@ -868,7 +866,7 @@ same successfully prepared workspace; it does not silently recreate an SDK and
 lose its engines. The private workspace/cache is retained for inspection and
 retry, not automatically deleted. A partial model setup is not a completed pass.
 
-Runtime checks assert SDK 9.2.1, inspect selected plugin and linked DS-library
+Runtime checks assert SDK 9.3.0, inspect selected plugin and linked DS-library
 paths, import Service Maker 0.0.1 from the packaged wheel privately (no pip
 install), verify its Python/loaded DS-library providers, and require successful application completion,
 EOS and positive FPS from all four sources. `--headless` uses a unique temporary

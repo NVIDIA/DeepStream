@@ -4,7 +4,7 @@ Use this file when the user wants a concrete public recommendation: DeepStream v
 
 Authoritative public sources:
 
-- DeepStream installation guide: https://docs.nvidia.com/deepstream/9.2/text/DS_Installation
+- DeepStream installation guide: https://docs.nvidia.com/deepstream/9.3/text/DS_Installation
 - NGC DeepStream catalog: https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream
 - Public DeepStream coding-agent examples: https://github.com/NVIDIA-AI-IOT/DeepStream_Coding_Agent
 
@@ -16,12 +16,12 @@ Recommended current path:
 
 | Component | Value |
 | --- | --- |
-| DeepStream | 9.1 |
+| DeepStream | 9.3 |
 | OS | Ubuntu 24.04 LTS |
-| NVIDIA driver | 595.58.03 or newer in the same branch family |
-| CUDA | 13.2 |
-| TensorRT | 10.16.0.72 |
-| Container | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
+| NVIDIA driver | 620.70.08 or newer in the same branch family |
+| CUDA | 13.5 |
+| TensorRT | 11.5.0.63 |
+| Container | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 | Python API | `pyservicemaker` |
 | Authority | [NVIDIA-sourced] |
 
@@ -30,7 +30,7 @@ Valid older public rows:
 - DS 9.0 with Ubuntu 24.04, Driver 590.48.01, CUDA 13.1, TensorRT 10.14.1.48, container `nvcr.io/nvidia/deepstream:9.0-triton-multiarch`.
 - DS 8.0 with Ubuntu 24.04, Driver 570.133.20, CUDA 12.8, TensorRT 10.9.0.34. DS 8.0 is the first public row in this matrix that lists Blackwell.
 
-If a Blackwell user reports DS 7.x or earlier, return Risk: HIGH or BLOCKED and recommend DS 9.1 unless they have a release-specific reason to pin to DS 8.0.
+If a Blackwell user reports DS 7.x or earlier, return Risk: HIGH or BLOCKED and recommend DS 9.3 unless they have a release-specific reason to pin to DS 8.0.
 
 ## Discrete GPU - Hopper, Ada, Ampere, Turing
 
@@ -38,12 +38,12 @@ Recommended current path:
 
 | Component | Value |
 | --- | --- |
-| DeepStream | 9.1 |
+| DeepStream | 9.3 |
 | OS | Ubuntu 24.04 LTS |
-| NVIDIA driver | 595.58.03 or newer in the same branch family |
-| CUDA | 13.2 |
-| TensorRT | 10.16.0.72 |
-| Container | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
+| NVIDIA driver | 620.70.08 or newer in the same branch family |
+| CUDA | 13.5 |
+| TensorRT | 11.5.0.63 |
+| Container | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 | Authority | [NVIDIA-sourced] |
 
 Use older release rows only when the user is constrained to an older Ubuntu, driver, or JetPack line. When recommending an older row, cite `compatibility-matrix.md` and tell the user to verify the release-specific public notes.
@@ -54,14 +54,14 @@ Recommended current path:
 
 | Component | Value |
 | --- | --- |
-| DeepStream | 9.1 |
-| JetPack | 7.2 |
-| L4T | 39.2 |
+| DeepStream | 9.3 |
+| JetPack | 7.3 |
+| L4T | 39.3 |
 | OS | Ubuntu 24.04 |
-| CUDA | 13.2 |
-| TensorRT | 10.16.1.7 |
-| cuDNN | 9.20.0.46 |
-| Container | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
+| CUDA | 13.5 |
+| TensorRT | 11.5.0.63 |
+| cuDNN | 9.28.0.42 |
+| Container | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 | Python API | `pyservicemaker` |
 | Authority | [NVIDIA-sourced] |
 
@@ -78,14 +78,14 @@ Recommended current path:
 
 | Component | Value |
 | --- | --- |
-| DeepStream | 9.1 |
-| JetPack | 7.2 |
-| L4T | 39.2 |
+| DeepStream | 9.3 |
+| JetPack | 7.3 |
+| L4T | 39.3 |
 | OS | Ubuntu 24.04 |
-| CUDA | 13.2 |
-| TensorRT | 10.16.1.7 |
-| cuDNN | 9.20.0.46 |
-| Container | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
+| CUDA | 13.5 |
+| TensorRT | 11.5.0.63 |
+| cuDNN | 9.28.0.42 |
+| Container | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
 | Python API | `pyservicemaker` for new DS 9.x work |
 | Authority | [NVIDIA-sourced] |
 
@@ -101,9 +101,9 @@ Recommended starting path:
 
 | Component | Value |
 | --- | --- |
-| DeepStream | 9.1 |
+| DeepStream | 9.3 |
 | Platform | DGX Spark / GB10 Blackwell |
-| Container | `nvcr.io/nvidia/deepstream:9.1-triton-sbsa-dgx-spark` |
+| Container | `ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` |
 | Authority | [NVIDIA-sourced] |
 
 Do not recommend the generic x86_64 or Jetson multi-arch tag for DGX Spark when the SBSA/DGX Spark tag is available.
@@ -121,8 +121,8 @@ When answering Windows questions, keep the distinction clear: WSL2/Linux/contain
 
 ## Quick decision tree
 
-1. Blackwell discrete GPU? Recommend DS 9.1, Driver 595.58.03+, Ubuntu 24.04, `9.1-triton-multiarch`.
-2. Jetson Thor or Orin on JetPack 7.2? Recommend DS 9.1 and `9.1-triton-multiarch`.
-3. DGX Spark? Recommend `9.1-triton-sbsa-dgx-spark`.
+1. Blackwell discrete GPU? Recommend DS 9.3, Driver 620.70.08+, Ubuntu 24.04, `9.3-triton-multiarch`.
+2. Jetson Thor or Orin on JetPack 7.3? Recommend DS 9.3 and `9.3-triton-multiarch`.
+3. DGX Spark? Recommend `9.3-triton-sbsa-dgx-spark`.
 4. Older JetPack or older Ubuntu? Use `compatibility-matrix.md` and mark the row as release-specific.
 5. Unknown or newer-than-matrix combination? Risk: MEDIUM and ask the user to verify against public NVIDIA release notes.

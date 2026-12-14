@@ -51,7 +51,7 @@ GST_PLUGIN_DEFINE (
         nvdsgst_metautils,
         PACKAGE_DESCRIPTION,
         plugin_init,
-        "9.2",
+        "9.3",
         PACKAGE_LICENSE,
         PACKAGE_NAME,
         PACKAGE_URL)

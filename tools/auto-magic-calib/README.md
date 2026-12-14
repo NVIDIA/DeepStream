@@ -91,7 +91,7 @@ Expected runtime varies by host, image/model downloads, video length, detector c
 - NVIDIA GPU with hardware encoder (NVENC)
 - NVIDIA driver 590
 - Docker (setup to run without sudo privilege)
-- NVIDIA container toolkit (see [NVIDIA DeepStream Docker Prerequisites](https://docs.nvidia.com/deepstream/9.2/text/DS_docker_containers#prerequisites))
+- NVIDIA container toolkit (see [NVIDIA DeepStream Docker Prerequisites](https://docs.nvidia.com/deepstream/9.3/text/DS_docker_containers#prerequisites))
 - [NGC CLI](https://org.ngc.nvidia.com/setup/installers/cli) (required to
   download the optional NGC sample dataset)
 

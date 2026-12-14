@@ -31,7 +31,7 @@ The plugin installs to the standard DeepStream GST plugins directory:
 /opt/nvidia/deepstream/deepstream-X.Y/lib/gst-plugins/
 ```
 
-Where `X.Y` is the DeepStream version (e.g., `9.2`).
+Where `X.Y` is the DeepStream version (e.g., `9.3`).
 
 ### Library Naming
 
@@ -46,7 +46,7 @@ The plugin follows DeepStream naming conventions:
 ```bash
 # from the repository root
 cd src/gst-plugins/gst-nvdsvisionencoder-c
-export CUDA_VER=13.4        # x86. Use 13.2 on Jetson, SBSA and IGX Thor. The Makefile fails if unset.
+export CUDA_VER=13.5        # The Makefile fails if unset.
 make clean
 make -j$(nproc)
 ```
@@ -65,10 +65,10 @@ This will:
 **Expected output:**
 ```
 Installing to DeepStream plugin directory...
-Installed to: /opt/nvidia/deepstream/deepstream-9.2/lib/gst-plugins/libnvdsgst_visionencoder.so
+Installed to: /opt/nvidia/deepstream/deepstream-9.3/lib/gst-plugins/libnvdsgst_visionencoder.so
 
 Plugin installed successfully!
-Location: /opt/nvidia/deepstream/deepstream-9.2/lib/gst-plugins/libnvdsgst_visionencoder.so
+Location: /opt/nvidia/deepstream/deepstream-9.3/lib/gst-plugins/libnvdsgst_visionencoder.so
 ```
 
 ### Install to Docker Container
@@ -103,7 +103,7 @@ ls -lh /opt/nvidia/deepstream/deepstream/lib/gst-plugins/ | grep nvdsgst
 The Makefile uses the following variables that can be overridden:
 
 ```makefile
-NVDS_VERSION       := 9.2
+NVDS_VERSION       := 9.3
 GST_INSTALL_DIR    ?= /opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/gst-plugins/
 LIB_INSTALL_DIR    ?= /opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 ```

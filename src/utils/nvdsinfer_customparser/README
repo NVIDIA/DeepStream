@@ -18,7 +18,7 @@ Refer to the DeepStream SDK documentation for a description of the library.
 --------------------------------------------------------------------------------
 Compile the library :
 
-  $ export CUDA_VER=13.2 # x86, Jetson and SBSA. For IGX Thor, CUDA_VER=13.0
+  $ export CUDA_VER=13.5 # x86, Jetson, SBSA and IGX Thor
   $ make && sudo -E make install
 
 --------------------------------------------------------------------------------

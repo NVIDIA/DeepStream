@@ -57,7 +57,7 @@ NvDsObjectmeta and reconstructs the metadata into NvDsBatchMeta.
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-      For x86, Jetson & SBSA, CUDA_VER=13.2
+      For x86, Jetson & SBSA, CUDA_VER=13.5
   $ sudo make
 
 ===============================================================================

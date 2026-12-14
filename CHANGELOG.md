@@ -25,8 +25,8 @@
 
 ## TensorRT 11 upgrade preparation
 
-- Align source/API/compiler and build/package defaults with DeepStream 9.2.1,
-  preserving the `deepstream-9.2` install family and existing release-asset pins.
+- Align source/API/compiler and build/package defaults with DeepStream 9.3.0,
+  moving the install family to `deepstream-9.3` and keeping existing release-asset pins.
 - Add TensorRT 11 model-declared precision handling to inference, tracking,
   vision encoding and Sparse4D while retaining guarded legacy API paths.
 - Add post-install ModelOpt mixed-precision preparation and a build-only SDK

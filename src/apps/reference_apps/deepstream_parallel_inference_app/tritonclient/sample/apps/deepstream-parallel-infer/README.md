@@ -20,7 +20,7 @@ limitations under the License.
 DeepStream Parallel Inference is one application which run inference in parallel. tee will send batched buffer to different models.  nvdsmetamux will mux batch meta from different models which run in parallel. User can configure the pipeline in application configuration yaml file. User can select source ids which need inference in preprocess configuration file. User can select source ids which need mux in nvdsmetamux configuration file.
 
 ## Prerequisites
-DeepStream SDK 9.2 GA or above
+DeepStream SDK 9.3 GA or above
 
 
 ## Getting Started:

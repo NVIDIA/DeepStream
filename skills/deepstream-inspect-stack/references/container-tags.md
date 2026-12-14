@@ -6,15 +6,15 @@ Authoritative public source: https://catalog.ngc.nvidia.com/orgs/nvidia/containe
 
 Container tags can change between releases. If a tag is not listed here, verify it in the NGC catalog before claiming it exists.
 
-## Current public DS 9.1 tags
+## Current public DS 9.3 tags
 
 | Tag | Contains | Use when |
 | --- | --- | --- |
-| `9.1-triton-multiarch` | DeepStream SDK plus Triton support in a multi-architecture image | Default for first-look validation, Triton-backed inference, and general diagnostics on x86_64 or Jetson |
-| `9.1-samples-multiarch` | DeepStream SDK plus sample applications and assets in a multi-architecture image | First-look sample validation when Triton is not required |
-| `9.1-triton-sbsa-dgx-spark` | DeepStream SDK plus Triton for DGX Spark / ARM SBSA | DGX Spark / GB10 systems |
+| `9.3-triton-multiarch` | DeepStream SDK plus Triton support in a multi-architecture image | Default for first-look validation, Triton-backed inference, and general diagnostics on x86_64 or Jetson |
+| `9.3-samples-multiarch` | DeepStream SDK plus sample applications and assets in a multi-architecture image | First-look sample validation when Triton is not required |
+| `9.3-triton-sbsa-dgx-spark` | DeepStream SDK plus Triton for DGX Spark / ARM SBSA | DGX Spark / GB10 systems |
 
-For DS 9.1, prefer these public tags over older DS 9.0 tags unless the user is intentionally pinned to an older release.
+For DS 9.3, prefer these public tags over older DS 9.0 tags unless the user is intentionally pinned to an older release.
 
 ## Older public DS 9.0 tags
 
@@ -86,9 +86,9 @@ Risk: MEDIUM until the installed version is confirmed.
 
 | Platform | Default public container |
 | --- | --- |
-| Discrete GPU workstation/server | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
-| Jetson Thor / Orin | `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` |
-| DGX Spark / GB10 | `nvcr.io/nvidia/deepstream:9.1-triton-sbsa-dgx-spark` |
+| Discrete GPU workstation/server | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
+| Jetson Thor / Orin | `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` |
+| DGX Spark / GB10 | `ghcr.io/nvidia/deepstream:9.3-triton-sbsa-dgx-spark` |
 | DS 9.0 pinned environment | `nvcr.io/nvidia/deepstream:9.0-triton-multiarch` |
 
 ## Verify commands for the user

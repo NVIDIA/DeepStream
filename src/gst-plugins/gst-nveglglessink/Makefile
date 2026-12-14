@@ -29,7 +29,7 @@ endif
 
 CC:= gcc
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 GST_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/gst-plugins/
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
@@ -55,7 +55,7 @@ endif
 PKGS:= glib-2.0 gstreamer-1.0 gstreamer-base-1.0 gstreamer-video-1.0
 
 CFLAGS:= -fPIC -DHAVE_X11 -DHAVE_CONFIG_H $(PLATFORM_CFLAGS) \
-	-DDS_VERSION=\"9.2.1\" \
+	-DDS_VERSION=\"9.3.0\" \
 	-Igst-libs -I. -Iext/eglgles -I../../../includes \
 	-I/usr/local/cuda-$(CUDA_VER)/include
 CFLAGS+= $(shell pkg-config --cflags $(PKGS))

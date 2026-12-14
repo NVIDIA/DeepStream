@@ -81,7 +81,7 @@ NvDCF is the recommended tracker for VSS — it produces stable
 First container start runs the ONNX → TRT engine build, which on
 RTX-class GPUs takes 2–10 minutes for a YOLO26-sized model. The scaffolded
 Compose file mounts a named volume at `/opt/models` and overlays the
-customer's read-only ONNX file at `/opt/models/yolo26.onnx`. DeepStream 9.1
+customer's read-only ONNX file at `/opt/models/yolo26.onnx`. DeepStream 9.3
 serializes a newly built engine beside the ONNX as
 `/opt/models/yolo26.onnx_b1_gpu0_fp16.engine`, even when a different missing
 `model-engine-file` path is configured. Pointing `model-engine-file` at that
@@ -106,6 +106,6 @@ changes.
 
 - Ultralytics YOLO26 — `https://docs.ultralytics.com/models/yolo26`
 - Hugging Face Ultralytics/YOLO26 — `https://huggingface.co/Ultralytics/YOLO26`
-- DeepStream `Gst-nvinfer` — `https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer`
-- DeepStream custom parser interface — `https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvinfer#custom-bounding-box-parsing`
-- NvDCF tracker config reference — `https://docs.nvidia.com/deepstream/9.2/text/DS_plugin_gst-nvtracker`
+- DeepStream `Gst-nvinfer` — `https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer`
+- DeepStream custom parser interface — `https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvinfer#custom-bounding-box-parsing`
+- NvDCF tracker config reference — `https://docs.nvidia.com/deepstream/9.3/text/DS_plugin_gst-nvtracker`

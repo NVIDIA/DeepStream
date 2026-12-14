@@ -4,18 +4,18 @@ title: "Gst-nvinferserver"
 
 The Gst-nvinferserver plugin performs inferencing on input data using NVIDIA® Triton Inference Server (previously called TensorRT Inference Server).
 
-The DeepStream 9.2.1 monorepo recipes select the following Triton build inputs.
+The DeepStream 9.3 monorepo recipes select the following Triton build inputs.
 These are upgrade targets, not a claim of completed DeepStream runtime qualification:
 
 | Platform | Triton server and client SDK inputs |
 | --- | --- |
-| x86 dGPU | Triton 26.10 (server 2.74.0): `nvcr.io/nvidia/tritonserver:26.10-py3` and the matching `26.10-py3-sdk` image, AMD64 |
-| Generic SBSA / DGX Spark | ARM64 Triton 26.04 base, matching 2.68.0 client ZIP and Jetson TensorRT 11.4.1.31 repository overlay |
-| Jetson | Devel recipe: Triton 26.04 base, 2.68.0 client ZIP and TensorRT 11.4.1.31 repository overlay; native setup has a separate reviewed 26.10 provider policy |
+| x86 dGPU | Triton 26.11 (server 2.75.0): `nvcr.io/nvidia/tritonserver:26.11-py3` and the matching `26.11-py3-sdk` image, AMD64 |
+| Generic SBSA / DGX Spark | ARM64 Triton 26.11 base, matching 2.75.0 client ZIP and Jetson TensorRT 11.5.0.63 repository overlay |
+| Jetson | Devel recipe: Triton 26.11 base, 2.75.0 client ZIP and TensorRT 11.5.0.63 repository overlay; native setup has a reviewed 26.11 provider policy |
 
-The x86 target uses CUDA 13.4.3, TensorRT 11.4.0.106 and cuDNN 9.27.0.42.
-SBSA follows Jetson's declared CUDA 13.2.2, TensorRT 11.4.1.31 and cuDNN 9.20.0.46
-build targets with VPI 4.1.6. CUDA and cuDNN are inherited from the Docker base;
+The x86 target uses CUDA 13.5.0, TensorRT 11.5.0.63 and cuDNN 9.28.0.42.
+SBSA and Jetson declare the same CUDA, TensorRT and cuDNN
+build targets with VPI 4.1.10. CUDA and cuDNN are inherited from the Docker base;
 the recipe does not verify those exact installed patch versions. The retained
 Triton backends require target validation with the TensorRT overlay. Matching
 TensorRT versions alone do not establish server, backend and client SDK
@@ -65,15 +65,15 @@ The Gst-nvinferserver plugin can work in three process modes:
 
       When operating in preprocessed tensor input mode, the pre-processing inside Gst-nvinferserver is completely skipped. The plugin looks for `GstNvDsPreProcessBatchMeta` attached to the input buffer and passes the tensor as is to the Triton Inference Server without any modifications. This mode currently supports processing on full-frame and ROI. The GstNvDsPreProcessBatchMeta is attached by the Gst-nvdspreprocess plugin. This mode is enabled by adding the input_tensor_from_meta configuration message in the InferenceConfig message.
 
-For x86, consult the [Triton 26.10 release](https://github.com/triton-inference-server/server/releases/tag/v2.74.0).
-For the SBSA and Jetson Docker base, consult the
-[Triton 26.04 release](https://github.com/triton-inference-server/server/releases/tag/v2.68.0).
+For x86, consult the [Triton 26.11 release](https://github.com/triton-inference-server/server/releases/tag/v2.75.0).
+The SBSA and Jetson Docker base uses the same
+release.
 Native Jetson setup uses its separately reviewed server/backend provider.
 
 Framework availability depends on the backends shipped and qualified with that
 provider, including TensorRT, ONNX Runtime and PyTorch where available. TensorFlow
 is not a bundled backend in current Triton images; the historical TensorFlow rows
-below do not promise its availability in 26.10 or in a Jetson provider. A custom
+below do not promise its availability in 26.11 or in a Jetson provider. A custom
 backend build requires separate compatibility and functional validation. For
 backend-specific optimization, see [Framework-Specific Optimization](https://github.com/triton-inference-server/server/blob/main/docs/user_guide/optimization.md#framework-specific-optimization).
 The plugin requires a configurable model repository root directory path where all the models need to reside. All the plugin instances in a single process must share the same model root. For details, see [Model Repository](https://github.com/triton-inference-server/server/blob/main/docs/user_guide/model_repository.md). Each model also needs a specific `config.pbtxt` file in its subdirectory. For details, see [Model Configuration](https://github.com/triton-inference-server/server/blob/main/docs/user_guide/model_configuration.md).
@@ -518,10 +518,10 @@ The low level `nvds_infer_server` library could deliver specified media-format (
 
 <Note>
 Build custom backends against the same Triton codebase as the selected server:
-26.10 for x86, 26.04 for SBSA and Jetson Docker recipes, and the reviewed provider
+26.11 for x86, SBSA and Jetson Docker recipes, and the reviewed provider
 version for native Jetson. Use the matching client SDK as well. See the
-[26.10 release](https://github.com/triton-inference-server/server/releases/tag/v2.74.0),
-the [26.04 release](https://github.com/triton-inference-server/server/releases/tag/v2.68.0)
+[26.11 release](https://github.com/triton-inference-server/server/releases/tag/v2.75.0)
+for these recipes
 and the release documentation of the selected native Jetson provider. The old
 x86 26.03 references are not the current upgrade target. A custom backend build
 needs validation with the selected TensorRT stack.

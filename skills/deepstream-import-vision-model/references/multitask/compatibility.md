@@ -6,8 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 # Compatibility and capability policy
 
 The checked-out repository used to develop this companion skill is a DeepStream
-9.1 baseline. The requested rollout target is DeepStream 9.2 / Skills_26.09.
-Do not label local 9.1 execution as 9.2 validation. Before release, rerun the
+9.1 baseline. The requested rollout target is DeepStream 9.3 / Skills_26.09.
+Do not label local 9.1 execution as 9.3 validation. Before release, rerun the
 **environment compatibility gate** and the **one-stream DeepStream
 functional/parity gate** defined in SKILL.md's Mandatory gates section in the
 target container.

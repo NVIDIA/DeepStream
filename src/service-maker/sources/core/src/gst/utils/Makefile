@@ -34,7 +34,7 @@ SRCS:= plugin_stub.c custom_factory.c
 INCS:= $(wildcard *.h)
 LIB:=libnvds_service_maker_utils.a
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 CFLAGS+= -fPIC -DHAVE_CONFIG_H -DHAVE_X11 -Wall -Wno-deprecated-declarations \
 	 -I../../../../../includes \

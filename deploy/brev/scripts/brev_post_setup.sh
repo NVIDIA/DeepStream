@@ -16,7 +16,7 @@
 set -Eeuo pipefail
 
 POST_SETUP_VERSION=2026-07-07.3
-DEEPSTREAM_IMAGE=${DEEPSTREAM_IMAGE:-nvcr.io/nvidia/deepstream:9.1-triton-multiarch}
+DEEPSTREAM_IMAGE=${DEEPSTREAM_IMAGE:-ghcr.io/nvidia/deepstream:9.3-triton-multiarch}
 SKIP_HOST_SETUP=${SKIP_HOST_SETUP:-0}
 SKIP_IMAGE_PULL=${SKIP_IMAGE_PULL:-0}
 SKIP_JUPYTER_SETUP=${SKIP_JUPYTER_SETUP:-0}

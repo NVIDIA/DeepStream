@@ -184,7 +184,7 @@ class TestDocumentedLaunch(unittest.TestCase):
                     if mode == 'display':
                         expected += ['-v', '/tmp/.X11-unix/:/tmp/.X11-unix', '-e', 'DISPLAY=:99']
                     expected += ['-w', '/workspace/experiments',
-                                 'nvcr.io/nvidia/deepstream:9.1-triton-multiarch',
+                                 'ghcr.io/nvidia/deepstream:9.3-triton-multiarch',
                                  'deepstream-test5-app', '-c', 'config_deepstream.txt']
                     self.assertEqual(re.findall(r'<([^>]*)>', result.stdout), expected)
                     self.assertIn('/workspace/inputs:ro', result.stdout)

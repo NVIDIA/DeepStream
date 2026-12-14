@@ -27,16 +27,16 @@ An immediate way to start a corresponding Triton Server is to use Triton contain
 * The Triton Server can be started in another machine as the server which is coonected to the machine for DeepStream applications through ehternet. 
 
 ## Prepare Triton Server For gRPC Connection
-The following steps take the DeepStream 9.2 GA as an example, if you use other DeepStream versions, the corresponding DeepStream Triton (e.g. the SBSA version).
+The following steps take the DeepStream 9.3 GA as an example, if you use other DeepStream versions, the corresponding DeepStream Triton (e.g. the SBSA version).
 
 To start Triton Server with DeepStream Triton container, the docker should be run in a new terminal and the following commands should be run in the same path as the deepstream_app_tao_configs codes are downloaded:
 * Start the Triton Inference Server with DeepStream Triton docker under src/apps/tao_apps/ directory
 ```
     //start Triton docker, 10001:8001 is used to map docker container's 8000 port to host's 10000 port, these ports can be changed.
-    docker run --gpus all -it  --ipc=host --rm --privileged -v /tmp/.X11-unix:/tmp/.X11-unix  -p 10000:8000 -p 10001:8001 -p 10002:8002  -v $(pwd):/samples   -e DISPLAY=$DISPLAY -w /samples ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+    docker run --gpus all -it  --ipc=host --rm --privileged -v /tmp/.X11-unix:/tmp/.X11-unix  -p 10000:8000 -p 10001:8001 -p 10002:8002  -v $(pwd):/samples   -e DISPLAY=$DISPLAY -w /samples ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 ```
 
-For DGX Spark platform, please refer to [DGX Spark Triton docker](https://docs.nvidia.com/deepstream/9.2/text/DS_Installation#run-dgx-spark-docker) to run Triton docker on DGX Spark. 
+For DGX Spark platform, please refer to [DGX Spark Triton docker](https://docs.nvidia.com/deepstream/9.3/text/DS_Installation#run-dgx-spark-docker) to run Triton docker on DGX Spark. 
 
 Then the model engines should be generated in the server:
 

@@ -47,10 +47,10 @@ The `nvvllmvlm` plugin enables integration of vision-language models (Cosmos-Rea
 ## Requirements
 
 - NVIDIA GPU with CUDA support
-- NVIDIA DeepStream SDK 9.2.0+
+- NVIDIA DeepStream SDK 9.3.0+
 - Docker with NVIDIA Container Runtime
 - Python 3.12+
-- VLLM 0.21.0 with PyTorch 2.11.0 (installed by `./install.sh`)
+- VLLM 0.35.0 with PyTorch 2.14.0 (installed by `./install.sh`)
 - 40GB+ GPU memory required
 - A DeepStream platform supported by the selected VLLM/PyTorch model stack. The sample app configures RGB conversion for x86 dGPU, ARM SBSA, and Jetson/Thor platforms at runtime.
 
@@ -62,7 +62,7 @@ The `nvvllmvlm` plugin enables integration of vision-language models (Cosmos-Rea
 # Launch DeepStream container
 sudo docker run -it --rm --runtime=nvidia --gpus all --network=host \
   -v $(pwd):/home/vllm_ds_plugin \
-  ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # Inside DeepStream container install dependencies
 cd /home/vllm_ds_plugin/deepstream-vllm-plugin

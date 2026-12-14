@@ -1,5 +1,5 @@
-vllm==0.21.0
-torch==2.11.0
+vllm==0.35.0
+torch==2.14.0
 kafka-python
 PyYAML
 Pillow

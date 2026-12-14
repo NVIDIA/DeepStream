@@ -34,7 +34,7 @@ import os
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 DEEPSTREAM_IMAGE = os.environ.get(
-    "DEEPSTREAM_IMAGE", "nvcr.io/nvidia/deepstream:9.1-triton-multiarch"
+    "DEEPSTREAM_IMAGE", "ghcr.io/nvidia/deepstream:9.3-triton-multiarch"
 )
 AGENT_CONTAINER = os.environ.get("AGENT_CONTAINER", "ds-agent-work")
 # Outputs default to a dir NEXT TO the notebook (deploy/brev/outputs) -- still under the repo root

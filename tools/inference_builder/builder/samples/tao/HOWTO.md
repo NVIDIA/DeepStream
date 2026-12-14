@@ -32,8 +32,8 @@ Apart from the models listed in the above table, the Inference Builder also supp
 If you don't have any test video in hand, you can copy it from deepstream-sample container image using following commands:
 
 ```bash
-docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
-docker create --name temp ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+docker pull ghcr.io/nvidia/deepstream:9.3-triton-multiarch
+docker create --name temp ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 docker cp temp:/opt/nvidia/deepstream/deepstream/samples/streams/sample_1080p_h264.mp4 ~/Videos
 docker rm temp
 ```

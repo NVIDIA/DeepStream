@@ -31,7 +31,7 @@ CC:= g++
 
 PKGS:= gstreamer-1.0
 
-NVDS_VERSION:=9.2
+NVDS_VERSION:=9.3
 
 LIB_INSTALL_DIR?=/opt/nvidia/deepstream/deepstream-$(NVDS_VERSION)/lib/
 

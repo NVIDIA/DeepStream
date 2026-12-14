@@ -59,7 +59,7 @@ via appsink and used outside deepstream.
 ===============================================================================
 
   $ Set CUDA_VER in the MakeFile as per platform.
-      For x86 & SBSA, CUDA_VER=13.2
+      For x86 & SBSA, CUDA_VER=13.5
   $ sudo make (sudo not required in case of docker containers)
 
 Note: This application is validated on x86.

@@ -23,7 +23,7 @@ set -e
 # debug
 # set -x
 
-NVDS_VERSION=${NVDS_VERSION:-9.2}
+NVDS_VERSION=${NVDS_VERSION:-9.3}
 DEFAULT_CONFIG_FILE="ds3d_lidar_video_sensor_v2x_fusion.yaml"
 TARGET_IMAGE="ghcr.io/nvidia/deepstream:${NVDS_VERSION}-triton-multiarch"
 TARGET_DEVICE=$(uname -m)

@@ -27,11 +27,11 @@ Refer to the DeepStream SDK documentation for more details.
 
 --------------------------------------------------------------------------------
 Pre-requisites:
-- NVIDIA DeepStream SDK 9.2 (helpers, meta, nvbufsurface, nvdspreprocess)
-- CUDA runtime (`CUDA_VER=13.4` for x86 CUDA13.4.3;
-  `CUDA_VER=13.2` for Jetson/SBSA CUDA13.2.2)
-- TensorRT development headers/libraries: 11.4.0.106 on x86,
-  11.4.1.31 on JetPack7.2.2 Jetson and SBSA; these are separate candidate stacks
+- NVIDIA DeepStream SDK 9.3 (helpers, meta, nvbufsurface, nvdspreprocess)
+- CUDA runtime (`CUDA_VER=13.5` for x86,
+  Jetson and SBSA CUDA13.5.0)
+- TensorRT development headers/libraries: 11.5.0.63 on x86,
+  JetPack7.3 Jetson and SBSA
 - PyTorch 2.9.0+cu130 at `/usr/local/lib/python3/dist-packages/torch`
   (override with `TORCH_PATH` if installed elsewhere). It must independently
   identify as ABI1 and contain genuine CUDA libraries for the target architecture.
@@ -47,7 +47,7 @@ running `configs/install_dependencies.sh`. To install those deps only:
 --------------------------------------------------------------------------------
 Compiling and installing the library:
 
-  $ export CUDA_VER=13.4 # x86. Jetson and SBSA use CUDA_VER=13.2
+  $ export CUDA_VER=13.5
   $ make && sudo -E make install
 
 Skip sudo when already root (for example inside a container).
@@ -57,7 +57,7 @@ On ARM, pass `DEEPSTREAM_VARIANT=sbsa`, `DEEPSTREAM_VARIANT=tegra`, or
 from `/proc/device-tree/model`, then Jetson from `/etc/nv_tegra_release`;
 containers without those host markers must specify their variant. IGX keeps
 its installed legacy stack: when `TRT_VER` is unset or empty, its version is
-read from the selected TensorRT development headers rather than pinned to 11.4.
+read from the selected TensorRT development headers rather than pinned to 11.5.
 This preserves input selection only, not a new IGX/TRT10 qualification. The selected
 TensorRT header version must match `TRT_VER`; override `TRT_INCLUDE_DIR` and
 `TRT_LIB_DIR` for a non-system installation. ELF architecture and SONAME checks
@@ -65,7 +65,7 @@ do not independently prove the runtime's exact patch version or compatibility.
 
 For example, a Jetson source rebuild uses:
 
-  $ make CUDA_VER=13.2 DEEPSTREAM_VARIANT=tegra
+  $ make CUDA_VER=13.5 DEEPSTREAM_VARIANT=tegra
 
 The default build directory separates architecture/CUDA/TensorRT selections,
 including both the objects and linked custom library.
@@ -170,7 +170,7 @@ Configure the plugin in `videotemplate_custom_lib_config.txt`:
 
 ```
 gpu-id=0
-customlib-name=/opt/nvidia/deepstream/deepstream-9.2/lib/libnvdsgst_sparse4d.so
+customlib-name=/opt/nvidia/deepstream/deepstream-9.3/lib/libnvdsgst_sparse4d.so
 ```
 
 ## Example Pipeline

@@ -28,7 +28,7 @@ The plugin source and reference application are available in the DeepStream mono
 - NVIDIA DeepStream SDK 9.0.0 or later
 - Docker with NVIDIA Container Runtime
 - Python 3.12 or later
-- vLLM 0.21.0 with PyTorch 2.11.0 (installed by `install.sh`)
+- vLLM 0.35.0 with PyTorch 2.14.0 (installed by `install.sh`)
 - 40 GB or more of GPU memory
 - Currently supported on x86-based GPU platforms
 
@@ -42,7 +42,7 @@ Launch the DeepStream Triton container and install the plugin dependencies:
 # Launch the DeepStream container
 sudo docker run -it --rm --runtime=nvidia --gpus all --network=host \
   -v $(pwd):/home/vllm_ds_plugin \
-  ghcr.io/nvidia/deepstream:9.2-triton-multiarch
+  ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 
 # Inside the DeepStream container, install the dependencies
 cd /home/vllm_ds_plugin/deepstream-vllm-plugin

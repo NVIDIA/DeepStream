@@ -25,17 +25,17 @@ Add new verifications by dropping a file in pipelines/ (see pipelines/README.md)
 
 Example:
   python scripts/run_verification.py --target-profile <PRIVATE_PROFILE> \\
-    --ds-image nvcr.io/nvidia/deepstream:9.1-triton-multiarch --label ds-9.1
+    --ds-image ghcr.io/nvidia/deepstream:9.3-triton-multiarch --label ds-9.3
 
 Usage:
   python scripts/run_verification.py --host HOST --user USER \\
-    --ds-image nvcr.io/nvidia/deepstream:9.1-triton-multiarch --label ds-9.1
+    --ds-image ghcr.io/nvidia/deepstream:9.3-triton-multiarch --label ds-9.3
 
 Arguments:
   --host HOST              Windows host IP
   --user USER              Windows local-admin username
   --ds-image DS_IMAGE      DeepStream container image to verify
-  --label LABEL            Tag for this run (e.g. ds-9.1)
+  --label LABEL            Tag for this run (e.g. ds-9.3)
   --timeout TIMEOUT        Max seconds to wait for pipeline completion
   --run-dir RUN_DIR        Local dir for logs (default: /tmp/<skill>/runs/<ts>)
 
@@ -346,11 +346,11 @@ def build_parser():
                    help="chmod-600 file holding the Windows password (one line); "
                         "or set $WINRM_PASS_FILE")
     p.add_argument("--distro", default="Ubuntu-24.04")
-    p.add_argument("--ds-image", default="nvcr.io/nvidia/deepstream:9.1-triton-multiarch")
+    p.add_argument("--ds-image", default="ghcr.io/nvidia/deepstream:9.3-triton-multiarch")
     p.add_argument("--pipelines-dir", default=os.path.join(SKILL_DIR, "pipelines"))
     p.add_argument("--run-dir", default=None,
                    help="local dir for logs (default /tmp/<skill-name>/runs/<ts>)")
-    p.add_argument("--label", default="", help="tag for the run, e.g. ds-9.1")
+    p.add_argument("--label", default="", help="tag for the run, e.g. ds-9.3")
     p.add_argument("--timeout", type=int, default=DEFAULT_SCRIPT_TIMEOUT_S)
     p.add_argument("--use-https", action="store_true",
                    help="WinRM over HTTPS port 5986 (legacy explicit metadata mode)")

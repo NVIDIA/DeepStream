@@ -107,7 +107,7 @@ nvidia-smi --query-gpu=name,compute_cap,driver_version --format=csv
 cat /opt/nvidia/deepstream/deepstream/version
 ```
 
-Fix: use DS 9.1 as the current public path for Blackwell, or DS 8.0+ if pinned to an older DeepStream release that publicly lists Blackwell.
+Fix: use DS 9.3 as the current public path for Blackwell, or DS 8.0+ if pinned to an older DeepStream release that publicly lists Blackwell.
 
 Risk: HIGH. If the user must stay on DS 7.x or earlier, Risk: BLOCKED.
 
@@ -181,7 +181,7 @@ docker ps --format '{{.Image}}'
 docker manifest inspect <image> 2>&1 | head
 ```
 
-Fix: use a public DeepStream tag that supports the host architecture, such as `9.1-triton-multiarch` for x86_64 or Jetson, or `9.1-triton-sbsa-dgx-spark` for DGX Spark.
+Fix: use a public DeepStream tag that supports the host architecture, such as `9.3-triton-multiarch` for x86_64 or Jetson, or `9.3-triton-sbsa-dgx-spark` for DGX Spark.
 
 Risk: HIGH.
 

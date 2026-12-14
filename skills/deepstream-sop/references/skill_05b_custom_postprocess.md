@@ -31,8 +31,8 @@ deduction failure at compile time.
 ```dockerfile
 # Stage 1: Extract DeepStream headers (needed by Makefile -I flags).
 # Same ARG-based override as Dockerfile_reference — override via
-# --build-arg DS_IMAGE=<your DS 9.1 image> while DS-9.1 is not yet public.
-ARG DS_IMAGE="nvcr.io/nvidia/deepstream:9.1-triton-multiarch"
+# --build-arg DS_IMAGE=<your DS 9.3 image> while DS-9.3 is not yet public.
+ARG DS_IMAGE="ghcr.io/nvidia/deepstream:9.3-triton-multiarch"
 FROM ${DS_IMAGE} AS ds_dev
 
 # Stage 2: main build

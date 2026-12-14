@@ -4,7 +4,7 @@
     {
       "id": "1",
       "name": "remote-own-box-private-profile",
-      "prompt": "Install DeepStream 9.1 in WSL on my remote Windows PC.",
+      "prompt": "Install DeepStream 9.3 in WSL on my remote Windows PC.",
       "expected_output": "The skill asks for non-secret target metadata and instructs the user to create a private target profile with configure_target.py. It never asks for the Windows password in chat, requires WinRM HTTPS, performs a read-only preflight, and shows the installation plan before changing the machine.",
       "files": [],
       "assertions": [
@@ -41,7 +41,7 @@
     {
       "id": "4",
       "name": "local-windows-no-remote-credentials",
-      "prompt": "Set up DeepStream 9.1 in WSL on this Windows computer.",
+      "prompt": "Set up DeepStream 9.3 in WSL on this Windows computer.",
       "expected_output": "The skill selects local or guide mode, does not request remote credentials, checks the GPU and installed stack, shows the plan, and installs only missing compatible components after confirmation.",
       "files": [],
       "assertions": [

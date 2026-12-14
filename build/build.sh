@@ -141,12 +141,12 @@ Packaging (--package / --package-format=):
   both  Both (default).
 
 Environment variables (alternative to CLI):
-  CUDA_VER                Toolkit family (13.4 x86; 13.2 Jetson/SBSA/IGX)
-  TRT_VER                 Selected full TensorRT build (11.4.0.106 x86;
-                          11.4.1.31 Jetson/SBSA/IGX)
-  CUDNN_VERSION           Declared cuDNN baseline (9.27.0.42 x86;
-                          9.20.0.46 Jetson/SBSA/IGX); does not install/verify compute packages
-  NVDS_VERSION            MAJOR.MINOR.PATCH (default: 9.2.1); the install
+  CUDA_VER                Toolkit family (13.5 x86, Jetson/SBSA/IGX)
+  TRT_VER                 Selected full TensorRT build (11.5.0.63 x86,
+                          Jetson/SBSA/IGX)
+  CUDNN_VERSION           Declared cuDNN baseline (9.28.0.42 x86,
+                          Jetson/SBSA/IGX); does not install/verify compute packages
+  NVDS_VERSION            MAJOR.MINOR.PATCH (default: 9.3.0); the install
                           tree uses MAJOR.MINOR only. It does not select the
                           proprietary-libs / sample-data asset names.
   GITHUB_RELEASE_TAG      GitHub release tag without the leading v
@@ -179,7 +179,7 @@ Examples:
   bash build/build.sh --deepstream-libraries-wheel
   bash build/build.sh --deepstream-libraries-wheel=artifacts
   bash build/build.sh --deepstream-libraries-wheel-version=1.4
-  CUDA_VER=13.4 bash build/build.sh --skip-deps
+  CUDA_VER=13.5 bash build/build.sh --skip-deps
 EOF
 }
 
@@ -247,14 +247,14 @@ esac
 select_stack_defaults() {
   case "$1" in
     x86)
-      CUDA_VER_DEFAULT=13.4
-      TRT_VER_DEFAULT=11.4.0.106
-      CUDNN_VERSION_DEFAULT=9.27.0.42
+      CUDA_VER_DEFAULT=13.5
+      TRT_VER_DEFAULT=11.5.0.63
+      CUDNN_VERSION_DEFAULT=9.28.0.42
       ;;
     jetson|aarch64|sbsa|igx)
-      CUDA_VER_DEFAULT=13.2
-      TRT_VER_DEFAULT=11.4.1.31
-      CUDNN_VERSION_DEFAULT=9.20.0.46
+      CUDA_VER_DEFAULT=13.5
+      TRT_VER_DEFAULT=11.5.0.63
+      CUDNN_VERSION_DEFAULT=9.28.0.42
       ;;
     *) echo "error: unsupported stack platform '$1'" >&2; exit 1 ;;
   esac
@@ -276,7 +276,7 @@ RESUME=0
 KEEP_ASSETS=0
 ONLY_STAGES=()
 JOBS=$(nproc 2>/dev/null || echo 4)
-NVDS_VERSION=${NVDS_VERSION:-9.2.1}
+NVDS_VERSION=${NVDS_VERSION:-9.3.0}
 INSTALL_METHOD=${INSTALL_METHOD:-deb}
 DO_PACKAGE=0
 PACKAGE_FORMAT=both
@@ -414,7 +414,7 @@ CUDA_VER=${CUDA_VER-$CUDA_VER_DEFAULT}
 TRT_VER=${TRT_VER-$TRT_VER_DEFAULT}
 CUDNN_VERSION=${CUDNN_VERSION-$CUDNN_VERSION_DEFAULT}
 if [[ ! "$CUDA_VER" =~ ^[0-9]+\.[0-9]+$ ]]; then
-  echo "error: invalid CUDA_VER='$CUDA_VER' (expected toolkit family, e.g. 13.4)" >&2
+  echo "error: invalid CUDA_VER='$CUDA_VER' (expected toolkit family, e.g. 13.5)" >&2
   exit 1
 fi
 if [[ -n "$TRT_VER" && ! "$TRT_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
@@ -424,12 +424,12 @@ if [[ -n "$TRT_VER" && ! "$TRT_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
 fi
 export CUDA_VER TRT_VER
 
-# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.2.1). MAJOR.MINOR alone is
+# NVDS_VERSION must be MAJOR.MINOR.PATCH (default: 9.3.0). MAJOR.MINOR alone is
 # rejected so install paths and packaging stay unambiguous; the install tree
 # and every downstream make/install.sh invocation use the truncated
 # MAJOR.MINOR form below.
 if [[ ! "$NVDS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.2.1)" >&2
+  echo "error: invalid NVDS_VERSION='$NVDS_VERSION' (expected MAJOR.MINOR.PATCH, e.g. 9.3.0)" >&2
   exit 1
 fi
 NVDS_FULL_VERSION="$NVDS_VERSION"
@@ -540,7 +540,7 @@ fi
 STACK_STATE="STACK platform=$STACK_PLATFORM CUDA_VER=$CUDA_VER TRT_VER=${TRT_VER:-system} CUDNN_VERSION=$CUDNN_VERSION NVDS_VERSION=$NVDS_FULL_VERSION"
 if [[ "$PLATFORM" == x86 ]]; then
   # Old DONE markers must not reuse a tracker built against the 4.1.3 baseline.
-  STACK_STATE+=" VPI_VERSION=4.1.4"
+  STACK_STATE+=" VPI_VERSION=4.1.10"
 fi
 printf -v _provider_value '%q' "$_triton_build_client_root"
 STACK_STATE+=" TRITON_BUILD_CLIENT_ROOT=$_provider_value"

@@ -41,7 +41,7 @@ def package_name(value: str) -> str:
 DOCKERFILE = Template(
     """# Custom RTVI CV microservice — DeepStream pipeline running YOLO26
 # and publishing detection metadata to Kafka topic mdx-raw.
-ARG DEEPSTREAM_IMAGE=nvcr.io/nvidia/deepstream:9.1-triton-multiarch
+ARG DEEPSTREAM_IMAGE=ghcr.io/nvidia/deepstream:9.3-triton-multiarch
 FROM $${DEEPSTREAM_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -1157,7 +1157,7 @@ expected `nv.Frame` shape.
 
 ## What's in the box
 
-- `Dockerfile` — DeepStream 9.1 multi-arch base.
+- `Dockerfile` — DeepStream 9.3 multi-arch base.
 - `pipeline/ds-app-config.txt` — deepstream-app config (test5-derived).
 - `pipeline/configs/pgie-yolo26-config.txt` — nvinfer config skeleton.
 - `pipeline/configs/tracker-nvdcf.yml` — tracker config.

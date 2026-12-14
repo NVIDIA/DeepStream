@@ -46,7 +46,7 @@ HF AutoML uses this skill's NGC harness. Read the applicable direct reference be
 ## Prerequisites
 
 - Linux, or Windows with Docker Desktop, WSL2, and an NVIDIA GPU; GPU compute is unsupported on
-  macOS. Docker stages use `nvcr.io/nvidia/deepstream:9.1-triton-multiarch` with `--gpus all` and
+  macOS. Docker stages use `ghcr.io/nvidia/deepstream:9.3-triton-multiarch` with `--gpus all` and
   `--shm-size=16g`.
 - The `tao-skill-bank` plugin from `https://github.com/NVIDIA-TAO/tao-skill-bank`. Confirm it with
   `scripts/check_tao_skills.sh`; install only when it reports `INSTALL-NEEDED`, then start a new
