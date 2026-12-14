@@ -24,7 +24,7 @@ the DS3D GStreamer plugins and sample apps:
 
     gst-nvds3dbridge, gst-nvds3dfilter, gst-nvds3dmixer, gst-nvmsgconv
     deepstream-3d-depth-camera, deepstream-3d-lidar-sensor-fusion,
-    deepstream-lidar-inference-app, deepstream-can-orientation-app
+    deepstream-lidar-inference-app
 
 The main entry points, declared in `includes/ds3d/gst`, are:
 

@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2019-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+--------------------------------------------------------------------------------
+Description:
+The nvof element computes optical flow and attaches the vectors as user
+metadata. On x86 it loads libnvds_opticalflow_dgpu.so. On Jetson it loads
+libnvds_opticalflow_orin.so. Both libraries are built from
+src/utils/nvds_opticalflow. Refer to the DeepStream SDK documentation for the
+plugin properties.
+
+--------------------------------------------------------------------------------
+Compiling and installing:
+
+  $ export CUDA_VER=<cuda-version>
+  $ make
+  $ sudo make install
+
+libnvdsgst_of.so is installed at
+/opt/nvidia/deepstream/deepstream/lib/gst-plugins/
+
+Build the optical-flow library from src/utils/nvds_opticalflow first and
+install it under /opt/nvidia/deepstream/deepstream/lib/. An x86 build produces
+libnvds_opticalflow_dgpu.so. A Jetson build also produces
+libnvds_opticalflow_orin.so. The library sources are Apache-2.0. The two
+headers in src/utils/nvds_opticalflow/NvOFInterface/ (nvOpticalFlowCommon.h
+and nvOpticalFlowCuda.h) are MIT, from the NVIDIA Optical Flow SDK 5.0.7.

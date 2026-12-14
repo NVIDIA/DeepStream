@@ -44,9 +44,6 @@ navigation:
       - page: "DeepStream Reference Application - deepstream-test5 app"
         path: ../../text/DS_ref_app_test5.mdx
         slug: text/DS_ref_app_test5
-      - page: "DeepStream Reference Application - deepstream-nmos app"
-        path: ../../text/DS_ref_app_nmos.mdx
-        slug: text/DS_ref_app_nmos
       - page: "DeepStream Reference Application - deepstream-vllm-plugin"
         path: ../../text/DS_ref_app_vllm_plugin.mdx
         slug: text/DS_ref_app_vllm_plugin
@@ -134,12 +131,6 @@ navigation:
       - page: "DeepStream 3D Lidar Inference App"
         path: ../../text/DS_3D_Lidar_Inference.mdx
         slug: text/DS_3D_Lidar_Inference
-      - page: "Networked Media Open Specifications (NMOS) in DeepStream"
-        path: ../../text/DS_library_nvdsnmos.mdx
-        slug: text/DS_library_nvdsnmos
-      - page: "DeepStream Can Orientation App"
-        path: ../../text/DS_Can_Orientation.mdx
-        slug: text/DS_Can_Orientation
   - section: "DeepStream Application Migration"
     skip-slug: true
     contents:

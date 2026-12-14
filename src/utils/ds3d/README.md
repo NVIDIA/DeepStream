@@ -163,7 +163,6 @@ To rebuild a single module, run `make` in its own directory after `common` (and 
 | [`deepstream-3d-lidar-sensor-fusion`](../../apps/sample_apps/deepstream-3d-lidar-sensor-fusion/README) | LiDAR + camera multi-modal sensor fusion pipeline |
 | [`deepstream-3d-depth-camera`](../../apps/sample_apps/deepstream-3d-depth-camera/README) | RGB-D depth camera pipeline — depth capture, point-cloud conversion, and GL render |
 | [`deepstream-lidar-inference-app`](../../apps/sample_apps/deepstream-lidar-inference-app/README) | End-to-end LiDAR 3D inference and rendering with PointPillars models, configured from a single YAML file |
-| [`deepstream-can-orientation-app`](../../apps/sample_apps/deepstream-can-orientation-app/README) | Uses the DS3D common and gst layers (profiling, YAML config, DS3D meta) for a can-orientation inspection pipeline |
 
 ---
 

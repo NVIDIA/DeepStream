@@ -105,13 +105,25 @@ remove_alternative deepstream-opencv-test /opt/nvidia/deepstream/deepstream-${PR
 remove_alternative deepstream-preprocess-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-preprocess-test
 remove_alternative deepstream-image-meta-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-image-meta-test
 remove_alternative deepstream-appsrc-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-appsrc-test
-remove_alternative deepstream-can-orientation-app /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-can-orientation-app
+for removed_app in deepstream-can-orientation-app deepstream-nmos-app; do
+    if LC_ALL=C update-alternatives --query "$removed_app" >/dev/null 2>&1; then
+        update-alternatives --remove-all "$removed_app"
+    fi
+    removed_link=/usr/bin/$removed_app
+    if [[ -L "$removed_link" ]]; then
+        removed_dest=$(readlink -- "$removed_link")
+        if [[ "$removed_dest" == "/etc/alternatives/$removed_app" ||
+              "$removed_dest" == /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/$removed_app ]]; then
+            rm -f -- "$removed_link"
+        fi
+    fi
+    rm -f -- "/opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/$removed_app"
+done
 remove_alternative deepstream-nvdsanalytics-test /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-nvdsanalytics-test
 remove_alternative deepstream-3d-action-recognition /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-3d-action-recognition
 remove_alternative deepstream-3d-depth-camera /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-3d-depth-camera
 remove_alternative deepstream-lidar-inference-app /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-lidar-inference-app
 remove_alternative deepstream-3d-lidar-sensor-fusion /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-3d-lidar-sensor-fusion
-remove_alternative deepstream-nmos-app /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-nmos-app
 remove_alternative deepstream-server-app /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-server-app
 remove_alternative deepstream-demuxer-static /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-demuxer-static
 remove_alternative deepstream-demuxer-dynamic /opt/nvidia/deepstream/deepstream-${PREV_DS_VER}/bin/deepstream-demuxer-dynamic

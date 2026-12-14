@@ -104,6 +104,24 @@ queue_app() {
     queue_alternative "/usr/bin/$1" "$1" "$DS_ROOT/bin/$1" "${2:-optional}"
 }
 
+removed_apps=(deepstream-can-orientation-app deepstream-nmos-app)
+delete_removed_app() {
+    local root=$1 app=$2
+    local binary="$root/bin/$app"
+    local link="/usr/bin/$app"
+    local dest
+    if LC_ALL=C update-alternatives --query "$app" >/dev/null 2>&1; then
+        update-alternatives --remove-all "$app"
+    fi
+    if [[ -L "$link" ]]; then
+        dest=$(readlink -- "$link")
+        if [[ "$dest" == "/etc/alternatives/$app" || "$dest" == "$binary" ]]; then
+            rm -f -- "$link"
+        fi
+    fi
+    rm -f -- "$binary"
+}
+
 queue_media_provider() {
     local lib=$1 required=${2:-required} source=
     # SBSA packages may contain real, BSP-qualified media libraries. Never
@@ -249,10 +267,10 @@ apps=(deepstream-test1-app deepstream-test2-app deepstream-test3-app
     deepstream-user-metadata-app deepstream-dewarper-app deepstream-nvof-app
     deepstream-image-decode-app deepstream-gst-metadata-app deepstream-opencv-test
     deepstream-preprocess-test deepstream-image-meta-test deepstream-appsrc-test
-    deepstream-can-orientation-app deepstream-nvdsanalytics-test
+    deepstream-nvdsanalytics-test
     deepstream-3d-action-recognition deepstream-3d-depth-camera
     deepstream-lidar-inference-app deepstream-3d-lidar-sensor-fusion
-    deepstream-nmos-app deepstream-server-app deepstream-demuxer-static
+    deepstream-server-app deepstream-demuxer-static
     deepstream-demuxer-dynamic service-maker-3d-action-recognition-app
     service-maker-appsrc-test service-maker-sr-test-app
     service-maker-test1-app service-maker-test2-app service-maker-test3-app
@@ -281,6 +299,9 @@ wheels=("$DS_ROOT"/service-maker/python/pyservicemaker*.whl)
 [[ ${#wheels[@]} == 1 && -f "${wheels[0]}" ]] ||
     die "Expected exactly one matching Service Maker wheel in $DS_ROOT/service-maker/python"
 command -v python3 >/dev/null || die "python3 is required to install Service Maker."
+for app in "${removed_apps[@]}"; do
+    delete_removed_app "$DS_ROOT" "$app"
+done
 apply_alternatives
 if [[ -n "$rhel_compat" ]]; then
     mkdir -p "$(dirname "$rhel_compat")"

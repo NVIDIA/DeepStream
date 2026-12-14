@@ -116,10 +116,10 @@ another installation. Nested directory aliases are rejected before staging is
 changed. Ordinary library/file symlinks are preserved; a source overlay replaces
 a colliding file symlink without modifying its original target.
 
-ARM engineering packages retain the explicitly reduced `SKIP_SPARSE4D_OCR=1`
-policy from the initial source port, independently of later parent SDK defaults.
-Both shipped sample-config trees and
-setup disable OCR; this is not OCR enablement. Service Maker remains included,
+Packages on all platforms default to `SKIP_SPARSE4D_OCR=1`: Sparse4D is kept,
+but the OCR libraries (`libnvocdr.so`, `libcustom_preprocess_ocr.so`) are not
+shipped. The Sparse4D sample configs and setup disable OCR
+(`generate_2d_bbox: False`, `[secondary-pre-process0] enable=0`). Service Maker remains included,
 and `pyservicemaker` retains its independent `0.0.1` version.
 
 | Platform | Architecture | Notes |
@@ -432,7 +432,7 @@ Join the DeepStream community to ask questions, share feedback, and report issue
 This project is licensed under [CC-BY-4.0 AND Apache-2.0](./LICENSE).
 - SPDX-License-Identifier: CC-BY-4.0 AND Apache-2.0
 
-The CC-BY-4.0 AND Apache-2.0 project license is not applicable to [`src/3rdparty/`](src/3rdparty/). Those vendored sources keep their own licenses as listed below.
+The CC-BY-4.0 AND Apache-2.0 project license is not applicable to [`src/3rdparty/`](src/3rdparty/), to the upstream-derived files in [`src/gst-plugins/gst-nv3dsink/`](src/gst-plugins/gst-nv3dsink/), [`src/gst-plugins/gst-nveglglessink/`](src/gst-plugins/gst-nveglglessink/), [`src/gst-plugins/gst-nvjpeg/`](src/gst-plugins/gst-nvjpeg/) and [`src/utils/nvds_lljpeg/`](src/utils/nvds_lljpeg/), to [`src/utils/nvds_opticalflow/NvOFInterface/`](src/utils/nvds_opticalflow/NvOFInterface/), or to the BSD-3-Clause SEI metadata sources. Those sources keep their own licenses as listed below; the per-file SPDX header is authoritative.
 
 ### Release Asset License
 
@@ -449,6 +449,17 @@ Vendored sources under [`src/3rdparty/`](src/3rdparty/) (x86 only) keep their up
 | [src/3rdparty/gst-nvunixfd/](src/3rdparty/gst-nvunixfd/) | LGPL-2.1-only ([LICENSE](src/3rdparty/gst-nvunixfd/LICENSE)); NVIDIA-authored files (`Makefile`, `gstnvipcbufferpool.*`) are Apache-2.0 |
 | [src/3rdparty/gst-v4l2/](src/3rdparty/gst-v4l2/) | LGPL-2.0 ([LICENSE.gst-nvvideo4linux2](src/3rdparty/gst-v4l2/LICENSE.gst-nvvideo4linux2)); NVIDIA-authored files (`Makefile`, `README.txt`, `nvhelper_dyn.*`, `wsl_utils.*`) are Apache-2.0; `nalutils.*` and `gstv4l2h26xparser.*` are derived from GStreamer `gst-plugins-bad` codecparsers (LGPL-2.0-or-later) |
 | [src/3rdparty/v4l2/](src/3rdparty/v4l2/) | LGPL-2.1-or-later (`libv4l2` / `libv4lconvert` from v4l-utils); `libv4lconvert` bundles TinyJPEG (BSD-3-Clause) and an IDCT from the Independent JPEG Group (IJG), so this software is based in part on the work of the Independent JPEG Group (notices in `THIRD_PARTY_LICENSES.txt`); NVIDIA-authored `README` files are Apache-2.0 |
+
+Components under `src/gst-plugins/` and `src/utils/` that were previously shipped only as prebuilt binaries and keep their upstream licenses:
+
+| Path | License |
+| ---- | ------- |
+| [src/gst-plugins/gst-nv3dsink/](src/gst-plugins/gst-nv3dsink/) | LGPL-2.1-only ([LICENSE.libgstnvvideosinks](src/gst-plugins/gst-nv3dsink/LICENSE.libgstnvvideosinks)); `common/renderer/renderer_gl.c` is derived from GStreamer `gst-plugins-bad` (Collabora notice retained); NVIDIA-authored `Makefile`, `README.md` and `common/x11/window_x11.*` are Apache-2.0 |
+| [src/gst-plugins/gst-nveglglessink/](src/gst-plugins/gst-nveglglessink/) | Fork of the `gst-plugins-bad` eglglessink. `ext/eglgles/*` is MIT (Collabora and NVIDIA notices retained); `gst-libs/gst/egl/*` and the generated `config.h` are LGPL-2.0-only ([COPYING.LIB](src/gst-plugins/gst-nveglglessink/COPYING.LIB)); NVIDIA-authored files (`Makefile`, `README.md`, `ext/eglgles/gstegljitter.*`) are Apache-2.0 |
+| [src/gst-plugins/gst-nvjpeg/](src/gst-plugins/gst-nvjpeg/) | Fork of the `gst-plugins-good` jpeg plugin; LGPL-2.0-or-later ([LICENSE.libgstnvjpeg](src/gst-plugins/gst-nvjpeg/LICENSE.libgstnvjpeg); [COPYING](src/gst-plugins/gst-nvjpeg/COPYING) is the upstream `gst-plugins-good` license text), upstream GStreamer and Collabora notices retained; NVIDIA-authored `gstnvjpegbufferpool.*` are LGPL-2.0-or-later; NVIDIA-authored `Makefile` and `README.md` are Apache-2.0 |
+| [src/utils/nvds_lljpeg/](src/utils/nvds_lljpeg/) | Independent JPEG Group libjpeg 9f with NVIDIA modifications (nvJPEG and Tegra acceleration); IJG license ([README](src/utils/nvds_lljpeg/README)), so this software is based in part on the work of the Independent JPEG Group; every IJG source file carries `SPDX-License-Identifier: IJG`, and files NVIDIA changed add an "NVIDIA modifications" copyright notice; NVIDIA-authored `jwrapper.h` is BSD-3-Clause; `Makefile` and `README.md` are Apache-2.0 |
+| [src/utils/nvds_opticalflow/NvOFInterface/](src/utils/nvds_opticalflow/NvOFInterface/) | NVIDIA Optical Flow SDK 5.0.7 headers, MIT (see THIRD_PARTY_LICENSES.txt); the rest of src/utils/nvds_opticalflow/ is Apache-2.0 |
+| [includes/gstnvdsseimeta.h](includes/gstnvdsseimeta.h), [src/gst-utils/gst-nvdsseimeta/](src/gst-utils/gst-nvdsseimeta/) | BSD-3-Clause, the same terms as the nvutils copy. The Makefile is Apache-2.0 |
 
 A few component subdirectories retain their own vendored/upstream `LICENSE` file (in addition to being covered by `THIRD_PARTY_LICENSES.txt` and/or the root [`LICENSE`](./LICENSE)); these are kept in place for build/CI tooling that expects a local license file at that path:
 

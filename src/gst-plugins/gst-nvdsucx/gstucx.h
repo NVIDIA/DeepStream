@@ -35,7 +35,6 @@
 #include "gstnvdsbufferpool.h"
 #include "gstucxsharedtaskpool.h"
 #include "gst-nvcommon.h"
-#include "gst_nvdsaudio.h"
 #include "nvbufaudio.h"
 #include "nvdscustomusermeta.h"
 #include "gst-nvevent.h"

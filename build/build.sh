@@ -150,11 +150,11 @@ Environment variables (alternative to CLI):
                           tree uses MAJOR.MINOR only. It does not select the
                           proprietary-libs / sample-data asset names.
   GITHUB_RELEASE_TAG      GitHub release tag without the leading v
-                          (default: 9.2.0). Used only to build the default
+                          (default: 9.3.0). Used only to build the default
                           GITHUB_RELEASE_BASE.
-  GITHUB_ASSET_VERSION    Version embedded in asset filenames (default: 9.2.0).
+  GITHUB_ASSET_VERSION    Version embedded in asset filenames (default: 9.3.0).
   GITHUB_RELEASE_BASE     Directory that contains those assets. Default:
-                          https://github.com/NVIDIA/DeepStream/releases/download/v9.2.0
+                          https://github.com/NVIDIA/DeepStream/releases/download/v9.3.0
                           A custom value is the directory itself and is not
                           given another tag.
   INSTALL_METHOD          Artifact install method: deb (default) | tar
@@ -598,14 +598,16 @@ stage_had_failures() {
 # match the assets' own filename version (see GITHUB_ASSET_VERSION below): new
 # patch-release assets are uploaded onto the existing tag rather than cutting a
 # new tag each patch. GITHUB_RELEASE_BASE overrides the download directory.
-GITHUB_RELEASE_TAG="${GITHUB_RELEASE_TAG:-9.2.0}"
+# The default tag is v9.3.0 before that release's assets are uploaded.
+GITHUB_RELEASE_TAG="${GITHUB_RELEASE_TAG:-9.3.0}"
 
 # Version embedded in the release asset filenames themselves (deepstream-binaries-*,
-# deepstream-sample-data_*, …). Bump by hand once newer-patch assets are uploaded.
-GITHUB_ASSET_VERSION="${GITHUB_ASSET_VERSION:-9.2.0}"
+# deepstream-sample-data_*, …). The default is 9.3.0 before those assets are
+# uploaded. An explicit GITHUB_ASSET_VERSION still overrides it.
+GITHUB_ASSET_VERSION="${GITHUB_ASSET_VERSION:-9.3.0}"
 
 # Directory containing the release assets. The default keeps the GitHub tag
-# path as v9.2.0. An explicit base is used unchanged, without another tag.
+# path as v9.3.0. An explicit base is used unchanged, without another tag.
 GITHUB_RELEASE_BASE="${GITHUB_RELEASE_BASE:-https://github.com/NVIDIA/DeepStream/releases/download/v${GITHUB_RELEASE_TAG}}"
 GITHUB_RELEASE_BASE="${GITHUB_RELEASE_BASE%/}"
 # Track what we downloaded so it can be cleaned up after a successful build.
@@ -801,6 +803,7 @@ FAILED_BUILDS=()
 DS_ROOT="/opt/nvidia/deepstream/deepstream-${NVDS_VERSION}"
 
 finalize_install() {
+  run_as_root rm -f -- "$DS_ROOT/lib/libnvds_nmos.so" "$DS_ROOT/lib/libnvds_vpicanmatch.so"
   echo "==> Running install.sh (NVDS_VERSION=$NVDS_FULL_VERSION)"
   # The loader must discover the same external client used during linking,
   # including when dependency installation was skipped. sudo strips this env.
@@ -842,6 +845,7 @@ if [[ "$SKIP_ARTIFACTS" -eq 0 ]] && begin_stage "$ARTIFACTS_STAGE"; then
     GITHUB_ASSET_VERSION="$GITHUB_ASSET_VERSION" \
     GITHUB_RELEASE_BASE="$GITHUB_RELEASE_BASE" \
     bash "$SCRIPT_DIR/../scripts/install_artifacts.sh"
+  run_as_root rm -f -- "$DS_ROOT/lib/libnvds_nmos.so" "$DS_ROOT/lib/libnvds_vpicanmatch.so"
 
   finish_stage "$ARTIFACTS_STAGE"
 fi
@@ -881,6 +885,7 @@ if begin_stage gst-utils; then
   # nvds_rest_server comes last since it needs both libnvds_stats and
   # libnvdsgst_customhelper.
   for dir in \
+    src/gst-utils/gst-nvdsseimeta \
     src/gst-utils/gstnvcustomhelper \
     src/gst-utils/gstnvdshelper \
     src/gst-utils/gst-nvdssr \
@@ -890,6 +895,10 @@ if begin_stage gst-utils; then
     src/gst-utils/gst-nvdsmeta \
     src/gst-utils/gstnvdscustomhelper \
     src/utils/nvds_rest_server; do
+    if [[ "$PLATFORM" == "aarch64" && "$dir" == src/gst-utils/gst-nvdsseimeta ]]; then
+      echo "Skipping $dir on Jetson (provided by the L4T BSP)"
+      continue
+    fi
     if run_submake -C "$dir" "${MK[@]}"; then
       run_submake -C "$dir" "${MK[@]}" install || FAILED_BUILDS+=("$dir (install)")
     else
@@ -1070,6 +1079,14 @@ if begin_stage gst-plugins; then
       case "$plugin" in
         gst-nvblender|gst-nvbufferpool|gst-nvbufsurfacewrite|gst-nvdsucx|gst-nvdsxfer)
           echo "Skipping $plugin on $PLATFORM (x86 only)"
+          continue
+          ;;
+      esac
+    fi
+    if [[ "$PLATFORM" == "aarch64" ]]; then
+      case "$plugin" in
+        gst-nv3dsink|gst-nveglglessink)
+          echo "Skipping $plugin on Jetson (provided by the L4T BSP)"
           continue
           ;;
       esac

@@ -51,7 +51,7 @@ LIBS:= -shared -Wl,-no-undefined \
 	-L /usr/local/cuda-$(CUDA_VER)/lib64 -lcudart \
 	-L $(LIB_INSTALL_DIR) \
 	-lnvds_infer -lnvds_meta -lnvdsgst_meta -lnvdsgst_helper \
-	-lnvds_inferlogger -lnvds_audiotransform \
+	-lnvds_inferlogger \
 	-lnvbufsurftransform -lnvbufsurface \
 	-ldl -lpthread \
 	-Wl,-rpath,$(LIB_INSTALL_DIR) \

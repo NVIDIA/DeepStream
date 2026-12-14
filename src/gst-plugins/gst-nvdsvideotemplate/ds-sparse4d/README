@@ -77,7 +77,10 @@ ABI0 Torch, another architecture's libraries or missing target headers valid.
 These checks cover build inputs, not Sparse4D model/MSDA-plugin compatibility,
 accuracy, latency or memory qualification. Rebuild engines for the chosen stack
 and validate real models on the target. This custom-library build does not
-rebuild or enable the separate OCR libraries.
+rebuild or enable the separate OCR libraries. OCR is off in the shipped configs
+(`generate_2d_bbox: False` in config.yaml, `[secondary-pre-process0] enable=0`
+in the deepstream_test5_app_sparse4d*.txt files) because libnvocdr.so and
+libcustom_preprocess_ocr.so are not shipped.
 
 The library libnvdsgst_sparse4d.so is installed at
 /opt/nvidia/deepstream/deepstream/lib/

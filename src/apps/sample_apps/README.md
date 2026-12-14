@@ -97,14 +97,12 @@ Refer to the `README` in each app's directory for app-specific prerequisites, ru
 | `deepstream-3d-depth-camera` | `deepstream-3d-depth-camera-app` | Depth camera (RGB-D) integration pipeline. |
 | `deepstream-3d-lidar-sensor-fusion` | `deepstream-3d-lidar-sensor-fusion-app` | LiDAR point-cloud sensor fusion pipeline. |
 | `deepstream-lidar-inference-app` | `deepstream-lidar-inference-app` | LiDAR-based object detection inference. |
-| `deepstream-can-orientation-app` | `deepstream-can-orientation-app` | CAN bus + VPI-based vehicle orientation detection. |
 
 ### Networking and Server
 
 | App | Binary | Description |
 |---|---|---|
 | `deepstream-server` | `deepstream-server` | REST server with live pipeline control (source add/remove, config reload). |
-| `deepstream-nmos` | `deepstream-nmos-app` | NMOS IS-04/IS-05 media networking and device discovery. |
 | `deepstream-ipc-test` | `deepstream-ipc-test` | Share video buffers between pipelines via IPC. **Jetson (aarch64) only** — relies on NVDEC engine sharing not available on x86 or SBSA. |
 | `deepstream-ucx-test` | `deepstream-ucx-test-app` | Share buffers between DeepStream processes/nodes over UCX (Unified Communication X) transport. **Not supported on Jetson** — the `nvdsgst_ucx` plugin is x86 only. |
 

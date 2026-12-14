@@ -42,7 +42,7 @@
 #   PKG_VERSION    Package version recorded in control  (default: NVDS_VERSION)
 #   CUDA_VER       Toolkit family override (default: 13.4 x86, 13.2 Jetson/SBSA/IGX)
 #   TRT_VER        Full TensorRT build (11.4.0.106 x86; 11.4.1.31 Jetson/SBSA/IGX)
-#   SKIP_SPARSE4D_OCR  0|1 (default: 1 ARM engineering payload, 0 x86)
+#   SKIP_SPARSE4D_OCR  0|1 (default: 1 on all platforms; OCR libraries are not shipped)
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -104,7 +104,7 @@ Environment overrides (CLI flags take precedence):
   PKG_VERSION    Package version recorded in control   (default: NVDS_VERSION)
   CUDA_VER       Toolkit family override (13.4 x86, 13.2 Jetson/SBSA/IGX)
   TRT_VER        Full TensorRT version (11.4.0.106 x86, 11.4.1.31 Jetson/SBSA/IGX)
-  SKIP_SPARSE4D_OCR  0|1 (default: 1 ARM engineering payload, 0 x86)
+  SKIP_SPARSE4D_OCR  0|1 (default: 1 on all platforms; OCR libraries are not shipped)
 EOF
 }
 
@@ -184,7 +184,7 @@ if [[ ! "$PACKAGE_TRT_VER" =~ ^${PACKAGE_TRT_MAJOR}\.[0-9]{1,6}\.[0-9]{1,6}\.[0-
   echo "error: invalid TRT_VER='$PACKAGE_TRT_VER' (expected four-part TensorRT $PACKAGE_TRT_MAJOR version)" >&2
   exit 1
 fi
-SKIP_SPARSE4D_OCR=${SKIP_SPARSE4D_OCR-$IS_AARCH64}
+SKIP_SPARSE4D_OCR=${SKIP_SPARSE4D_OCR-1}
 case "$SKIP_SPARSE4D_OCR" in
   0|1) ;;
   *) echo 'error: SKIP_SPARSE4D_OCR must be 0 or 1' >&2; exit 1 ;;
@@ -429,6 +429,8 @@ log "Staging runtime (bin, lib, samples, service-maker, LicenseAgreement.pdf)"
 for item in bin lib samples service-maker LicenseAgreement.pdf; do
   copy_into "$DS_INSTALL_ROOT/$item" "$DS_ROOT"
 done
+rm -f -- "$DS_ROOT/lib/libnvds_nmos.so" "$DS_ROOT/lib/libnvds_vpicanmatch.so" \
+  "$DS_ROOT/bin/deepstream-nmos-app" "$DS_ROOT/bin/deepstream-can-orientation-app"
 if [[ "$PLATFORM" = x86 ]]; then
   # Older genuine VPI files may remain installed for recovery. Exclude every
   # unselected VPI4 provider only from this owned, disposable package stage;
@@ -558,6 +560,18 @@ if [[ "$PLATFORM" != jetson && "$PLATFORM" != igx ]]; then
     log "Excluding gst-utils source (not for $PLATFORM): gst-nvipcmeta"
   fi
 fi
+if [[ "$PLATFORM" == jetson || "$PLATFORM" == igx ]]; then
+  for plugin in gst-nv3dsink gst-nveglglessink; do
+    if [[ -d "$DS_ROOT/sources/gst-plugins/$plugin" ]]; then
+      rm -rf "$DS_ROOT/sources/gst-plugins/$plugin"
+      log "Excluding plugin source (provided by the L4T BSP): $plugin"
+    fi
+  done
+  if [[ -d "$DS_ROOT/sources/libs/gst-nvdsseimeta" ]]; then
+    rm -rf "$DS_ROOT/sources/libs/gst-nvdsseimeta"
+    log "Excluding gst-utils source (provided by the L4T BSP): gst-nvdsseimeta"
+  fi
+fi
 if [[ "$PLATFORM" != x86 ]]; then
   for plugin in gst-nvblender gst-nvbufferpool gst-nvbufsurfacewrite gst-nvdsucx gst-nvdsxfer; do
     if [[ -d "$DS_ROOT/sources/gst-plugins/$plugin" ]]; then
@@ -622,8 +636,9 @@ if [[ -d "$SPARSE4D_SRC/configs" ]]; then
   copy_into "$SPARSE4D_SRC/README" "$DS_ROOT/sources/sparse4d"
 fi
 
-# The parent TRT11 ARM engineering drop retains Sparse4D but omits OCR. Overlaying
-# source configs must not silently re-enable the omitted libraries, including
+# Packages retain Sparse4D but omit OCR: deepstream-binaries no longer ships
+# libnvocdr.so or libcustom_preprocess_ocr.so. Staged configs must not silently
+# re-enable the omitted libraries, including
 # when setup later imports a DS-Configurator YAML. Transform staged copies only.
 if [[ "$SKIP_SPARSE4D_OCR" -eq 1 ]]; then
   for config_root in "$DS_ROOT/sources/sparse4d/configs" \
@@ -653,7 +668,7 @@ if [[ "$SKIP_SPARSE4D_OCR" -eq 1 ]]; then
     require "$config_root/sparse4d_setup.sh" "Sparse4D setup script"
     _ocr_tmp=$(mktemp "$config_root/.no-ocr.XXXXXX")
     awk '/^OCR_INFERENCE=/ {
-           n++; print "# OCR is omitted from this ARM engineering package."
+           n++; print "# OCR is omitted from this package."
            print "sed -i \"s/^[[:blank:]]*generate_2d_bbox[[:blank:]]*:.*/generate_2d_bbox: False/\" \"${CONFIG_FILE_PATH}\""
            print "OCR_INFERENCE=False"; next }
          { print } END { if (n != 1) exit 1 }' "$config_root/sparse4d_setup.sh" > "$_ocr_tmp"
@@ -712,7 +727,7 @@ fi
 for p in gst-nvinfer gst-nvinferserver gst-nvmsgconv gst-nvmultistream2 \
          gst-nvmultiurisrcbin gst-nvds3dbridge gst-nvds3dfilter gst-nvds3dmixer \
          gst-nvdsbins gst-nvdslogger gst-nvmodelmux gst-nvmultistream gst-nvsegvisual \
-         gst-nvtiler gst-nvdsvisionencoder-c; do
+         gst-nvtiler gst-nvdsvisionencoder-c gst-nvjpeg; do
   patch_staged_file "sources/gst-plugins/$p/Makefile" "../../utils" "$LIBS_REL_PATH"
 done
 

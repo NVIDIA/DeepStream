@@ -2545,62 +2545,10 @@ ucx_src_init_buffer_type_attr (GstUcxSrc * ucxsrc)
 static int
 ucx_src_audio_nv_buffer_pool_new (GstUcxSrc * ucxsrc, GstCaps * caps)
 {
-  GstNvDsAudioAllocatorParams allocator_params;
-  GstAllocationParams allocation_params;
-  GstStructure *structure;
-  const gchar *format;
-
-  structure = gst_caps_get_structure (caps, 0);
-  if (!gst_structure_get_int (structure, "rate",
-          (gint *) & allocator_params.rate))
-    return false;
-
-  if (!gst_structure_get_int (structure, "channels",
-          (gint *) & allocator_params.channels))
-    return false;
-
-  format = gst_structure_get_string (structure, "format");
-  if (!strcmp (format, "S16LE"))
-    allocator_params.format = NVBUF_AUDIO_S16LE;
-  else if (!strcmp (format, "F32LE"))
-    allocator_params.format = NVBUF_AUDIO_F32LE;
-  else
-    return false;
-
-  allocator_params.batchSize = ucxsrc->nvbuf_batch_size;
-  allocator_params.isContiguous = true;
-  allocator_params.gpuId = ucxsrc->gpu_id;
-  /* nvdsucxdemux handle only mem_sys audiobuffers */
-  allocator_params.memType = NVDS_MEM_SYSTEM;
-  allocator_params.layout = NVBUF_AUDIO_INTERLEAVED;
-  allocator_params.bpf = DEFAULT_ALLOCATOR_BPF;
-  allocator_params.bufferLength = DEFAULT_ALLOCATOR_BUF_LEN;
-
-  GstStructure *config = NULL;
-
-  ucxsrc->pool = gst_buffer_pool_new ();
-  if (!ucxsrc->pool) {
-    GST_ERROR ("failed to create new pool");
-    return 1;
-  }
-
-  config = gst_buffer_pool_get_config (ucxsrc->pool);
-  gst_buffer_pool_config_set_params (config, caps, sizeof (GstNvDsAudioMemory),
-      ucxsrc->num_nvbuf, ucxsrc->num_nvbuf);
-
-  GstAllocator *allocator = gst_nvdsaudio_allocator_new (&allocator_params);
-
-  memset (&allocation_params, 0, sizeof (allocation_params));
-  gst_buffer_pool_config_set_allocator (config, allocator, &allocation_params);
-  if (!gst_buffer_pool_set_config (ucxsrc->pool, config)) {
-    GST_ERROR ("bufferpool configuration failed");
-    goto err_set_conf;
-  }
-
-  return 0;
-
-err_set_conf:
-  gst_object_unref (ucxsrc->pool);
+  (void) ucxsrc;
+  (void) caps;
+  GST_ERROR ("buf-type nvdsucx-buf-nv-audio is unavailable; "
+      "nvdsucx does not use libnvdsgst_audio.so");
   return 1;
 }
 

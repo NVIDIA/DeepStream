@@ -9,7 +9,6 @@ GStreamer Gst-nvdsosd plugin,gst-plugins/gst-nvdsosd,"Source code for the GStrea
 Gstreamer Gst-nvdewarper plugin,gst-plugins/gst-nvdewarper,Source code for the GStreamer Gst-nvdewarper plugin to dewarp frames
 NvDsInfer library,libs/nvdsinfer,"Source code for the NvDsInfer library, used by the Gst-nvinfer GStreamer plugin."
 NvDsInferServer library,libs/nvdsinferserver,"Source code for the NvDsInferServer library, used by the Gst-nvinferserver GStreamer plugin."
-NvDsNmos library,libs/nvdsnmos,"Source code for the NvDsNmos library, demonstrated by the DeepStream NMOS Application."
 NvMsgConv library,libs/nvmsgsconv,"Source code for the NvMsgConv library, required by the Gst-nvmsgconv GStreamer plugin."
 Kafka protocol adapter,libs/kafka_protocol_adapter,Protocol adapter for Kafka.
 nvds_rest_server library,libs/nvds_rest_server,Source code for the rest server.

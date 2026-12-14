@@ -68,6 +68,12 @@ For build and installation instructions, see [build/BUILD.md](../../build/BUILD.
 |---|---|---|
 | `nvll_osd` | `libnvll_osd.so` | Low-level OSD rendering library — draws bounding boxes, text, and shapes on GPU buffers. See [README](nvll_osd/README). |
 
+### JPEG
+
+| Library | Output | Description |
+|---|---|---|
+| `nvds_lljpeg` | `libnvds_lljpeg.so` | IJG libjpeg 9f with nvJPEG GPU encode/decode; backend for `gst-nvjpeg` (dGPU only). IJG license; see [README](nvds_lljpeg/README.md). |
+
 ### REST Server
 
 | Library | Output | Description |
