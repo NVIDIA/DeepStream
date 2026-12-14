@@ -3,11 +3,12 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (clear the pointer after free):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1992-1996, Thomas G. Lane.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (clear the pointer after free):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file provides a simple generic implementation of the system-
  * dependent portion of the JPEG memory manager.  This implementation

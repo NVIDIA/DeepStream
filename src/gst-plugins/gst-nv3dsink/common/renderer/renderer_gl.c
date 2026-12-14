@@ -1,7 +1,7 @@
 /*
+ * Copyright (C) 2012 Collabora Ltd.
  * SPDX-FileCopyrightText: Copyright (c) 2018-2020 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: LGPL-2.1-only
- * Copyright (C) 2012 Collabora Ltd.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public

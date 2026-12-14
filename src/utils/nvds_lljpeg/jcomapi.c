@@ -3,12 +3,13 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (jpeg_abort does not clear marker_list):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1994-1997, Thomas G. Lane.
  * Modified 2019 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (jpeg_abort does not clear marker_list):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file contains application interface routines that are used for both
  * compression and decompression.

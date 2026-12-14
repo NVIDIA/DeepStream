@@ -3,13 +3,14 @@
  *
  * SPDX-License-Identifier: IJG
  *
- * NVIDIA modifications (nvJPEG GPU acceleration, Tegra acceleration,
- * JPEG_LIB_VERSION check removed and caller-set out_color_space kept):
- * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * Copyright (C) 1994-1998, Thomas G. Lane.
  * Modified 2009-2020 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
+ *
+ * NVIDIA modifications (nvJPEG GPU acceleration, Tegra acceleration,
+ * JPEG_LIB_VERSION check removed and caller-set out_color_space kept):
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This file contains application interface code for the decompression half
  * of the JPEG library.  These are the "minimum" API routines that may be
