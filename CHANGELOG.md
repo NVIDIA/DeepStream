@@ -1,5 +1,10 @@
 # Unreleased
 
+## Service Maker
+
+- Object labels now truncate at a complete UTF-8 character within the 127-byte
+  limit, keeping long labels readable through the Python API.
+
 ## TensorRT 11 upgrade preparation
 
 - Align source/API/compiler and build/package defaults with DeepStream 9.2.1,

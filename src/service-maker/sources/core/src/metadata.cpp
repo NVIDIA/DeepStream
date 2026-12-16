@@ -319,8 +319,14 @@ NvOSD_TextParams& ObjectMetadata::textParams() const { return ((NvDsObjectMeta*)
 void ObjectMetadata::setTextParams(const NvOSD_TextParams& params) { ((NvDsObjectMeta*)data_)->text_params = params; }
 std::string ObjectMetadata::label() const { return ((NvDsObjectMeta*)data_)->obj_label; }
 void ObjectMetadata::setLabel(std::string value) {
-  if (value.length() >= MAX_LABEL_SIZE) value[MAX_LABEL_SIZE] = 0;
-  strcpy(((NvDsObjectMeta*)data_)->obj_label, value.c_str());
+  auto& label = static_cast<NvDsObjectMeta*>(data_)->obj_label;
+  if (value.size() >= sizeof(label)) {
+    // Keep a complete UTF-8 prefix so Python can decode the truncated label.
+    const char* end = nullptr;
+    g_utf8_validate(value.c_str(), sizeof(label) - 1, &end);
+    value.resize(end - value.c_str());
+  }
+  g_strlcpy(label, value.c_str(), sizeof(label));
 }
 NvBbox_Coords& ObjectMetadata::nvBboxInfo() const { return ((NvDsObjectMeta*)data_)->tracker_bbox_info.org_bbox_coords; }
 void ObjectMetadata::setNvBboxInfo(const NvBbox_Coords& params) { ((NvDsObjectMeta*)data_)->tracker_bbox_info.org_bbox_coords = params; }
