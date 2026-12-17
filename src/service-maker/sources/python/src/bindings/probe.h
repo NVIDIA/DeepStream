@@ -15,7 +15,36 @@
  * limitations under the License.
  */
 
+#include <type_traits>
 #include "probedoc.h"
+
+// These GStreamer callbacks have no Python caller to handle an exception.
+// Keep the GIL through override lookup, return conversion and error reporting.
+template <typename Result, typename Handler, typename Data>
+static Result invoke_python_probe(const Handler* handler, const char* method,
+                                  const char* context, Data& data) {
+    py::gil_scoped_acquire gil;
+    try {
+        py::function callback = py::get_override(handler, method);
+        if (!callback) {
+            PyErr_Format(PyExc_NotImplementedError, "Missing override for %s", context);
+            throw py::error_already_set();
+        }
+        py::object result = callback(data);
+        if constexpr (std::is_same_v<Result, bool>) {
+            return result.cast<bool>();
+        }
+    } catch (py::error_already_set& error) {
+        error.discard_as_unraisable(context);
+    } catch (const py::cast_error& error) {
+        PyErr_SetString(PyExc_TypeError, error.what());
+        py::error_already_set().discard_as_unraisable(context);
+    }
+    // A failing operator passes the buffer. A valid False still drops it.
+    if constexpr (std::is_same_v<Result, bool>) {
+        return true;
+    }
+}
 
 class BufferObserver_ : public BufferProbe::IBufferObserver {
 public:
@@ -29,13 +58,8 @@ public:
 
 class PyBufferObserver : public BufferObserver_ {
     virtual void handle_buffer(const Buffer& buffer) {
-        PYBIND11_OVERRIDE_PURE_NAME(
-            void,
-            BufferObserver_,
-            "handle_buffer",
-            handle_buffer,
-            buffer
-        );
+        return invoke_python_probe<void, BufferObserver_>(
+            this, "handle_buffer", "BufferObserver.handle_buffer", buffer);
     }
 };
 
@@ -51,13 +75,8 @@ public:
 
 class PyBufferOperator : public BufferOperator_ {
     virtual bool handle_buffer(Buffer buffer) {
-        PYBIND11_OVERRIDE_PURE_NAME(
-            bool,
-            BufferOperator_,
-            "handle_buffer",
-            handle_buffer,
-            buffer
-        );
+        return invoke_python_probe<bool, BufferOperator_>(
+            this, "handle_buffer", "BufferOperator.handle_buffer", buffer);
     }
 };
 
@@ -84,13 +103,8 @@ protected:
 
 class PyBatchMetadataOperator : public BatchMetadataOperator_ {
     virtual void handle_metadata(BatchMetadata& metadata) {
-        PYBIND11_OVERRIDE_PURE_NAME(
-            void,
-            BatchMetadataOperator_,
-            "handle_metadata",
-            handle_metadata,
-            metadata
-        );
+        return invoke_python_probe<void, BatchMetadataOperator_>(
+            this, "handle_metadata", "BatchMetadataOperator.handle_metadata", metadata);
     }
 
 };
