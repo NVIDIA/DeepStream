@@ -33,17 +33,22 @@ public:
 };
 
 class PyBufferProvider : public BufferProvider_ {
-    virtual Buffer generate(unsigned int size) {
+    Buffer generate(unsigned int size) override {
+        py::gil_scoped_acquire gil;
         try {
-            PYBIND11_OVERRIDE_PURE_NAME(
-                Buffer,
-                BufferProvider_,
-                "generate",
-                generate,
-                size
-            );
+            auto callback = py::get_override(static_cast<BufferProvider_*>(this), "generate");
+            if (!callback) {
+                PyErr_SetString(PyExc_NotImplementedError, "BufferProvider.generate() must be overridden");
+                throw py::error_already_set();
+            }
+            py::object result = callback(size);
+            // Reject invalid results before pybind11 converts them on the feeder thread.
+            if (!py::isinstance<Buffer>(result)) {
+                PyErr_SetString(PyExc_TypeError, "BufferProvider.generate() must return a Buffer");
+                throw py::error_already_set();
+            }
+            return result.cast<Buffer>();
         } catch (py::error_already_set& error) {
-            py::gil_scoped_acquire gil;
             error.discard_as_unraisable("BufferProvider.generate");
             return Buffer();
         }

@@ -73,8 +73,9 @@ namespace pydeepstreamdoc
             constexpr const char* descr = R"pydeepstream(Interface for generating buffers)pydeepstream";
             constexpr const char* init = R"pydeepstream(Construct an empty buffer provider.)pydeepstream";
             constexpr const char* generate = R"pydeepstream(
-                Generate a buffer of size *size*. An empty buffer signals end of stream.
-                A Python exception is reported via sys.unraisablehook and also ends this feed.
+                Return a Buffer for the requested *size*. Return Buffer() to signal end of stream.
+                An exception, a missing override or a non-Buffer result is reported via
+                sys.unraisablehook and ends this feed.
 
                 :arg size: *int* Size of the buffer
                 :returns: :class:`Buffer` Generated buffer object)pydeepstream";

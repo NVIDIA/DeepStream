@@ -6,8 +6,9 @@
   strided views, in C order. A zero-length payload keeps the feed open.
   Return `Buffer()` to signal end of stream.
 - Unsupported inputs, including arrays with other element types, raise
-  `TypeError`. If a Python exception escapes `BufferProvider.generate()`,
-  Service Maker reports it through `sys.unraisablehook` and ends that feed.
+  `TypeError`. If `BufferProvider.generate()` raises an exception, is missing
+  or returns a value other than a `Buffer`, Service Maker reports the error
+  through `sys.unraisablehook` and ends that feed.
 
 ## TensorRT 11 upgrade preparation
 
