@@ -1,5 +1,14 @@
 # Unreleased
 
+## Service Maker Python buffers
+
+- `Buffer(data)` now copies Python `bytes` and NumPy `uint8` arrays, including
+  strided views, in C order. A zero-length payload keeps the feed open.
+  Return `Buffer()` to signal end of stream.
+- Unsupported inputs, including arrays with other element types, raise
+  `TypeError`. If a Python exception escapes `BufferProvider.generate()`,
+  Service Maker reports it through `sys.unraisablehook` and ends that feed.
+
 ## TensorRT 11 upgrade preparation
 
 - Align source/API/compiler and build/package defaults with DeepStream 9.2.1,
