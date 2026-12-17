@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-License-Identifier: Apache-2.0
+"""Check feeder failure and EOS in a separate process."""
+
+import json
+import subprocess
+import sys
+
+
+def test_provider_exception() -> None:
+    child = subprocess.run([sys.executable, __file__], capture_output=True, text=True, timeout=30)
+    assert child.returncode == 0, child.stdout + child.stderr
+    assert "ValueError: provider failed" in child.stderr
+    assert "BufferProvider.generate" in child.stderr
+    reports = [line[7:] for line in child.stdout.splitlines() if line.startswith("RESULT ")]
+    assert len(reports) == 1, child.stdout + child.stderr
+    assert json.loads(reports[0]) == {"calls": 5, "buffers": 4, "eos": 1}
+
+
+def run_feeder() -> None:
+    from pyservicemaker import Buffer, BufferOperator, BufferProvider, EOSMessage, Feeder, Pipeline, Probe
+
+    class Provider(BufferProvider):
+        calls = 0
+
+        def generate(self, size: int) -> Buffer:
+            self.calls += 1
+            if self.calls == 5:
+                raise ValueError("provider failed")
+            return Buffer([0] * 16)
+
+    class Count(BufferOperator):
+        buffers = 0
+
+        def handle_buffer(self, buffer) -> bool:
+            self.buffers += 1
+            return True
+
+    provider = Provider()
+    count = Count()
+    events = []
+    pipeline = Pipeline("feed-error")
+    pipeline.add("appsrc", "src", {"caps": "application/octet-stream", "format": 3})
+    pipeline.add("fakesink", "sink", {"sync": False})
+    pipeline.link("src", "sink")
+    pipeline.attach("src", Feeder("feed", provider), tips="need-data/enough-data")
+    pipeline.attach("src", Probe("count", count))
+    pipeline.start(lambda message: events.append(isinstance(message, EOSMessage)))
+    pipeline.wait()
+    result = dict(calls=provider.calls, buffers=count.buffers, eos=sum(events))
+    print("RESULT " + json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+    run_feeder()

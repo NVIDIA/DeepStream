@@ -29,7 +29,12 @@ namespace pydeepstreamdoc
                 :ivar batch_size: *int*, Batch size of the buffer
                 :ivar batch_meta: :class:`BatchMetadata`, Batch metadata of the buffer
                 :ivar timestamp: *int*, Timestamp of the buffer)pydeepstream";
-            constexpr const char* init_empty = R"pydeepstream(Construct an empty buffer.)pydeepstream";
+            constexpr const char* init_empty = R"pydeepstream(Construct an empty buffer. Returning it from a buffer provider signals end of stream.)pydeepstream";
+            constexpr const char* init_buffer = R"pydeepstream(
+                Copy unsigned byte data into a new buffer in C order.
+                A zero-length payload is distinct from the end-of-stream marker Buffer().
+
+                :arg data: Python bytes, bytearray or another unsigned byte buffer such as a NumPy uint8 array)pydeepstream";
             constexpr const char* init_bytes = R"pydeepstream(
                 Construct a buffer from a list of bytes.
 
@@ -38,7 +43,7 @@ namespace pydeepstreamdoc
             constexpr const char* init_gst_buffer = R"pydeepstream(
                 Typecast a buffer from a GstBuffer object.
 
-                :arg gst_buffer: :class:`Gst.Buffer` GstBuffer object)pydeepstream
+                :arg gst_buffer: :class:`Gst.Buffer` GstBuffer object
                 :returns: :class:`Buffer` Buffer object)pydeepstream";
             constexpr const char* get_chunk_id = R"pydeepstream(
                 Retrieve chunk ID of the buffer from the batch ID, in case of dynamic src decoder.
@@ -68,7 +73,8 @@ namespace pydeepstreamdoc
             constexpr const char* descr = R"pydeepstream(Interface for generating buffers)pydeepstream";
             constexpr const char* init = R"pydeepstream(Construct an empty buffer provider.)pydeepstream";
             constexpr const char* generate = R"pydeepstream(
-                Generate a buffer of size *size*. Empty buffer indicates the EOS
+                Generate a buffer of size *size*. An empty buffer signals end of stream.
+                A Python exception is reported via sys.unraisablehook and also ends this feed.
 
                 :arg size: *int* Size of the buffer
                 :returns: :class:`Buffer` Generated buffer object)pydeepstream";
