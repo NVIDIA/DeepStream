@@ -55,7 +55,8 @@ def run_shutdown_cycles(with_probe: bool) -> None:
         time.sleep(0.1)
         operator.armed.set()
         if with_probe:
-            assert operator.entered.wait(5), "Probe never received a buffer"
+            probe_entered = operator.entered.wait(5)
+            assert probe_entered, "Probe never received a buffer"
         else:
             time.sleep(0.05)
         waiter = threading.Thread(target=pipeline.wait, daemon=True)
@@ -63,7 +64,8 @@ def run_shutdown_cycles(with_probe: bool) -> None:
         # This Python timer must acquire the GIL while stop waits for the probe.
         timer = threading.Timer(0.1, operator.release.set)
         timer.start()
-        assert pipeline.stop() is pipeline
+        stopped_pipeline = pipeline.stop()
+        assert stopped_pipeline is pipeline
         waiter.join(5)
         assert not waiter.is_alive(), "wait() did not complete after EOS"
         timer.join(5)
