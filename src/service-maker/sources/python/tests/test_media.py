@@ -27,6 +27,7 @@ VIDEO_FILE = "/opt/nvidia/deepstream/deepstream/samples/streams/sample_720p.mp4"
 AUDIO_FILE = "/opt/nvidia/deepstream/deepstream/samples/streams/sonyc_mixed_audio.wav"
 N_CHUNKS = 8
 N_THREADS = 2
+VIDEO_FRAMES = 1442 # number of frames in VIDEO_FILE
 
 class MyBufferProvider(BufferProvider):
     def __init__(self, q, width, height):
@@ -149,6 +150,25 @@ def test_dynamic_source():
         qs = append_concurrently(m, chunks)
         with concurrent.futures.ThreadPoolExecutor(max_workers=N_CHUNKS) as exe:
             exe.map(lambda q: Flow(Pipeline("renderer")).inject([MyBufferProvider(q, 1280, 720)]).render(RENDER_MODE, sync=False)(), qs)
+
+def test_dynamic_source_frame_count():
+    # Every frame of a file must arrive before the file is completed
+    # (issue #128); the decoder used to hold the last frames past the end
+    # of each file.
+    N_FILES = 3
+
+    def count_frames(q):
+        n = 0
+        while q.get(timeout=20) is not None:
+            n += 1
+        return n
+
+    with MediaExtractor(n_thread=1) as m:
+        m()
+        qs = [m.append(MediaChunk(source=VIDEO_FILE)) for _ in range(N_FILES)]
+        # One pipeline plays the files in order, so read the queues in order
+        counts = [count_frames(q) for q in qs]
+    assert counts == [VIDEO_FRAMES] * N_FILES
 
 def test_stream_retriever_handles_source_completion():
     retriever = StreamFrameRetriever(queue.Queue(), 0)
