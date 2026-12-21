@@ -1038,12 +1038,36 @@ class HardenedDefaultsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_model_name_cannot_escape_model_root(self):
         server = InferenceBuilderMCPServer(model_root=self.root)
+        before = sorted(p.name for p in Path(self._tmp.name).iterdir())
         for bad in ("../outside", "/etc", "..", ".", "a/../../outside", ""):
             with self.subTest(name=bad):
-                res, _ = await self._prepare(server, [
+                res, calls = await self._prepare(server, [
                     {"name": bad, "configs": {"pwn.txt": "x"}}])
+                self.assertEqual(calls, [])
+                self.assertIn("Skipping model entry", res.content[0].text)
                 self.assertFalse((self.outside / "pwn.txt").exists())
                 self.assertFalse((Path(self._tmp.name) / "pwn.txt").exists())
+                self.assertFalse(Path("/etc/pwn.txt").exists())
+        # Nothing was created inside or next to the model root.
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), [])
+        self.assertEqual(sorted(p.name for p in Path(self._tmp.name).iterdir()), before)
+
+    async def test_model_name_with_dotdot_inside_root_is_normalised(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        (self.root / "b").mkdir()
+        (self.root / "b" / "seed").write_text("x")
+        res, _ = await self._prepare(server, [
+            {"name": "a/../b", "configs": {"ok.txt": "fine"}}])
+        self.assertEqual((self.root / "b" / "ok.txt").read_text(), "fine")
+        self.assertFalse((self.root / "a").exists())
+
+    async def test_hf_repo_path_is_validated(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        for bad in ("--help", "../x", "a/b/c", "/abs", "org/..", "-org/m", 5):
+            with self.subTest(path=bad):
+                res, calls = await self._prepare(server, [
+                    {"name": "m", "source": "HF", "path": bad}])
+                self.assertIn("invalid 'path'", res.content[0].text)
 
     async def test_config_filename_cannot_escape_model_dir(self):
         self._seed()
@@ -1145,6 +1169,99 @@ class HardenedDefaultsTests(unittest.IsolatedAsyncioTestCase):
         from mcp_server import run_sse_server
         self.assertEqual(inspect.signature(run_sse_server).parameters["host"].default,
                          "127.0.0.1")
+
+
+class LoopbackHostGuardTests(unittest.IsolatedAsyncioTestCase):
+    """DNS-rebinding defence for loopback binds."""
+
+    async def _client(self):
+        from mcp_server import LoopbackHostGuard
+        from starlette.applications import Starlette
+        from starlette.responses import PlainTextResponse
+        from starlette.routing import Route
+
+        async def ok(request):
+            return PlainTextResponse("ok")
+
+        app = LoopbackHostGuard(Starlette(routes=[Route("/", ok)]))
+        return httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                 base_url="http://127.0.0.1")
+
+    async def test_loopback_host_and_origin_are_accepted(self):
+        async with await self._client() as c:
+            for host in ("127.0.0.1", "127.0.0.1:8000", "localhost", "localhost:8000",
+                         "[::1]:8000", "LOCALHOST"):
+                r = await c.get("/", headers={"host": host})
+                self.assertEqual(r.status_code, 200, host)
+            r = await c.get("/", headers={"host": "localhost:8000",
+                                          "origin": "http://localhost:8000"})
+            self.assertEqual(r.status_code, 200)
+
+    async def test_rebound_host_is_refused(self):
+        async with await self._client() as c:
+            for host in ("evil.example", "evil.example:8000", "10.0.0.5:8000",
+                         "127.0.0.1.evil.example", "localhost.evil.example"):
+                r = await c.get("/", headers={"host": host})
+                self.assertEqual(r.status_code, 421, host)
+
+    async def test_foreign_or_opaque_origin_is_refused(self):
+        async with await self._client() as c:
+            for origin in ("http://evil.example", "null", "https://evil.example:8000"):
+                r = await c.get("/", headers={"host": "localhost", "origin": origin})
+                self.assertEqual(r.status_code, 403, origin)
+
+
+class CliWiringTests(unittest.TestCase):
+    """The real command line: defaults, flags and the bind guard."""
+
+    SERVER = str(Path(__file__).parent / "mcp_server.py")
+
+    def _run(self, *args, timeout=60):
+        import subprocess, sys
+        return subprocess.run([sys.executable, self.SERVER, *args],
+                              capture_output=True, text=True, timeout=timeout)
+
+    def test_help_documents_new_flags_and_loopback_default(self):
+        out = " ".join(self._run("--help").stdout.split())  # undo line wrapping
+        for token in ("--allow-post-script", "--allow-unauthenticated",
+                      "MCP_ALLOW_POST_SCRIPT", "MCP_ALLOW_UNAUTHENTICATED",
+                      "default: 127.0.0.1"):
+            self.assertIn(token, out)
+
+    def test_open_non_loopback_bind_is_refused_by_the_cli(self):
+        res = self._run("--transport", "sse", "--host", "0.0.0.0", "--port", "0")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("Refusing to listen", res.stderr)
+
+    def test_default_bind_is_loopback_and_rebound_host_is_refused(self):
+        import socket, subprocess, sys, time
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        with tempfile.TemporaryDirectory() as d:
+            proc = subprocess.Popen(
+                [sys.executable, self.SERVER, "--transport", "sse", "--port", str(port),
+                 "--workspace-root", d + "/ws", "--model-root", d + "/models"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                deadline = time.time() + 30
+                ready = False
+                while time.time() < deadline and proc.poll() is None:
+                    try:
+                        socket.create_connection(("127.0.0.1", port), timeout=1).close()
+                        ready = True
+                        break
+                    except OSError:
+                        time.sleep(0.3)
+                self.assertTrue(ready, "server did not start on 127.0.0.1")
+                good = httpx.get(f"http://127.0.0.1:{port}/nonexistent")
+                self.assertNotEqual(good.status_code, 421)
+                bad = httpx.get(f"http://127.0.0.1:{port}/nonexistent",
+                                headers={"host": "evil.example"})
+                self.assertEqual(bad.status_code, 421)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=10)
 
 
 if __name__ == "__main__":

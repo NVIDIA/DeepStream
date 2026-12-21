@@ -139,6 +139,7 @@ cmd_start() {
     sleep 2
     if ! is_running; then
         rm -f "${PID_FILE}"
+        tail -n 5 "${LOG_FILE}" >&2 || true
         die "Server failed to start. Check the log: ${LOG_FILE}"
     fi
 

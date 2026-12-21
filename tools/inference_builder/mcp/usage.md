@@ -56,7 +56,7 @@ Runs a Docker image with optional model repository mounting. Useful for testing 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `image_name` | string | Yes | — | Docker image to run. |
-| `model_repo_container` | string | No | — | Container path where the model repository is mounted. Must exactly match `model_repo` in the pipeline config (baked in at build time). Omit if no model repo is needed. |
+| `model_repo_container` | string | No | — | Container path where the model repository is mounted. Must exactly match `model_repo` in the pipeline config (baked in at build time). Omit if no model repo is needed. The model repository is mounted **read-only** (`:ro`). |
 | `server_type` | string | No | `serverless` | Type hint to choose networking defaults. Non-serverless servers run on the host network. |
 | `env` | object | No | — | Environment variables (`KEY: VALUE` pairs). |
 | `cmd` | string[] | No | — | Command-line arguments after the image name. For serverless flows, pass inputs as `--<name> <value>` flags using **hyphens** (not underscores): e.g. `["--media-url", "/path/to/video.mp4"]`. |

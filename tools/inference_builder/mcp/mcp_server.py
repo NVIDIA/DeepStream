@@ -1962,6 +1962,12 @@ class InferenceBuilderMCPServer:
                                 f"❌ Skipping HF model '{model_name}': missing 'path'"
                             )
                             continue
+                        if not (isinstance(hf_repo, str) and _HF_REPO_ID_RE.fullmatch(hf_repo)):
+                            messages.append(
+                                f"❌ Skipping HF model '{model_name}': invalid 'path' "
+                                f"(expected 'name' or 'org/name')"
+                            )
+                            continue
 
                         messages.append(
                             f"📥 Downloading Hugging Face model '{model_name}' "
@@ -2340,7 +2346,8 @@ class InferenceBuilderMCPServer:
         target = (base / rel).resolve()
         if target == root or root not in target.parents:
             raise ValueError(f"Invalid {what} '{rel}': outside its allowed directory.")
-        return base / rel
+        # Normalised (no ".." segments), so e.g. "a/../b" cannot create a stray "a/".
+        return base / target.relative_to(root)
 
     async def _read_file(self, arguments: Dict[str, Any]) -> CallToolResult:
         """Read a file from the shared model root."""
@@ -2731,6 +2738,8 @@ def create_sse_app(
 # must not start with '-' or contain path separators / traversal.
 _NGC_PATH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*")
 _NGC_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+# Hugging Face repo id: "name" or "org/name".
+_HF_REPO_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)?")
 
 
 def _is_loopback_host(host: str) -> bool:
@@ -2739,9 +2748,56 @@ def _is_loopback_host(host: str) -> bool:
     if host == "localhost":
         return True
     try:
-        return ipaddress.ip_address(host).is_loopback
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
     except ValueError:
         return False
+
+
+def _hostname_of(value: str) -> str | None:
+    """Hostname part of a ``Host`` header value or an ``Origin`` URL, lower-cased."""
+    from urllib.parse import urlsplit
+    try:
+        parts = urlsplit(value if "//" in value else f"//{value}")
+        return parts.hostname.lower() if parts.hostname else None
+    except ValueError:
+        return None
+
+
+class LoopbackHostGuard:
+    """ASGI middleware: when the server is bound to loopback, accept only
+    requests whose ``Host`` (and ``Origin``, if sent) is a loopback name.
+
+    A loopback bind alone does not stop DNS rebinding: a web page on an
+    attacker-controlled name that resolves to 127.0.0.1 can otherwise reach the
+    server from the user's browser.
+    """
+
+    def __init__(self, app) -> None:
+        self._app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] in ("http", "websocket"):
+            headers = {k: v for k, v in scope.get("headers", [])}
+            host = _hostname_of(headers.get(b"host", b"").decode("latin-1"))
+            origin_raw = headers.get(b"origin")
+            origin = (
+                _hostname_of(origin_raw.decode("latin-1")) if origin_raw is not None else None
+            )
+            bad_host = host is None or not _is_loopback_host(host)
+            bad_origin = origin_raw is not None and (
+                origin is None or not _is_loopback_host(origin)
+            )
+            if bad_host or bad_origin:
+                response = StarletteResponse(
+                    "Forbidden: request Host/Origin is not a loopback address.",
+                    status_code=421 if bad_host else 403,
+                )
+                if scope["type"] == "websocket":
+                    await send({"type": "websocket.close", "code": 1008})
+                else:
+                    await response(scope, receive, send)
+                return
+        await self._app(scope, receive, send)
 
 
 async def run_sse_server(
@@ -2783,6 +2839,8 @@ async def run_sse_server(
 
     server._base_url = f"http://{display_host}:{port}"
     app = create_sse_app(server, api_key=api_key)
+    if _is_loopback_host(host):
+        app = LoopbackHostGuard(app)
     config = uvicorn.Config(app, host=host, port=port, log_level="info")
     uv_server = uvicorn.Server(config)
 
@@ -2852,17 +2910,19 @@ async def main():
             "--------------------------------\n"
             "  MCP_API_KEY         Bearer token clients must send in the\n"
             "                      Authorization header (same as --api-key).\n"
+            "  MCP_ALLOW_POST_SCRIPT=1      Same as --allow-post-script.\n"
+            "  MCP_ALLOW_UNAUTHENTICATED=1  Same as --allow-unauthenticated.\n"
             "  MCP_WORKSPACE_ROOT  Base directory for per-client workspaces\n"
             f"                      (default: {Path(tempfile.gettempdir()) / 'inference-builder-workspaces'}).\n\n"
             "Examples\n"
             "--------\n"
             "  # Local client via stdio (default)\n"
             "  python mcp_server.py\n\n"
-            "  # Remote clients on port 8888, open access\n"
+            "  # Local clients only (binds 127.0.0.1)\n"
             "  python mcp_server.py --transport sse --port 8888\n\n"
-            "  # Remote clients with Bearer-token auth\n"
-            "  python mcp_server.py --transport sse --port 8888 --api-key MY_SECRET\n"
-            "  MCP_API_KEY=MY_SECRET python mcp_server.py --transport sse --port 8888\n\n"
+            "  # Remote clients with Bearer-token auth (non-loopback needs a key)\n"
+            "  python mcp_server.py --transport sse --host 0.0.0.0 --port 8888 --api-key MY_SECRET\n"
+            "  MCP_API_KEY=MY_SECRET python mcp_server.py --transport sse --host 0.0.0.0 --port 8888\n\n"
             "  # Custom workspace root\n"
             "  python mcp_server.py --transport sse --port 8888 \\\n"
             "      --workspace-root /var/tmp/ib-workspaces\n"
@@ -2924,8 +2984,8 @@ async def main():
         metavar="TOKEN",
         help=(
             "Bearer token remote clients must supply via 'Authorization: Bearer TOKEN'. "
-            "Defaults to MCP_API_KEY env var. Omit to allow unauthenticated access. "
-            "SSE mode only."
+            "Defaults to MCP_API_KEY env var. Required when --host is not a "
+            "loopback address (unless --allow-unauthenticated). SSE mode only."
         ),
     )
     parser.add_argument(

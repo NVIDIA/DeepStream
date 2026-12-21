@@ -41,8 +41,11 @@ Full source-build, source4 and non-x86 runtime validation remain pending.
   `server_manager.sh`). Binding a non-loopback address without an API key is
   refused unless `--allow-unauthenticated` (`MCP_ALLOW_UNAUTHENTICATED=1`) is
   given.
-- Model names, `configs` filenames, NGC `path`/`version` and the generate log
-  name are checked so they cannot resolve outside their directories.
+- A loopback bind also rejects requests whose `Host`/`Origin` is not a loopback
+  name (DNS-rebinding protection).
+- Model names, `configs` filenames, NGC `path`/`version`, Hugging Face `path`
+  and the generate log name are checked so they cannot resolve outside their
+  directories.
 - The shared model repository is mounted read-only (`:ro`) into containers.
 
 ## Service Maker Python probes
