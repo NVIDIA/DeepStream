@@ -8,6 +8,15 @@
   application or miss the end of a chunk when frames or completion events
   arrived before the source ID was assigned.
 
+## Inference Builder MCP server: Docker arguments
+
+- The Docker tools (`docker_run_image`, `build_docker_image`,
+  `docker_stop_container`, `docker_fetch_log`) now validate image references,
+  container names, environment variable names and the model mount path, and
+  pass `--` before positional operands, so a tool argument can no longer be
+  interpreted as a Docker option. `cmd` is still passed to the container
+  unchanged.
+
 ## Service Maker Python buffers
 
 - `Buffer(data)` now copies Python `bytes` and NumPy `uint8` arrays, including
