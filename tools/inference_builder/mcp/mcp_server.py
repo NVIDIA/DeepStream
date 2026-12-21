@@ -2704,10 +2704,6 @@ def create_sse_app(
         writers = getattr(sse_transport, "_read_stream_writers", None)
         return None if writers is None else {sid.hex for sid in writers}
 
-    def _active_streamable_session_ids() -> set[str] | None:
-        instances = getattr(session_manager, "_server_instances", None)
-        return None if instances is None else set(instances)
-
     async def handle_sse(request: Request) -> StarletteResponse:
         try:
             async with sse_transport.connect_sse(
@@ -2735,14 +2731,15 @@ def create_sse_app(
     async def handle_mcp(request: Request) -> _AlreadyHandled:
         if request.method == "DELETE":
             session_id = request.headers.get("mcp-session-id")
-            if session_id and _SESSION_ID_RE.fullmatch(session_id):
+            if (
+                session_id
+                and _SESSION_ID_RE.fullmatch(session_id)
+                # Never remove an SSE session's workspace through /mcp.
+                and server._session_transports.get(session_id) == _TRANSPORT_STREAMABLE
+            ):
                 await server._cleanup_session(session_id)
         request.scope[_TRANSPORT_SCOPE_KEY] = _TRANSPORT_STREAMABLE
         await session_manager.handle_request(request.scope, request.receive, request._send)
-        # Also covers sessions the SDK ended without an explicit DELETE.
-        await server._cleanup_ended_sessions(
-            _TRANSPORT_STREAMABLE, _active_streamable_session_ids()
-        )
         return _AlreadyHandled()
 
     # --- Artifact download endpoint -------------------------------------------

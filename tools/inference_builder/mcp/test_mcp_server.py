@@ -13,6 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import asyncio
 import unittest
 import tempfile
 import os
@@ -1179,6 +1180,23 @@ class SessionIdPathTraversalTests(unittest.IsolatedAsyncioTestCase):
                         pass  # downstream session manager may reject; irrelevant here
             cleanup.assert_not_awaited()
 
+    async def test_delete_endpoint_only_cleans_up_streamable_sessions(self):
+        from unittest.mock import patch, AsyncMock
+        sse_sid, st_sid = uuid.uuid4().hex, uuid.uuid4().hex
+        self.server._session_transports[sse_sid] = "sse"
+        self.server._session_transports[st_sid] = "streamable"
+        app = create_sse_app(self.server, api_key=None)
+        with patch.object(self.server, "_cleanup_session", new=AsyncMock()) as cleanup:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="http://testserver") as client:
+                for sid in (sse_sid, st_sid, uuid.uuid4().hex):
+                    try:
+                        await client.request("DELETE", "/mcp",
+                                             headers={"mcp-session-id": sid})
+                    except Exception:
+                        pass  # the SDK may reject unknown sessions; irrelevant here
+            cleanup.assert_awaited_once_with(st_sid)
+
     async def test_normal_cleanup_still_removes_real_workspace(self):
         sid = uuid.uuid4().hex
         ws = self._workspace_for(sid)
@@ -1186,6 +1204,111 @@ class SessionIdPathTraversalTests(unittest.IsolatedAsyncioTestCase):
         await self.server._cleanup_session(sid)
         self.assertFalse(ws.exists())
         self.assertNotIn(sid, self.server._session_workspaces)
+
+
+def _mcp_sdk_drops_closed_sse_sessions() -> bool:
+    import inspect
+    from mcp.server.sse import SseServerTransport
+    return "_read_stream_writers.pop" in inspect.getsource(SseServerTransport.connect_sse)
+
+
+class LiveTransportWiringTests(unittest.IsolatedAsyncioTestCase):
+    """End-to-end: real uvicorn on a loopback port, real MCP SDK clients.
+
+    Covers the create_sse_app wiring (transport markers, SSE cleanup on
+    disconnect, DELETE handling) that the unit tests cannot reach.
+    """
+
+    async def asyncSetUp(self):
+        import uvicorn
+        from unittest.mock import patch
+        import subprocess
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name) / "ws"
+        self.root.mkdir()
+        self.server = InferenceBuilderMCPServer(workspace_root=self.root)
+
+        async def fake_run(cmd, **kwargs):
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+
+        self._patch = patch.object(self.server, "_run_subprocess", side_effect=fake_run)
+        self._patch.start()
+        app = create_sse_app(self.server, api_key=None)
+        config = uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning")
+        self.uv = uvicorn.Server(config)
+        self._task = asyncio.create_task(self.uv.serve())
+        for _ in range(100):
+            if self.uv.started:
+                break
+            await asyncio.sleep(0.05)
+        self.assertTrue(self.uv.started)
+        port = self.uv.servers[0].sockets[0].getsockname()[1]
+        self.base = f"http://127.0.0.1:{port}"
+
+    async def asyncTearDown(self):
+        self.uv.should_exit = True
+        await self._task
+        self._patch.stop()
+        self._tmp.cleanup()
+
+    def _dirs(self):
+        return sorted(p.name for p in self.root.iterdir())
+
+    async def _wait_dirs(self, expected, timeout=5.0):
+        end = asyncio.get_running_loop().time() + timeout
+        while asyncio.get_running_loop().time() < end:
+            if self._dirs() == expected:
+                return
+            await asyncio.sleep(0.05)
+        self.assertEqual(self._dirs(), expected)
+
+    async def _call(self, session):
+        await session.initialize()
+        return await session.call_tool(
+            "build_docker_image", {"image_name": "x", "dockerfile": "FROM scratch\n"})
+
+    @unittest.skipUnless(
+        _mcp_sdk_drops_closed_sse_sessions(),
+        "needs mcp>=1.29.1 (the version pinned in requirements.txt), whose SSE "
+        "transport forgets a session when its connection closes",
+    )
+    async def test_sse_ignores_client_header_and_cleans_up_on_disconnect(self):
+        from mcp import ClientSession
+        from mcp.client.sse import sse_client
+        for hostile in ("../../evil", "client-chosen-id", "/etc"):
+            with self.subTest(header=hostile):
+                async with sse_client(self.base + "/sse",
+                                      headers={"mcp-session-id": hostile}) as (r, w):
+                    async with ClientSession(r, w) as session:
+                        await self._call(session)
+                        names = self._dirs()
+                        self.assertEqual(len(names), 1)
+                        self.assertRegex(names[0], r"^[0-9a-f]{32}$")
+                await self._wait_dirs([])
+
+    async def test_streamable_workspace_is_named_by_server_id_and_removed_on_delete(self):
+        from mcp import ClientSession
+        from mcp.client.streamable_http import streamablehttp_client
+        async with streamablehttp_client(self.base + "/mcp") as (r, w, get_sid):
+            async with ClientSession(r, w) as session:
+                await self._call(session)
+                self.assertEqual(self._dirs(), [get_sid()])
+        # Leaving the client context sends DELETE.
+        await self._wait_dirs([])
+
+    async def test_hostile_ids_are_refused_over_http(self):
+        async with httpx.AsyncClient() as client:
+            r = await client.post(
+                self.base + "/mcp",
+                headers={"mcp-session-id": "../../evil",
+                         "content-type": "application/json",
+                         "accept": "application/json, text/event-stream"},
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+            self.assertIn(r.status_code, (400, 404))
+            r = await client.get(self.base + "/etc/hostname",
+                                 headers={"mcp-session-id": "/"})
+            self.assertEqual(r.status_code, 400)
+        self.assertEqual(self._dirs(), [])
 
 
 class SessionCleanupTests(unittest.IsolatedAsyncioTestCase):
