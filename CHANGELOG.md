@@ -27,6 +27,13 @@
 These changes are upgrade preparation, not completed release qualification.
 Full source-build, source4 and non-x86 runtime validation remain pending.
 
+## Service Maker Python probes
+
+- Service Maker now reports exceptions from Python buffer and batch metadata
+  probes through `sys.unraisablehook` and passes the buffer downstream.
+  Metadata edits made before an exception remain visible. Returning `False`
+  from `BufferOperator.handle_buffer` still drops the buffer.
+
 ## MV3DT SCOUT and WILDTRACK samples
 
 - Add SCOUT and WILDTRACK multi-view tracking samples to the MV3DT reference app.

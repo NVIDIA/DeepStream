@@ -32,19 +32,22 @@ namespace pydeepstreamdoc
         namespace BufferObserverDoc
         {
             constexpr const char* descr = R"pydeepstream(Read-only interface for observing buffers without modifying them.)pydeepstream";
-            constexpr const char* handle_buffer = R"pydeepstream(Observe a buffer. Called for every buffer; return value is ignored.)pydeepstream";
+            constexpr const char* handle_buffer = R"pydeepstream(Observe each buffer. The return value is ignored.
+                Python exceptions are reported via sys.unraisablehook and the buffer continues downstream.)pydeepstream";
         }
 
         namespace BufferOperatorDoc
         {
             constexpr const char* descr = R"pydeepstream(Interface for accessing the buffers.)pydeepstream";
-            constexpr const char* handle_buffer = R"pydeepstream(Handle a buffer. Must return True after successfully handling the buffer, otherwise the buffer will be dropped.)pydeepstream";
+            constexpr const char* handle_buffer = R"pydeepstream(Return True to pass the buffer downstream or False to drop it.
+                Python exceptions are reported via sys.unraisablehook and the buffer continues downstream.)pydeepstream";
         }
 
         namespace BatchMetadataOperatorDoc
         {
             constexpr const char* descr = R"pydeepstream(Interface for accessing the metadata.)pydeepstream";
-            constexpr const char* handle_metadata = R"pydeepstream(Handle batch metadata.)pydeepstream";
+            constexpr const char* handle_metadata = R"pydeepstream(Handle batch metadata.
+                Python exceptions are reported via sys.unraisablehook and the batch continues downstream.)pydeepstream";
         }
     }
 }
