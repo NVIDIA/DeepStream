@@ -930,6 +930,264 @@ class LogEndpointTests(unittest.IsolatedAsyncioTestCase):
             self.assertGreaterEqual(response.status_code, 400)
 
 
+class SessionIdPathTraversalTests(unittest.IsolatedAsyncioTestCase):
+    """Regression tests for session id validation.
+
+    A hostile id such as "/" or "../x" must never turn the per-session
+    workspace into an arbitrary host directory (read via GET /{path}, deleted
+    via DELETE /mcp / _cleanup_session).
+    """
+
+    BAD_IDS = ["/", "/etc", "../../etc", "..", ".", "a/b", "a\\b", "", "x" * 65,
+               "id with space", "id\x00nul", "~root", "%2e%2e"]
+
+    async def asyncSetUp(self):
+        self._root_tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._root_tmp.name) / "workspaces"
+        self.root.mkdir()
+        self.server = InferenceBuilderMCPServer(workspace_root=self.root)
+
+    async def asyncTearDown(self):
+        self._root_tmp.cleanup()
+
+    def _workspace_for(self, sid):
+        from unittest.mock import patch
+        with patch.object(self.server, "_get_session_context",
+                          return_value=(sid, "streamable")):
+            return self.server._get_session_workspace()
+
+    def test_validate_session_id_accepts_uuid_hex_and_dashes(self):
+        from mcp_server import _validate_session_id
+        for good in (uuid.uuid4().hex, str(uuid.uuid4()), "abc_DEF-123"):
+            self.assertEqual(_validate_session_id(good), good)
+
+    def test_validate_session_id_rejects_bad_ids(self):
+        from mcp_server import _validate_session_id
+        for bad in self.BAD_IDS + [None, 5]:
+            with self.subTest(sid=bad):
+                with self.assertRaises(ValueError):
+                    _validate_session_id(bad)
+
+    async def test_bad_id_never_creates_workspace_outside_root(self):
+        for bad in self.BAD_IDS:
+            with self.subTest(sid=bad):
+                with self.assertRaises(ValueError):
+                    self._workspace_for(bad)
+                self.assertNotIn(bad, self.server._session_workspaces)
+
+    async def test_good_id_creates_workspace_inside_root(self):
+        sid = uuid.uuid4().hex
+        ws = self._workspace_for(sid)
+        self.assertEqual(ws.resolve().parent, self.root.resolve())
+        self.assertTrue(ws.is_dir())
+
+    async def test_workspace_path_keeps_relative_root_form(self):
+        rel_root = Path(os.path.relpath(self.root))
+        server = InferenceBuilderMCPServer(workspace_root=rel_root)
+        sid = uuid.uuid4().hex
+        self.assertEqual(server._safe_workspace_path(sid), rel_root / sid)
+
+    def _request(self, path, transport, headers=None, query=None):
+        """A real Starlette Request, marked the way create_sse_app marks it."""
+        from urllib.parse import urlencode
+        from starlette.requests import Request
+        from mcp_server import _TRANSPORT_SCOPE_KEY
+        scope = {
+            "type": "http", "method": "POST", "path": path, "root_path": "",
+            "query_string": urlencode(query or {}).encode(),
+            "headers": [(k.lower().encode(), v.encode("latin-1"))
+                        for k, v in (headers or {}).items()],
+        }
+        if transport is not None:
+            scope[_TRANSPORT_SCOPE_KEY] = transport
+        return Request(scope)
+
+    def _context_for(self, req):
+        from unittest.mock import patch, MagicMock
+        ctx = MagicMock()
+        ctx.request = req
+        return patch.object(type(self.server.server), "request_context",
+                            new=ctx, create=True)
+
+    def _session_id_for(self, req):
+        with self._context_for(req):
+            return self.server._get_session_id()
+
+    async def test_streamable_header_is_read_and_validated(self):
+        sid = uuid.uuid4().hex
+        req = self._request("/mcp", "streamable", headers={"mcp-session-id": sid})
+        self.assertEqual(self._session_id_for(req), sid)  # proves the header is read
+        for bad in self.BAD_IDS:
+            with self.subTest(sid=bad):
+                req = self._request("/mcp", "streamable",
+                                    headers={"mcp-session-id": bad})
+                with self.assertRaises(ValueError):
+                    self._session_id_for(req)
+
+    async def test_streamable_without_header_is_refused(self):
+        with self.assertRaises(ValueError):
+            self._session_id_for(self._request("/mcp", "streamable"))
+
+    async def test_streamable_ignores_query_session_id(self):
+        sid = uuid.uuid4().hex
+        req = self._request("/mcp", "streamable", headers={"mcp-session-id": sid},
+                            query={"session_id": "client-chosen"})
+        self.assertEqual(self._session_id_for(req), sid)
+
+    async def test_sse_uses_server_issued_query_id_not_header(self):
+        sid = uuid.uuid4().hex
+        req = self._request("/messages/", "sse",
+                            headers={"mcp-session-id": "client-chosen"},
+                            query={"session_id": sid})
+        self.assertEqual(self._session_id_for(req), sid)
+
+    async def test_sse_without_query_id_is_refused_and_header_ignored(self):
+        req = self._request("/messages/", "sse",
+                            headers={"mcp-session-id": "client-chosen"})
+        with self.assertRaises(ValueError):
+            self._session_id_for(req)
+
+    async def test_sse_malformed_query_id_is_refused(self):
+        for bad in ("../../etc", "/etc", "client-chosen", "", "x" * 65):
+            with self.subTest(sid=bad):
+                req = self._request("/messages/", "sse", query={"session_id": bad})
+                with self.assertRaises(ValueError):
+                    self._session_id_for(req)
+
+    async def test_sse_alternate_uuid_spellings_map_to_one_canonical_id(self):
+        u = uuid.uuid4()
+        for spelling in (u.hex, str(u), "{" + str(u) + "}", "urn:uuid:" + str(u),
+                         u.hex.upper()):
+            with self.subTest(spelling=spelling):
+                req = self._request("/messages/", "sse", query={"session_id": spelling})
+                self.assertEqual(self._session_id_for(req), u.hex)
+
+    async def test_transport_comes_from_marker_not_url_path(self):
+        sid = uuid.uuid4().hex
+        # Mounted under a prefix: the path no longer starts with /messages.
+        req = self._request("/api/v1/messages/", "sse", query={"session_id": sid},
+                            headers={"mcp-session-id": "client-chosen"})
+        self.assertEqual(self._session_id_for(req), sid)
+        # An /mcp-style path that is marked streamable never reads the query id.
+        req = self._request("/messages/", "streamable",
+                            headers={"mcp-session-id": sid},
+                            query={"session_id": "client-chosen"})
+        self.assertEqual(self._session_id_for(req), sid)
+
+    async def test_unmarked_http_request_is_refused(self):
+        req = self._request("/messages/", None,
+                            headers={"mcp-session-id": uuid.uuid4().hex},
+                            query={"session_id": uuid.uuid4().hex})
+        with self.assertRaises(ValueError):
+            self._session_id_for(req)
+
+    async def test_malformed_host_header_does_not_drop_the_session(self):
+        sid = uuid.uuid4().hex
+        for transport, kw in (("streamable", {"headers": {"mcp-session-id": sid}}),
+                              ("sse", {"query": {"session_id": sid}})):
+            with self.subTest(transport=transport):
+                headers = dict(kw.get("headers", {}))
+                headers["host"] = "bad host:::\x7f"
+                req = self._request("/x", transport, headers=headers,
+                                    query=kw.get("query"))
+                self.assertEqual(self._session_id_for(req), sid)
+
+    async def test_no_request_context_means_no_session(self):
+        # stdio: no request context at all.
+        self.assertIsNone(self.server._get_session_id())
+
+    async def _make_workspace(self, transport, sid):
+        if transport == "sse":
+            req = self._request("/messages/", "sse", query={"session_id": sid})
+        else:
+            req = self._request("/mcp", "streamable", headers={"mcp-session-id": sid})
+        with self._context_for(req):
+            return self.server._get_session_workspace()
+
+    async def test_ended_session_workspace_is_removed_for_each_transport(self):
+        for transport in ("sse", "streamable"):
+            with self.subTest(transport=transport):
+                sid = uuid.uuid4().hex
+                ws = await self._make_workspace(transport, sid)
+                (ws / "artifact.txt").write_text("x")
+                self.assertEqual(self.server._session_transports[sid], transport)
+                # Still active: kept.
+                await self.server._cleanup_ended_sessions(transport, {sid})
+                self.assertTrue(ws.exists())
+                # Ended: workspace dir and registry entries are gone.
+                await self.server._cleanup_ended_sessions(transport, set())
+                self.assertFalse(ws.exists())
+                self.assertNotIn(sid, self.server._session_workspaces)
+                self.assertNotIn(sid, self.server._session_transports)
+
+    async def test_sweep_only_touches_its_own_transport(self):
+        sse_sid, st_sid = uuid.uuid4().hex, uuid.uuid4().hex
+        sse_ws = await self._make_workspace("sse", sse_sid)
+        st_ws = await self._make_workspace("streamable", st_sid)
+        await self.server._cleanup_ended_sessions("sse", set())
+        self.assertFalse(sse_ws.exists())
+        self.assertTrue(st_ws.exists())
+        await self.server._cleanup_ended_sessions("streamable", set())
+        self.assertFalse(st_ws.exists())
+
+    async def test_sweep_does_nothing_when_active_set_is_unknown(self):
+        sid = uuid.uuid4().hex
+        ws = await self._make_workspace("sse", sid)
+        await self.server._cleanup_ended_sessions("sse", None)
+        self.assertTrue(ws.exists())
+        self.assertIn(sid, self.server._session_workspaces)
+
+    async def test_call_tool_with_bad_session_id_runs_no_tool(self):
+        from unittest.mock import patch, AsyncMock
+        with patch.object(self.server, "_get_session_id", side_effect=ValueError("bad id")), \
+             patch.object(self.server, "_docker_stop_container", new=AsyncMock()) as tool:
+            req = CallToolRequest(params=CallToolRequestParams(
+                name="docker_stop_container", arguments={"container_name": "x"}))
+            res = await self.server.call_tool(req)
+        self.assertTrue(res.isError)
+        tool.assert_not_awaited()
+
+    async def test_workspace_endpoint_rejects_bad_ids_and_serves_no_host_files(self):
+        app = create_sse_app(self.server, api_key=None)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url="http://testserver") as client:
+            for bad in ("/", "/etc", "../..", "x" * 65):
+                with self.subTest(sid=bad):
+                    r = await client.get("/etc/hostname", headers={"mcp-session-id": bad})
+                    self.assertEqual(r.status_code, 400)
+
+    async def test_poisoned_registry_entry_is_not_deleted(self):
+        """Even if a path outside the root reaches the registry, rmtree refuses."""
+        with tempfile.TemporaryDirectory() as victim:
+            (Path(victim) / "precious.txt").write_text("data")
+            sid = uuid.uuid4().hex
+            self.server._session_workspaces[sid] = Path(victim)
+            await self.server._cleanup_session(sid)
+            self.assertTrue((Path(victim) / "precious.txt").exists())
+
+    async def test_delete_endpoint_with_bad_id_does_not_call_cleanup(self):
+        from unittest.mock import patch, AsyncMock
+        app = create_sse_app(self.server, api_key=None)
+        with patch.object(self.server, "_cleanup_session", new=AsyncMock()) as cleanup:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="http://testserver") as client:
+                for bad in ("/etc", "../..", "a/b", "x" * 65):
+                    try:
+                        await client.request("DELETE", "/mcp",
+                                             headers={"mcp-session-id": bad})
+                    except Exception:
+                        pass  # downstream session manager may reject; irrelevant here
+            cleanup.assert_not_awaited()
+
+    async def test_normal_cleanup_still_removes_real_workspace(self):
+        sid = uuid.uuid4().hex
+        ws = self._workspace_for(sid)
+        (ws / "f.txt").write_text("x")
+        await self.server._cleanup_session(sid)
+        self.assertFalse(ws.exists())
+        self.assertNotIn(sid, self.server._session_workspaces)
+
+
 class SessionCleanupTests(unittest.IsolatedAsyncioTestCase):
     """Tests for _cleanup_session: workspace is removed on explicit client disconnect."""
 
