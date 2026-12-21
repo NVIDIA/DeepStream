@@ -20,6 +20,11 @@ ARG L4T_VERSION
 
 FROM nvcr.io/nvidia/tritonserver:26.04-py3
 
+ARG L4T_RELEASE=r39.2
+ARG L4T_DEB_VERSION=39.2.2-20261112230500
+
+ARG TENSORRT_VERSION=11.4.1.31-1+cuda13.4
+
 ARG OPENTELEMETRY_CPP_VERSION=v1.23.0
 ARG OPENTELEMETRY_BUILD_JOBS
 
@@ -30,14 +35,48 @@ ENV DS_VERSION=9.2
 #
 RUN apt-key adv --fetch-keys https://repo.download.nvidia.com/jetson/jetson-ota-public.asc
 
-RUN echo "deb https://repo.download.nvidia.com/jetson/common r39.2 main" >> /etc/apt/sources.list
+RUN printf 'deb https://repo.download.nvidia.com/jetson/common %s main\ndeb https://repo.download.nvidia.com/jetson/som %s main\n' \
+        "$L4T_RELEASE" "$L4T_RELEASE" > /etc/apt/sources.list.d/nvidia-jetson.list
+
+RUN set -eu; \
+    test "$(dpkg --print-architecture)" = arm64; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libegl1 libgles2 libpcre3 libv4l-0 gstreamer1.0-plugins-bad; \
+    work_dir=$(mktemp -d); \
+    trap 'rm -rf -- "$work_dir"' EXIT; \
+    mkdir -p "$work_dir/root"; \
+    cd "$work_dir"; \
+    for package in core adaruntime nvsci multimedia-utils multimedia; do \
+        apt-get download "nvidia-l4t-$package:arm64=$L4T_DEB_VERSION"; \
+    done; \
+    for deb in ./*.deb; do dpkg-deb -x "$deb" "$work_dir/root"; done; \
+    lib_dir=/usr/lib/aarch64-linux-gnu; \
+    mkdir -p "$lib_dir/nvidia"; \
+    cp -a "$work_dir/root$lib_dir/nvidia/." "$lib_dir/nvidia/"; \
+    if [ -d "$work_dir/root/usr/share/doc" ]; then \
+        cp -a "$work_dir/root/usr/share/doc/." /usr/share/doc/; \
+    fi; \
+    if [ ! -e "$lib_dir/tegra" ] && [ ! -L "$lib_dir/tegra" ]; then \
+        ln -s nvidia "$lib_dir/tegra"; \
+    fi; \
+    for lib in libnvbufsurface.so libnvbufsurftransform.so libnvdsbufferpool.so; do \
+        test -f "$lib_dir/nvidia/$lib"; \
+    done; \
+    printf '%s\n' "$lib_dir/nvidia" > /etc/ld.so.conf.d/deepstream-jetson-media.conf; \
+    ldconfig
 
 
 # GStreamer + deepstream devel dependencies
 RUN --mount=type=bind,src=jetson_dockerfiles,target=/tmp/docker \
-        mkdir -p /root/tmp ; mkdir -p /lib/firmware ; mkdir /tmp99 ; \
+        mkdir -p /root/tmp ; mkdir -p /lib/firmware ; mkdir -p /tmp/temp_trt ; mkdir /tmp99 ; \
+        cd /tmp/temp_trt && \
+        cp /tmp/docker/nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4_1.0-1_arm64.deb /tmp/temp_trt && \
+        dpkg -i /tmp/temp_trt/nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4_1.0-1_arm64.deb && \
+        ls -l /tmp/temp_trt/ && \
+        cp /var/nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4/nv-tensorrt-local-4702FBF0-keyring.gpg /usr/share/keyrings/ && \
         apt-get update && \
-        DEBIAN_FRONTEND=noninteractive 	apt-get install -y --no-install-recommends \
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --allow-downgrades \
         linux-libc-dev \
         libglew2.2 libjpeg8 libjson-glib-1.0-0 \
         gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-tools \
@@ -75,6 +114,7 @@ RUN --mount=type=bind,src=jetson_dockerfiles,target=/tmp/docker \
         python3-apt \
         python3 \
         libyaml-cpp-dev \
+        python3-yaml \
         rsyslog \
         tzdata \
         libcurl4 libcurl4-openssl-dev ca-certificates \
@@ -96,6 +136,7 @@ RUN --mount=type=bind,src=jetson_dockerfiles,target=/tmp/docker \
         gpgv \
         python3.12-minimal \
         python3.12 \
+        python3.12-venv \
         libsqlite3-0 \
         libarchive13t64 \
         xz-utils \
@@ -117,6 +158,32 @@ RUN --mount=type=bind,src=jetson_dockerfiles,target=/tmp/docker \
         libglfw3 \
         libhiredis-dev \
         libcjson-dev \
+        libnvinfer-bin=${TENSORRT_VERSION} \
+       libnvinfer-dev=${TENSORRT_VERSION} \
+       libnvinfer-dispatch-dev=${TENSORRT_VERSION} \
+       libnvinfer-dispatch11=${TENSORRT_VERSION} \
+       libnvinfer-dla-compiler11=${TENSORRT_VERSION} \
+       libnvinfer-headers-dev=${TENSORRT_VERSION} \
+       libnvinfer-headers-plugin-dev=${TENSORRT_VERSION} \
+       libnvinfer-headers-python-plugin-dev=${TENSORRT_VERSION} \
+       libnvinfer-lean-dev=${TENSORRT_VERSION} \
+       libnvinfer-lean11=${TENSORRT_VERSION} \
+       libnvinfer-plugin-dev=${TENSORRT_VERSION} \
+       libnvinfer-plugin11=${TENSORRT_VERSION} \
+       libnvinfer-safe-headers-dev=${TENSORRT_VERSION} \
+       libnvinfer-vc-plugin-dev=${TENSORRT_VERSION} \
+       libnvinfer-vc-plugin11=${TENSORRT_VERSION} \
+       libnvinfer11=${TENSORRT_VERSION} \
+       libnvonnxparsers-dev=${TENSORRT_VERSION} \
+       libnvonnxparsers11=${TENSORRT_VERSION} \
+       python3-libnvinfer-dev=${TENSORRT_VERSION} \
+       python3-libnvinfer-dispatch=${TENSORRT_VERSION} \
+       python3-libnvinfer-lean=${TENSORRT_VERSION} \
+       python3-libnvinfer=${TENSORRT_VERSION} \
+       libnvinfer-cmake-dev=${TENSORRT_VERSION} \
+       tensorrt-dev=${TENSORRT_VERSION} \
+        tensorrt-libs=${TENSORRT_VERSION} \
+        tensorrt=${TENSORRT_VERSION} \
         librdkafka1 && \
         tar --version ; ls -ltr /root ; tar -xvf /tmp/docker/deepstream_sdk_v*_jetson.tbz2 -C / ; /opt/nvidia/deepstream/deepstream/install.sh && \
         cp /tmp/docker/libgstrtpmanager.so /tmp99/libgstrtpmanager.so && \
@@ -131,9 +198,13 @@ RUN --mount=type=bind,src=jetson_dockerfiles,target=/tmp/docker \
         wget http://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_arm64.deb -O /root/tmp/libssl1.1_1.1.1f-1ubuntu2.24_arm64.deb && \
         chmod +x /opt/nvidia/deepstream/deepstream/entrypoint.sh && \
         dpkg -i  /root/tmp/libssl1.1_1.1.1f-1ubuntu2.24_arm64.deb && \
+        dpkg --purge nv-tensorrt-local-repo-ubuntu2404-11.4.1-cuda-13.4 && \
+        dpkg --purge libnvinfer10 libnvinfer-dispatch10 libnvinfer-lean10 libnvinfer-plugin10 libnvinfer-vc-plugin10 libnvonnxparsers10 && \
+        apt-mark hold tensorrt-libs tensorrt libnvinfer-dispatch11 libnvinfer-lean11 libnvinfer-plugin11 libnvinfer-vc-plugin11 libnvinfer11 libnvonnxparsers11 && \
         mv  /opt/nvidia/deepstream/deepstream/user_additional_install_devel.sh /opt/nvidia/deepstream/deepstream/user_additional_install.sh && \
         rm -rf /var/lib/apt/lists/* && \
         rm -rf /root/tmp && \
+        rm -rf /tmp/temp_trt && \
         apt autoremove
 
 RUN mkdir -p /opt/tritonclient/ && \
@@ -207,6 +278,46 @@ RUN apt-get update && \
     ldconfig
 
 
+RUN set -eux; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends rapidjson-dev; \
+    work_dir=$(mktemp -d); \
+    trap 'rm -rf -- "$work_dir"' EXIT; \
+    python3.12 -m venv "$work_dir/tools"; \
+    "$work_dir/tools/bin/pip" install --no-cache-dir cmake==3.31.10; \
+    git init -q "$work_dir/source"; \
+    git -C "$work_dir/source" remote add origin https://github.com/triton-inference-server/tensorrt_backend.git; \
+    git -C "$work_dir/source" fetch --depth=1 origin ca5d0693f2e11e7fa2cc41b325aaecd618499ebf; \
+    git -C "$work_dir/source" checkout -q --detach FETCH_HEAD; \
+    "$work_dir/tools/bin/cmake" -S "$work_dir/source" -B "$work_dir/build" \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX="$work_dir/install" \
+      -DTRITON_COMMON_REPO_TAG=b0b538731dfbd910af5b90027f811677526072d8 \
+      -DTRITON_CORE_REPO_TAG=ee0bc478f2889e41d02618f9f49e77ee0c278975 \
+      -DTRITON_BACKEND_REPO_TAG=3f57fb90bee16b86232ee79c45eb4ce69c9ad489 \
+      -DTRITON_CORE_HEADERS_ONLY=ON \
+      -DTRITON_TENSORRT_INCLUDE_PATHS=/usr/include/aarch64-linux-gnu \
+      -DNVINFER_LIBRARY=/usr/lib/aarch64-linux-gnu/libnvinfer.so.11 \
+      -DNVINFER_PLUGIN_LIBRARY=/usr/lib/aarch64-linux-gnu/libnvinfer_plugin.so.11 \
+      -DCUDAToolkit_ROOT=/usr/local/cuda-13.2 \
+      -DCMAKE_CUDA_COMPILER=/usr/local/cuda-13.2/bin/nvcc; \
+    "$work_dir/tools/bin/cmake" --build "$work_dir/build" --parallel 2; \
+    "$work_dir/tools/bin/cmake" --install "$work_dir/build"; \
+    backend="$work_dir/install/backends/tensorrt/libtriton_tensorrt.so"; \
+    readelf -h "$backend" | grep -E 'Machine:.*AArch64'; \
+    readelf -d "$backend" | grep -F 'Shared library: [libnvinfer.so.11]'; \
+    readelf -d "$backend" | grep -F 'Shared library: [libnvinfer_plugin.so.11]'; \
+    if readelf -d "$backend" | grep -E 'Shared library: \[libnvinfer[^]]*\.so\.10\]'; then exit 1; fi; \
+    LD_LIBRARY_PATH="/opt/tritonserver/lib:/usr/local/cuda-13.2/lib64:${LD_LIBRARY_PATH:-}" \
+      ldd "$backend" > "$work_dir/dependencies.txt"; \
+    cat "$work_dir/dependencies.txt"; \
+    if grep 'not found' "$work_dir/dependencies.txt" | \
+      grep -vE '^[[:space:]]*(libcuda\.so\.1|libnvidia-ml\.so\.1) => not found[[:space:]]*$'; then exit 1; fi; \
+    grep -F 'libtritonserver.so => /opt/tritonserver/lib/libtritonserver.so' "$work_dir/dependencies.txt"; \
+    install -m 755 "$backend" /opt/tritonserver/backends/tensorrt/libtriton_tensorrt.so; \
+    rm -rf /var/lib/apt/lists/*
+
+
 RUN rm -f /usr/local/cuda-13.2/lib64/libnvjpeg.so
 
 # Fix CVE for h11 - CVE-2025-43859
@@ -234,8 +345,6 @@ RUN apt-get update && \
     ldconfig
 
 
-# workaround for directory rename from tegra to nvidia (symlink for jetson triton base docker)
-RUN ln -s /usr/lib/aarch64-linux-gnu/nvidia /usr/lib/aarch64-linux-gnu/tegra
 
 # for reference apps
 RUN ln -sfn "/opt/nvidia/deepstream/deepstream-9.2/includes" "/opt/nvidia/deepstream/deepstream-9.2/sources/includes"
@@ -290,4 +399,9 @@ ENV PATH=/opt/proto/bin:$PATH
 
 ENTRYPOINT ["/opt/nvidia/deepstream/deepstream/entrypoint.sh"]
 
-
+RUN set -eux; \
+    modelopt_cache=$(mktemp -d); \
+    trap 'rm -rf -- "$modelopt_cache"' EXIT; \
+    PIP_NO_CACHE_DIR=1 python3.12 \
+      /opt/nvidia/deepstream/deepstream/samples/modelopt/prepare_samples.py \
+      --prepare-only --cache-dir "$modelopt_cache"

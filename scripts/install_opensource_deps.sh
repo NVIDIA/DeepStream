@@ -26,8 +26,10 @@
 # Additional prerequisites installed:
 #   half               v2.1.0             -> /opt/half
 #   triton client SDK  reviewed matching vendor SDK -> /opt/tritonclient
-#                      x86/SBSA: 26.10-py3-sdk; Jetson: JP/TRT11.4.1-qualified SDK
-#   protobuf compiler  explicit SDK-matched provider (legacy default v3.21.12) -> /opt/proto
+#                      x86 and Jetson: v2.74.0 nv26.10; SBSA: v2.68.0 nv26.04
+#                      for that architecture when the default tree is absent
+#   protobuf compiler  explicit SDK-matched provider, or the published compiler
+#                      for protobuf 3.21.12 and 33.5 -> /opt/proto
 #   pybind11           v2.12.0 (headers)  -> /opt/pybind11
 #   dlpack             v0.8    (headers)  -> /opt/dlpack
 #   apt packages: python3-build, python3-venv, python3-setuptools, python3-wheel,
@@ -37,7 +39,7 @@
 #                 libprotobuf-dev, libglm-dev (prefer 0.9.9.8), libglfw3-dev
 #                 (prefer 3.3.10), openucx/libucx-dev (prefer 1.13.1), etc.
 #   mosquitto (from Ubuntu packages)
-#   vpi4-dev (from NVIDIA's VPI apt repository, required by nvmultiobjecttracker)
+#   libnvvpi4 + vpi4-dev 4.1.4 (x86, required by nvmultiobjecttracker)
 #   Sparse4D: ds-sparse4d/configs/install_dependencies.sh (PyTorch 2.9.0+cu130,
 #             nlohmann-json, Eigen, OpenCV)
 #
@@ -56,11 +58,16 @@
 #   DS_DEPS_WORK_ROOT         Existing writable parent for dependency build
 #                             directories (default: /tmp).
 #   TRITON_CLIENT_SDK_ROOT   Preprovisioned matching C++ SDK (default: /opt/tritonclient).
+#                            An incomplete default tree is filled from the pinned
+#                            platform-pinned Triton SDK payload, without a Docker daemon.
+#                            An explicit incomplete nondefault root is rejected.
 #   PROTOC_ROOT              Optional protoc distribution matching the selected
 #                            Triton SDK protobuf headers; copied to /opt/proto.
-#                            Must contain include/ and lib/ (or lib64/); no image
-#                            pull or unverified legacy SDK download is performed.
-#   VPI_DIR                  ARM vendor VPI4.1.6 installation (default: /opt/nvidia/vpi4).
+#                            Must contain bin/protoc and include/. No image pull.
+#   VPI_DIR                  Explicit preprovisioned vendor VPI installation:
+#                            x86 4.1.4, ARM 4.1.6 (default: /opt/nvidia/vpi4).
+#                            An explicit x86 provider is validated, not installed
+#                            or replaced through APT.
 #   TORCH_PATH               Optional preprovisioned CUDA ABI1 LibTorch provider;
 #                            preserved by the Sparse4D helper, never replaced by pip.
 
@@ -325,28 +332,78 @@ fi
 # ---------------------------------------------------------------------------
 echo ""
 TRITON_CLIENT_SDK_ROOT=${TRITON_CLIENT_SDK_ROOT-/opt/tritonclient}
+triton_client_library_dir_is_complete() {
+  local directory=$1 root=${2:-$TRITON_CLIENT_SDK_ROOT} library version
+  version=$(awk '$2 == "GOOGLE_PROTOBUF_VERSION" && $3 ~ /^[0-9]+$/ { print $3; exit }' \
+    "$root/include/google/protobuf/stubs/common.h" 2>/dev/null)
+  [[ "$version" =~ ^[0-9]+$ ]] || return 1
+  if (( version >= 6000000 )); then
+    # Keep aligned with NVDS_TRITON_STATIC_ARCHIVE_NAMES in nvds_protobuf.mk.
+    for library in libgrpcclient_static.a libgrpc++.a libgrpc.a libgpr.a \
+        libprotobuf.a libcares.a libre2.a libaddress_sorting.a \
+        libutf8_range.a libutf8_validity.a; do
+      [[ -r "$directory/$library" ]] || return 1
+    done
+    compgen -G "$directory/libabsl*.a" >/dev/null || return 1
+    compgen -G "$directory/libupb*.a" >/dev/null || return 1
+  else
+    for library in libprotobuf.a libcares.a; do
+      [[ -r "$directory/$library" ]] || return 1
+    done
+    [[ ! -r "$directory/libgrpcclient.so" ]] || return 0
+    for library in libgrpcclient.a libgrpcclient_static.a libgrpc++.a; do
+      [[ -r "$directory/$library" ]] || return 1
+    done
+  fi
+}
+install_published_triton_sdk() {
+  local tmp_dir include_dir lib_dir
+  tmp_dir=$(mktemp -d) || return 1
+  if [[ "$PLATFORM" = sbsa ]]; then
+    echo "--- Triton client SDK: downloading SBSA 2.68.0 / 26.04 SDK ---"
+    if ! wget -q -O "$tmp_dir/sdk.zip" \
+        https://github.com/triton-inference-server/server/releases/download/v2.68.0/tritonserver_sdk-2.68.0+nv26.04-49346681-cu132-cp312-manylinux_2_28-aarch64.zip ||
+        ! unzip -q "$tmp_dir/sdk.zip" -d "$tmp_dir" ||
+        ! mkdir "$tmp_dir/sdk" ||
+        ! mv "$tmp_dir/tritonserver_sdk/install/include" "$tmp_dir/sdk/include" ||
+        ! mv "$tmp_dir/tritonserver_sdk/install/lib64" "$tmp_dir/sdk/lib"; then
+      rm -rf "$tmp_dir"
+      return 1
+    fi
+  else
+    echo "--- Triton client SDK: downloading complete $PLATFORM 2.74.0 / 26.10 SDK ---"
+    if ! mkdir "$tmp_dir/sdk" ||
+        ! python3 -I -B "$SCRIPT_DIR/download_triton_client_sdk.py" \
+            --platform "$PLATFORM" --destination "$tmp_dir/sdk"; then
+      rm -rf "$tmp_dir"
+      return 1
+    fi
+  fi
+  include_dir=$tmp_dir/sdk/include
+  lib_dir=$tmp_dir/sdk/lib
+  if [[ ! -r "$include_dir/grpc_client.h" || ! -r "$include_dir/common.h" ||
+        ! -r "$lib_dir/libgrpcclient.so" ]] ||
+      ! triton_client_library_dir_is_complete "$lib_dir" "$tmp_dir/sdk"; then
+    rm -rf "$tmp_dir"
+    echo "error: staged Triton SDK lacks the inference-server static dependencies." >&2
+    return 1
+  fi
+  mkdir -p /opt/tritonclient
+  rm -rf /opt/tritonclient/include /opt/tritonclient/lib
+  mv "$include_dir" /opt/tritonclient/include
+  mv "$lib_dir" /opt/tritonclient/lib
+  rm -rf "$tmp_dir"
+  TRITON_CLIENT_SDK_ROOT=/opt/tritonclient
+}
+triton_headers_ready=1
 for header in grpc_client.h common.h; do
   if [[ ! -r "$TRITON_CLIENT_SDK_ROOT/include/$header" ]]; then
-    echo "error: provide the matching vendor Triton C++ SDK at TRITON_CLIENT_SDK_ROOT (missing include/$header)." >&2
-    echo "x86/SBSA use the 26.10-py3-sdk image's /workspace/install; Jetson needs a JetPack/TRT11.4.1-qualified SDK." >&2
-    exit 1
+    triton_headers_ready=0
+    break
   fi
 done
-triton_client_library_dir_is_complete() {
-  local directory=$1 library
-  for library in libprotobuf.a libcares.a; do
-    [[ -r "$directory/$library" ]] || return 1
-  done
-  # The public ARM64 SDK bundles gRPC into libgrpcclient.so and does not ship
-  # libgrpc++.a. The source Makefiles link -lgrpcclient, not a separate gRPC
-  # archive. Static-only providers still need the complete static dependency set.
-  [[ ! -r "$directory/libgrpcclient.so" ]] || return 0
-  for library in libgrpcclient.a libgrpcclient_static.a libgrpc++.a; do
-    [[ -r "$directory/$library" ]] || return 1
-  done
-}
-# Some SDK layouts contain both directories. Prefer lib/ only when complete;
-# never combine dependencies from two incomplete provider directories.
+# Recheck libraries even on resume: the old manylinux provider has valid
+# headers/shared client but is missing the modern core's static gRPC archives.
 TRITON_CLIENT_SDK_LIB_DIR=
 for triton_client_candidate in "$TRITON_CLIENT_SDK_ROOT/lib" "$TRITON_CLIENT_SDK_ROOT/lib64"; do
   if triton_client_library_dir_is_complete "$triton_client_candidate"; then
@@ -354,10 +411,15 @@ for triton_client_candidate in "$TRITON_CLIENT_SDK_ROOT/lib" "$TRITON_CLIENT_SDK
     break
   fi
 done
-if [[ -z "$TRITON_CLIENT_SDK_LIB_DIR" ]]; then
-  echo "error: provide one complete matching Triton client SDK in $TRITON_CLIENT_SDK_ROOT/lib or lib64." >&2
-  echo 'Required: libprotobuf.a, libcares.a, and libgrpcclient.so; static-only providers also need libgrpcclient.a, libgrpcclient_static.a, and libgrpc++.a.' >&2
-  exit 1
+if [[ "$triton_headers_ready" -eq 0 || -z "$TRITON_CLIENT_SDK_LIB_DIR" ]]; then
+  if [[ "$TRITON_CLIENT_SDK_ROOT" == /opt/tritonclient ]]; then
+    install_published_triton_sdk || exit 1
+    TRITON_CLIENT_SDK_LIB_DIR=/opt/tritonclient/lib
+  else
+    echo "error: provide a complete matching Triton C++ SDK at TRITON_CLIENT_SDK_ROOT (C++ headers and one complete lib/ or lib64/ directory)." >&2
+    echo "For protobuf 6+, the core requires the SDK's static client, gRPC, protobuf, Abseil, upb and support archives; libgrpcclient.so alone is insufficient." >&2
+    exit 1
+  fi
 fi
 echo "--- Triton client SDK: caller/preinstalled provider $TRITON_CLIENT_SDK_ROOT ---"
 echo "    File checks do not prove provider release identity; use a reviewed matching SDK."
@@ -453,6 +515,36 @@ if [[ -v PROTOC_ROOT ]]; then
   echo "    Stage deps-protoc: DONE"
 elif PROTOC_SELECTED_VERSION=$(validate_protoc_provider /opt/proto "$TRITON_CLIENT_SDK_ROOT" 2>/dev/null); then
   echo "--- Protobuf compiler $PROTOC_SELECTED_VERSION (using matching /opt/proto provider) ---"
+  mark_stage_done deps-protoc
+  echo "    Stage deps-protoc: DONE"
+elif [[ "$PROTOC_REQUIRED_VERSION" == 33.5 ]]; then
+  echo "--- Protobuf compiler v33.5 (PLATFORM=$PLATFORM) ---"
+  case "$PLATFORM" in
+    x86)
+      protoc_name=protoc-33.5-linux-x86_64.zip
+      protoc_sha=24e58fb231d50306ee28491f33a170301e99540f7e29ca461e0e80fd1239f8d1
+      ;;
+    aarch64|sbsa)
+      protoc_name=protoc-33.5-linux-aarch_64.zip
+      protoc_sha=2b0fcf9b2c32cbadccc0eb7a88b841fffecd4a06fc80acdba2b5be45e815c38a
+      ;;
+    *)
+      echo "error: no protoc 33.5 archive is selected for PLATFORM=$PLATFORM." >&2
+      exit 1
+      ;;
+  esac
+  curl -fL --retry 2 -o "/tmp/$protoc_name" \
+    "https://github.com/protocolbuffers/protobuf/releases/download/v33.5/$protoc_name"
+  if [[ "$(sha256sum "/tmp/$protoc_name" | awk '{print $1}')" != "$protoc_sha" ]]; then
+    rm -f "/tmp/$protoc_name"
+    echo "error: protoc 33.5 archive checksum mismatch." >&2
+    exit 1
+  fi
+  mkdir -p /opt/proto
+  unzip -o "/tmp/$protoc_name" -d /opt/proto
+  chmod -R +rx /opt/proto/
+  rm -f "/tmp/$protoc_name"
+  PROTOC_SELECTED_VERSION=$(validate_protoc_provider /opt/proto "$TRITON_CLIENT_SDK_ROOT") || exit 1
   mark_stage_done deps-protoc
   echo "    Stage deps-protoc: DONE"
 elif [[ "$PROTOC_REQUIRED_VERSION" != 3.21.12 || "$PLATFORM" = "sbsa" ]]; then
@@ -650,12 +742,105 @@ fi
 # ---------------------------------------------------------------------------
 # VPI4 development headers (ARM must retain the target vendor4.1.6 provider)
 # ---------------------------------------------------------------------------
-echo ""
-if [[ "$PLATFORM" == aarch64 && -r /proc/device-tree/model ]] &&
-    [[ "$(tr -d '\0' < /proc/device-tree/model)" == *IGX* ]]; then
-  echo "--- VPI (IGX keeps its existing platform stack; this upgrade does not install a replacement) ---"
+
+ds_vpi_installed_package() {
+  local package=$1 state version error_flag query_status
+  if state=$(dpkg-query -W -f='${db:Status-Status}\t${db:Status-Eflag}\t${Version}\n' "$package" 2>/dev/null); then
+    query_status=0
+  else
+    query_status=$?
+    if [[ "$query_status" -ne 1 || -n "$state" ]]; then
+      echo "error: could not reliably query dpkg state for $package (status $query_status)." >&2
+      return 1
+    fi
+    printf '\n'
+    return 0
+  fi
+  IFS=$'\t' read -r state error_flag version <<<"$state"
+  if [[ "$error_flag" != ok ]]; then
+    echo "error: $package has dpkg error flag '$error_flag'; repair it before building." >&2
+    return 1
+  fi
+  case "$state" in
+    installed)
+      [[ -n "$version" ]] || { echo "error: missing installed version for $package." >&2; return 1; }
+      printf '%s\n' "$version" ;;
+    ''|not-installed|config-files) printf '\n' ;;
+    *) echo "error: $package has partial dpkg state '$state'; repair it before building." >&2; return 1 ;;
+  esac
+}
+
+ds_vpi_is_x86_package_version() {
+  [[ "$1" =~ ^([0-9]+:)?4\.1\.4([+-]|$) ]]
+}
+
+ds_vpi_install_x86() {
+  local provider=$1 destination=$2 explicit_provider=$3
+  local runtime_version dev_version selected= candidate package installed holds
+  local runtime_versions dev_versions
+  # shellcheck source=lib_vpi_runtime.sh
+  source "$SCRIPT_DIR/lib_vpi_runtime.sh"
+  if [[ "$explicit_provider" -eq 0 ]]; then
+    runtime_version=$(ds_vpi_installed_package libnvvpi4) || return 1
+    dev_version=$(ds_vpi_installed_package vpi4-dev) || return 1
+    if [[ -n "$runtime_version" && "$runtime_version" == "$dev_version" ]] &&
+       ds_vpi_is_x86_package_version "$runtime_version"; then
+      echo "--- VPI4.1.4 (healthy installed runtime/development pair; no APT changes) ---"
+    else
+      apt-get install -y gnupg software-properties-common || return 1
+      apt-key adv --fetch-key https://repo.download.nvidia.com/jetson/jetson-ota-public.asc || return 1
+      if [[ "$(lsb_release -cs)" == noble ]]; then
+        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.2 main' || return 1
+      else
+        add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/jammy r39.2 main' || return 1
+      fi
+      apt-get update || return 1
+      runtime_versions=$(apt-cache madison libnvvpi4 | awk '{print $3}') || return 1
+      dev_versions=$(apt-cache madison vpi4-dev | awk '{print $3}') || return 1
+      while IFS= read -r candidate; do
+        if ds_vpi_is_x86_package_version "$candidate" && grep -Fxq -- "$candidate" <<<"$dev_versions"; then
+          selected=$candidate
+          break
+        fi
+      done <<<"$runtime_versions"
+      if [[ -z "$selected" ]]; then
+        echo "error: the x86 repository has no matching libnvvpi4/vpi4-dev VPI4.1.4 package pair." >&2
+        return 1
+      fi
+      holds=$(apt-mark showhold) || return 1
+      for package in libnvvpi4 vpi4-dev; do
+        installed=$runtime_version
+        [[ "$package" != vpi4-dev ]] || installed=$dev_version
+        if grep -Fxq -- "$package" <<<"$holds" && [[ "$installed" != "$selected" ]]; then
+          echo "error: $package is held at $installed; the build will not override the hold for $selected." >&2
+          return 1
+        fi
+        if [[ -n "$installed" ]] && dpkg --compare-versions "$installed" gt "$selected"; then
+          echo "    $package $installed is newer than reviewed x86 VPI $selected; downgrading this pair only."
+        fi
+      done
+      # x86 stays on the reviewed 4.1.4 pair. A machine that already has 4.1.6
+      # otherwise stops here, because apt refuses a versioned downgrade without
+      # this flag. The flag applies only to this pair.
+      apt-get install -y --no-remove --allow-downgrades "libnvvpi4=$selected" "vpi4-dev=$selected" || return 1
+      runtime_version=$(ds_vpi_installed_package libnvvpi4) || return 1
+      dev_version=$(ds_vpi_installed_package vpi4-dev) || return 1
+      if [[ "$runtime_version" != "$selected" || "$dev_version" != "$selected" ]]; then
+        echo "error: VPI installation did not produce the matching $selected runtime/development pair." >&2
+        return 1
+      fi
+    fi
+  else
+    echo "--- VPI4.1.4 (validating explicit preprovisioned x86 provider $provider; no APT changes) ---"
+  fi
+  ds_vpi_validate_x86_headers "$provider" || return 1
+  ds_vpi_stage_x86_runtime "$provider/lib/x86_64-linux-gnu" "$destination" || return 1
   mark_stage_done deps-vpi4
-elif [[ "$PLATFORM" == aarch64 || "$PLATFORM" == sbsa ]]; then
+  echo "    Stage deps-vpi4: DONE (x86 VPI4.1.4 headers and SDK runtime verified)"
+}
+
+echo ""
+if [[ "$PLATFORM" == aarch64 || "$PLATFORM" == sbsa ]]; then
   VPI_DIR=${VPI_DIR-/opt/nvidia/vpi4}
   VPI_HEADER="$VPI_DIR/include/vpi/VersionDef.h"
   if [[ ! -r "$VPI_HEADER" ]]; then
@@ -671,28 +856,11 @@ elif [[ "$PLATFORM" == aarch64 || "$PLATFORM" == sbsa ]]; then
   fi
   echo "--- VPI4.1.6 (using existing ARM vendor headers; no x86 repository added) ---"
   mark_stage_done deps-vpi4
-elif stage_is_done deps-vpi4; then
-  echo "--- VPI4 (skipped, already DONE) ---"
 else
-  echo "--- VPI4 ---"
-  apt-get install -y gnupg software-properties-common
-  apt-key adv --fetch-key https://repo.download.nvidia.com/jetson/jetson-ota-public.asc
-  if [[ "$(lsb_release -cs)" == "noble" ]]; then
-    add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/noble r39.2 main'
-  else
-    add-apt-repository -y 'deb https://repo.download.nvidia.com/jetson/x86_64/jammy r39.2 main'
-  fi
-  apt-get update
-  # Keep the existing x86 VPI4.1.3 baseline instead of selecting a newer
-  # repository candidate merely because ARM uses VPI4.1.6.
-  VPI_PACKAGE_VERSION=$(apt-cache madison vpi4-dev | awk '$3 ~ /^4\.1\.3(-|$)/ {print $3; exit}')
-  if [[ -z "$VPI_PACKAGE_VERSION" ]]; then
-    echo "error: the configured x86 repository has no VPI4.1.3 development package; provision the reviewed matching vendor package." >&2
-    exit 1
-  fi
-  apt-get install -y "vpi4-dev=$VPI_PACKAGE_VERSION"
-  mark_stage_done deps-vpi4
-  echo "    Stage deps-vpi4: DONE"
+  # A previous DONE marker must not mask a 4.1.3 bundle restored by artifacts.
+  VPI_EXPLICIT_PROVIDER=0
+  [[ ! -v VPI_DIR ]] || VPI_EXPLICIT_PROVIDER=1
+  ds_vpi_install_x86 "${VPI_DIR-/opt/nvidia/vpi4}" "$INSTALL_DIR" "$VPI_EXPLICIT_PROVIDER"
 fi
 
 # ---------------------------------------------------------------------------

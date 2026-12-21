@@ -56,7 +56,7 @@ Runs a Docker image with optional model repository mounting. Useful for testing 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `image_name` | string | Yes | — | Docker image to run. |
-| `model_repo_container` | string | No | — | Container path where the model repository is mounted. Must exactly match `model_repo` in the pipeline config (baked in at build time). Omit if no model repo is needed. |
+| `model_repo_container` | string | No | — | Container path where the model repository is mounted. Must exactly match `model_repo` in the pipeline config (baked in at build time). Omit if no model repo is needed. The model repository is mounted **read-only** (`:ro`). |
 | `server_type` | string | No | `serverless` | Type hint to choose networking defaults. Non-serverless servers run on the host network. |
 | `env` | object | No | — | Environment variables (`KEY: VALUE` pairs). |
 | `cmd` | string[] | No | — | Command-line arguments after the image name. For serverless flows, pass inputs as `--<name> <value>` flags using **hyphens** (not underscores): e.g. `["--media-url", "/path/to/video.mp4"]`. |
@@ -111,7 +111,9 @@ Each item in `model_configs`:
 | `path` | string | No | NGC registry path (e.g. `nvidia/tao/grounding_dino`) or HF repo id (e.g. `Qwen/Qwen2.5-VL-3B-Instruct`). |
 | `version` | string | No | NGC version tag (e.g. `grounding_dino_swin_tiny_commercial_deployable_v1.0`). Required for NGC. |
 | `configs` | object | No | `{filename: inline_content}` dict of runtime config files to write into the model directory. |
-| `post_script` | string | No | Inline shell script executed after download, from the model directory. |
+| `post_script` | string | No | Inline shell script executed on the host after download, from the model directory. **Disabled by default**: the entry is skipped unless the server is started with `--allow-post-script` (or `MCP_ALLOW_POST_SCRIPT=1`). Only enable it for trusted clients. |
+
+`name` and the `configs` filenames must resolve inside the model root (and the model directory, respectively); entries that escape are skipped.
 
 > **Tip:** If the NGC model path or version is unknown, run `ngc registry model info <org>/<team>/<model_name>` to find correct values before calling this tool.
 
@@ -212,8 +214,11 @@ For deployments where the MCP server runs on a separate host, use `mcp/server_ma
 # Start (picks up MCP_API_KEY and MCP_WORKSPACE_ROOT from the environment)
 ./mcp/server_manager.sh start --port 8888
 
+# The server binds to 127.0.0.1 by default. To accept remote clients, bind a
+# non-loopback address and set an API key (a non-loopback host without
+# --api-key is refused unless you pass --allow-unauthenticated).
 # Start with explicit options
-./mcp/server_manager.sh start --port 8888 --api-key MY_SECRET \
+./mcp/server_manager.sh start --host 0.0.0.0 --port 8888 --api-key MY_SECRET \
     --workspace-root /var/tmp/ib-workspaces \
     --model-root /var/tmp/ib-models
 

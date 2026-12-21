@@ -17,11 +17,17 @@
 #   logs     Tail the server log (Ctrl-C to exit)
 #
 # Options (start / restart):
-#   --host HOST          Network interface to bind  (default: 0.0.0.0)
+#   --host HOST          Network interface to bind  (default: 127.0.0.1; a non-loopback
+#                        host requires --api-key or --allow-unauthenticated)
 #   --port PORT          TCP port to listen on       (default: 8000)
 #   --api-key TOKEN      Bearer token for auth       (sets MCP_API_KEY in the server env)
 #   --workspace-root DIR Per-client workspace base   (overrides MCP_WORKSPACE_ROOT)
 #   --model-root DIR     Shared model download root  (overrides MCP_MODEL_ROOT)
+#   --allow-post-script  Let prepare_model_repository run caller-supplied post_script
+#                        shell code on the host (default: disabled; MCP_ALLOW_POST_SCRIPT=1)
+#   --allow-unauthenticated
+#                        Permit a non-loopback --host without --api-key
+#                        (default: refused; MCP_ALLOW_UNAUTHENTICATED=1)
 #
 # Environment variables (used when corresponding flag is not set):
 #   MCP_API_KEY          Bearer token for authentication
@@ -80,11 +86,13 @@ is_running() {
 # ---------------------------------------------------------------------------
 cmd_start() {
     # ---- Parse start options -----------------------------------------------
-    local host="0.0.0.0"
+    local host="127.0.0.1"
     local port="8000"
     local api_key="${MCP_API_KEY:-}"
     local workspace_root="${MCP_WORKSPACE_ROOT:-}"
     local model_root="${MCP_MODEL_ROOT:-}"
+    local allow_post_script="${MCP_ALLOW_POST_SCRIPT:-}"
+    local allow_unauth="${MCP_ALLOW_UNAUTHENTICATED:-}"
 
     while [[ $# -gt 0 ]]; do
         local opt="$1"
@@ -94,6 +102,8 @@ cmd_start() {
             --api-key)        api_key="$2";        shift 2 ;;
             --workspace-root) workspace_root="$2"; shift 2 ;;
             --model-root)     model_root="$2";     shift 2 ;;
+            --allow-post-script)     allow_post_script=1; shift ;;
+            --allow-unauthenticated) allow_unauth=1;      shift ;;
             *) die "Unknown option for start: ${opt}" ;;
         esac
     done
@@ -111,6 +121,8 @@ cmd_start() {
     local cmd=("${py}" "${MCP_SERVER}" --transport sse --host "${host}" --port "${port}")
     [[ -n "${workspace_root}" ]] && cmd+=(--workspace-root "${workspace_root}")
     [[ -n "${model_root}"     ]] && cmd+=(--model-root     "${model_root}")
+    [[ "${allow_post_script}" == "1" ]] && cmd+=(--allow-post-script)
+    [[ "${allow_unauth}" == "1" ]] && cmd+=(--allow-unauthenticated)
 
     # ---- Start in background -----------------------------------------------
     log "Starting MCP server..."
@@ -127,6 +139,7 @@ cmd_start() {
     sleep 2
     if ! is_running; then
         rm -f "${PID_FILE}"
+        tail -n 5 "${LOG_FILE}" >&2 || true
         die "Server failed to start. Check the log: ${LOG_FILE}"
     fi
 

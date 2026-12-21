@@ -1,5 +1,41 @@
 # Unreleased
 
+## Service Maker
+
+- Object labels now truncate at a complete UTF-8 character within the 127-byte
+  limit, keeping long labels readable through the Python API.
+- Fixed a race in Python `MediaExtractor.append()` that could crash the
+  application or miss the end of a chunk when frames or completion events
+  arrived before the source ID was assigned.
+
+## Inference Builder MCP server: Docker arguments
+
+- The Docker tools (`docker_run_image`, `build_docker_image`,
+  `docker_stop_container`, `docker_fetch_log`) now validate image references,
+  container names, environment variable names and the model mount path, and
+  pass `--` before positional operands, so a tool argument can no longer be
+  interpreted as a Docker option. `cmd` is still passed to the container
+  unchanged.
+
+## Service Maker Python buffers
+
+- `Buffer(data)` now copies Python `bytes` and NumPy `uint8` arrays, including
+  strided views, in C order. A zero-length payload keeps the feed open.
+  Return `Buffer()` to signal end of stream.
+- Unsupported inputs, including arrays with other element types, raise
+  `TypeError`. If `BufferProvider.generate()` raises an exception, is missing
+  or returns a value other than a `Buffer`, Service Maker reports the error
+  through `sys.unraisablehook` and ends that feed.
+
+
+## Inference Builder MCP server: session workspaces
+
+- Session ids are validated before they name a workspace directory. On the
+  legacy SSE transport the server-issued session id is used instead of the
+  client's `mcp-session-id` header, and a session's workspace is removed when
+  its SSE connection closes, so its files
+  are no longer downloadable afterwards.
+
 ## TensorRT 11 upgrade preparation
 
 - Align source/API/compiler and build/package defaults with DeepStream 9.2.1,
@@ -22,6 +58,28 @@ Full source-build, source4 and non-x86 runtime validation remain pending.
 - `nvv4l2decoder` now restarts the decoder when a new H.264/H.265 sequence keeps
   the resolution but needs a larger DPB, instead of decoding it with the smaller
   buffers of the first sequence ([#133](https://github.com/NVIDIA/DeepStream/issues/133)).
+
+## Inference Builder MCP server: safer defaults
+
+- **Behavior change:** `prepare_model_repository` rejects `post_script` unless
+  the server is started with `--allow-post-script` (`MCP_ALLOW_POST_SCRIPT=1`).
+- **Behavior change:** SSE mode binds `127.0.0.1` by default (also in
+  `server_manager.sh`). Binding a non-loopback address without an API key is
+  refused unless `--allow-unauthenticated` (`MCP_ALLOW_UNAUTHENTICATED=1`) is
+  given.
+- A loopback bind also rejects requests whose `Host`/`Origin` is not a loopback
+  name (DNS-rebinding protection).
+- Model names, `configs` filenames, NGC `path`/`version`, Hugging Face `path`
+  and the generate log name are checked so they cannot resolve outside their
+  directories.
+- The shared model repository is mounted read-only (`:ro`) into containers.
+
+## Service Maker Python probes
+
+- Service Maker now reports exceptions from Python buffer and batch metadata
+  probes through `sys.unraisablehook` and passes the buffer downstream.
+  Metadata edits made before an exception remain visible. Returning `False`
+  from `BufferOperator.handle_buffer` still drops the buffer.
 
 ## MV3DT SCOUT and WILDTRACK samples
 

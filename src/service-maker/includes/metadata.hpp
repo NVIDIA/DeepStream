@@ -243,6 +243,7 @@ class ObjectMetadata : public Metadata {
   void setTextParams(const NvOSD_TextParams&);
   /** @brief A string to describe the object class */
   std::string label() const;
+  /** @brief Store up to 127 bytes of a UTF-8 label without splitting a code point. */
   void setLabel(std::string);
   /** @brief Bounding box of the object */
   NvBbox_Coords& nvBboxInfo() const;
