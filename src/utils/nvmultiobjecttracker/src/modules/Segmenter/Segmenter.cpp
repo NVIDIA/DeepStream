@@ -1925,20 +1925,13 @@ void Segmenter::outputMaskObj(const std::shared_ptr<NvTrackedObject> target, NvM
         bboxOriginalSize.width, bboxOriginalElements, bboxDecOutput, m_targetMaskOriginalSrcSize_d
     );
 
-    /// Check if mask is allocated with enough memory.
-    if (maskOriginal.data == nullptr)
-    {
-        CLOG(
-            std::string( "!!![WARNING] Invalid pointer encountered when outputting segmentation mask. Reallocating array memory..." ).c_str()
-        );
-        maskOriginal.data = new float[m_originalSrcImageSize.width * m_originalSrcImageSize.height];
-        maskOriginal.allocatedSize = uint32_t(m_originalSrcImageSize.width * m_originalSrcImageSize.height);
-    }
-    else if (m_originalSrcImageSize.width * m_originalSrcImageSize.height > int(maskOriginal.allocatedSize))
+    /// Size mask memory to the mask being output and only grow it, so the whole buffer gets written
+    /// and no partially used huge-page ranges are left for khugepaged to fill.
+    if (maskOriginal.data == nullptr || bboxOriginalElements > maskOriginal.allocatedSize)
     {
         delete[] maskOriginal.data;
-        maskOriginal.data = new float[m_originalSrcImageSize.width * m_originalSrcImageSize.height];
-        maskOriginal.allocatedSize = uint32_t(m_originalSrcImageSize.width * m_originalSrcImageSize.height);
+        maskOriginal.data = new float[bboxOriginalElements];
+        maskOriginal.allocatedSize = bboxOriginalElements;
     }
 
     /// Fill mask output.
