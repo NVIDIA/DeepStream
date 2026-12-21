@@ -4,6 +4,9 @@
 
 - Object labels now truncate at a complete UTF-8 character within the 127-byte
   limit, keeping long labels readable through the Python API.
+- Fixed a race in Python `MediaExtractor.append()` that could crash the
+  application or miss the end of a chunk when frames or completion events
+  arrived before the source ID was assigned.
 
 ## Service Maker Python buffers
 
