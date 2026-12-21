@@ -167,6 +167,7 @@ namespace pydeepstreamdoc
                 :ivar mask_params: :class:`NvOSD_MaskParams`, Mask parameters for the object. This mask is overlaid over the object See :class:`NvOSD_MaskParams`
                 :ivar text_params: :class:`NvOSD_TextParams`, Text for describing the object. See :class:`NvOSD_TextParams`
                 :ivar label: *str*, Label describing the class of the detected object.
+                    Assignments store up to 127 UTF-8 bytes without splitting a code point.
                 :ivar classifier_items: *iterator* Iterator over items of type :class:`ClassifierMetadata` in use in the current object.
                 :ivar tensor_items: *iterator* Iterator over items of type :class:`UserMetadata` in use in the current object as items of type :class:`TensorOutputUserMetadata`
                     Each item *user_meta* can be called as :class:`TensorOutputUserMetadata` by calling *user_meta.as_tensor_output()*.

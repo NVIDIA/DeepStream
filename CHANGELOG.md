@@ -1,5 +1,10 @@
 # Unreleased
 
+## Service Maker
+
+- Object labels now truncate at a complete UTF-8 character within the 127-byte
+  limit, keeping long labels readable through the Python API.
+
 ## Service Maker Python buffers
 
 - `Buffer(data)` now copies Python `bytes` and NumPy `uint8` arrays, including
@@ -9,6 +14,7 @@
   `TypeError`. If `BufferProvider.generate()` raises an exception, is missing
   or returns a value other than a `Buffer`, Service Maker reports the error
   through `sys.unraisablehook` and ends that feed.
+
 
 ## TensorRT 11 upgrade preparation
 
