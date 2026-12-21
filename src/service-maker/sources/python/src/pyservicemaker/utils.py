@@ -152,8 +152,20 @@ class StreamFrameRetriever(BufferRetriever):
         except queue.Full:
             threading.Thread(target=q.put, args=(None,), daemon=True).start()
 
-    def add_chunk(self, chunk: MediaChunk, q: queue.Queue):
+    def add_chunk(
+            self,
+            chunk: MediaChunk,
+            q: queue.Queue,
+            source_manager: Optional[SourceManager] = None,
+    ) -> None:
         with self._lock:
+            if source_manager is not None:
+                # add_source releases the GIL. Keep consume() and finish_chunk()
+                # waiting until the ID, chunk and queue are all available.
+                source_id = source_manager.add_source(chunk.source)
+                if source_id < 0:
+                    raise RuntimeError("Failed to register media source")
+                chunk.id = source_id
             self._chunks.append(chunk)
             self._queues.append(q)
 
@@ -499,12 +511,18 @@ class MediaExtractor:
         self._executor.shutdown()
 
     def append(self, chunk: MediaChunk):
+        """Register a dynamic source and return its frame queue.
+
+        The queue receives None when the chunk ends. If source registration
+        fails, raise RuntimeError without leaving a pending chunk.
+        """
         if self._source_managers:
             with self._append_lock:
                 pipeline_index = self._auto_index
                 q = queue.Queue(self._max_q_size)
-                self._retrievers[pipeline_index].add_chunk(chunk, q)
-                chunk.id = self._source_managers[pipeline_index].add_source(chunk.source)
+                self._retrievers[pipeline_index].add_chunk(
+                    chunk, q, self._source_managers[pipeline_index]
+                )
                 self._auto_index = (pipeline_index + 1) % len(self._source_managers)
                 return q
         else:
