@@ -53,6 +53,21 @@
 These changes are upgrade preparation, not completed release qualification.
 Full source-build, source4 and non-x86 runtime validation remain pending.
 
+## Inference Builder MCP server: safer defaults
+
+- **Behavior change:** `prepare_model_repository` rejects `post_script` unless
+  the server is started with `--allow-post-script` (`MCP_ALLOW_POST_SCRIPT=1`).
+- **Behavior change:** SSE mode binds `127.0.0.1` by default (also in
+  `server_manager.sh`). Binding a non-loopback address without an API key is
+  refused unless `--allow-unauthenticated` (`MCP_ALLOW_UNAUTHENTICATED=1`) is
+  given.
+- A loopback bind also rejects requests whose `Host`/`Origin` is not a loopback
+  name (DNS-rebinding protection).
+- Model names, `configs` filenames, NGC `path`/`version`, Hugging Face `path`
+  and the generate log name are checked so they cannot resolve outside their
+  directories.
+- The shared model repository is mounted read-only (`:ro`) into containers.
+
 ## Service Maker Python probes
 
 - Service Maker now reports exceptions from Python buffer and batch metadata

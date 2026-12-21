@@ -133,7 +133,7 @@ MCP_API_KEY=MY_SECRET ./mcp/server_manager.sh start --port 8000
 ./mcp/server_manager.sh stop
 ```
 
-Omit `MCP_API_KEY` to allow unauthenticated access. Use `--workspace-root` to set a custom directory for per-session workspaces.
+The server binds to `127.0.0.1` by default, so only local clients can connect. To accept remote clients, add `--host 0.0.0.0` (or a specific interface); a non-loopback bind requires `MCP_API_KEY` / `--api-key`, or `--allow-unauthenticated` on a trusted network. `post_script` in `prepare_model_repository` is disabled unless you pass `--allow-post-script`. Use `--workspace-root` to set a custom directory for per-session workspaces.
 
 ### Connect to the MCP Server
 
