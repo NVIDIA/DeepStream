@@ -90,6 +90,12 @@ Full source-build, source4 and non-x86 runtime validation remain pending.
 - Reorganize the MV3DT configuration templates into per-detector profiles with a
   shared `common/` folder.
 
+## Service Maker feeder shutdown
+
+- Freeing a Python pipeline now lets a blocked buffer provider finish without
+  deadlocking. The feeder discards data and end-of-stream notifications returned
+  during shutdown and preserves the 9.2 C++ layout for existing feeder plugins.
+
 # DeepStream 9.2.0 (19 October 2026)
 
 ## Source availability

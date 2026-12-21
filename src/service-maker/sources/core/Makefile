@@ -91,6 +91,15 @@ LIBS+= $(shell pkg-config --libs $(PKGS))
 
 all: $(LIB)
 
+.PHONY: check
+check: build/test_data_feeder
+	LD_LIBRARY_PATH="$(CURDIR):$(LIB_INSTALL_DIR)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" timeout 15s ./$<
+
+build/test_data_feeder: tests/test_data_feeder.cpp $(LIB)
+	mkdir -p $(@D)
+	$(CXX) $(CFLAGS) $(CXXFLAGS) -o $@ $< -L. -lnvds_service_maker \
+		-Wl,-rpath-link,$(LIB_INSTALL_DIR) $(shell pkg-config --libs gstreamer-app-1.0) -pthread
+
 %.o: %.cpp $(INCS) Makefile
 	$(CXX) -c -o $@ $(CFLAGS) $(CXXFLAGS) $<
 
@@ -104,4 +113,4 @@ install: $(LIB)
 	cp -rv $(LIB) $(LIB_INSTALL_DIR)
 
 clean:
-	rm -rf $(OBJS) $(LIB)
+	rm -rf $(OBJS) $(LIB) build/test_data_feeder

@@ -98,6 +98,9 @@ class DataFeeder : public SignalHandler {
   bool doFeed(void* appsrc, unsigned int size);
 
  protected:
+  /** @brief Stop the feeding thread and wait for it to exit. */
+  void shutdown();
+
   std::unique_ptr<IDataProvider> data_provider_;
   std::thread worker_;
   std::mutex mutex_;
