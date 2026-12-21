@@ -22,6 +22,7 @@ to MCP-compatible clients like Cursor.
 """
 
 import argparse
+import anyio
 import asyncio
 import os
 import sys
@@ -56,6 +57,44 @@ import uuid
 
 # Add the builder directory to Python path
 sys.path.append(str(Path(__file__).parent.parent / "builder"))
+
+
+# ---------------------------------------------------------------------------
+# Session id validation
+#
+# The session id names the per-session workspace directory
+# (``{workspace_root}/{session_id}``). ``pathlib`` discards the base path when
+# the joined part is absolute, so an unvalidated id could point the workspace
+# outside the workspace root. Ids are therefore restricted to a conservative
+# charset (the MCP SDK issues uuid4 hex ids) and every workspace path is
+# verified to be a direct child of the workspace root.
+#
+# Where the id comes from depends on the transport, which the server itself
+# records in the ASGI scope (a client cannot set scope keys), so it does not
+# depend on the URL path, a mount prefix or the Starlette version:
+#   * Streamable HTTP (/mcp): the ``mcp-session-id`` header. The SDK session
+#     manager rejects ids it did not issue.
+#   * Legacy SSE (/messages/): the ``session_id`` query parameter, which the
+#     SDK validates against the sessions it issued (the id is canonicalised to
+#     UUID hex so alternate spellings cannot alias a session). The
+#     ``mcp-session-id`` header is NOT checked by the SDK on this path, so it
+#     is ignored here.
+# A request that carries no transport marker is refused (fail closed).
+# ---------------------------------------------------------------------------
+_SESSION_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+_TRANSPORT_SCOPE_KEY = "inference_builder.mcp_transport"
+_TRANSPORT_SSE = "sse"
+_TRANSPORT_STREAMABLE = "streamable"
+
+
+def _validate_session_id(value: Any) -> str:
+    """Return ``value`` if it is a safe session id, else raise ValueError."""
+    if not isinstance(value, str) or not _SESSION_ID_RE.fullmatch(value):
+        raise ValueError(
+            "Invalid mcp-session-id: must be 1-64 characters of letters, "
+            "digits, '_' or '-'."
+        )
+    return value
 
 
 def load_allowed_servers() -> list:
@@ -179,6 +218,9 @@ class InferenceBuilderMCPServer:
         # Per-client workspace support (SSE transport only)
         self._workspace_root = workspace_root
         self._session_workspaces: dict[str, Path] = {}
+        # Transport ("sse" / "streamable") of every session that owns a
+        # workspace, so the workspace can be removed when that session ends.
+        self._session_transports: dict[str, str] = {}
         # Shared model repository root (across all sessions)
         self._model_root = model_root
         # Base URL set by run_sse_server so tools can construct download links
@@ -1241,6 +1283,10 @@ class InferenceBuilderMCPServer:
         )
 
         try:
+            # Validate the session id once, up front, so a malformed id fails
+            # the call before any tool has side effects.
+            self._get_session_id()
+
             if name == "generate_inference_pipeline":
                 result = await self._generate_pipeline(arguments)
             elif name == "build_docker_image":
@@ -1298,18 +1344,47 @@ class InferenceBuilderMCPServer:
         except Exception:
             pass  # no request context in stdio mode — local log is sufficient
 
-    def _get_session_id(self) -> str | None:
-        """Return the ``mcp-session-id`` for the current HTTP request, or None.
+    def _get_session_context(self) -> tuple[str | None, str | None]:
+        """Return ``(session_id, transport)`` for the current request.
 
-        Returns None when running over stdio or when the transport is stateless.
+        Returns ``(None, None)`` outside an HTTP request (stdio). Raises
+        ValueError for an HTTP request whose session id is missing, malformed
+        or whose transport is not recognised, so the caller never falls back to
+        the server's working directory.
         """
         try:
             ctx = self.server.request_context
-            if ctx.request is not None:
-                return ctx.request.headers.get("mcp-session-id")
-        except Exception:
-            pass
-        return None
+        except LookupError:
+            return None, None
+        req = ctx.request
+        if req is None:
+            return None, None
+
+        transport = req.scope.get(_TRANSPORT_SCOPE_KEY)
+        if transport == _TRANSPORT_SSE:
+            raw = req.query_params.get("session_id")
+            if raw is None:
+                raise ValueError("Missing SSE session_id.")
+            try:
+                # Canonical form of the id the SDK issued.
+                raw = uuid.UUID(hex=raw).hex
+            except ValueError:
+                raise ValueError("Invalid SSE session_id.") from None
+        elif transport == _TRANSPORT_STREAMABLE:
+            raw = req.headers.get("mcp-session-id")
+            if raw is None:
+                raise ValueError("Missing mcp-session-id header.")
+        else:
+            raise ValueError("Unrecognised MCP transport for this request.")
+        return _validate_session_id(raw), transport
+
+    def _get_session_id(self) -> str | None:
+        """Return the validated session id for the current HTTP request, or None.
+
+        Returns None when running over stdio. Raises ValueError for a malformed
+        or missing id on an HTTP request; call_tool reports it as an error.
+        """
+        return self._get_session_context()[0]
 
     def _inject_session_context(self, result: "CallToolResult") -> "CallToolResult":
         """Append session_id metadata to every tool response when in HTTP mode."""
@@ -1323,6 +1398,16 @@ class InferenceBuilderMCPServer:
             isError=getattr(result, "isError", False),
         )
 
+    def _safe_workspace_path(self, session_id: str) -> Path:
+        """Return the workspace path for ``session_id``, guaranteed to be a
+        direct child of the workspace root. Raises ValueError otherwise."""
+        _validate_session_id(session_id)
+        ws = self._workspace_root / session_id
+        if ws.resolve().parent != self._workspace_root.resolve():
+            raise ValueError("Invalid mcp-session-id: workspace escapes workspace root.")
+        # Keep the path in the same (possibly relative) form as workspace_root.
+        return ws
+
     def _get_session_workspace(self) -> Path | None:
         """Return (and lazily create) the workspace directory for the current session.
 
@@ -1332,14 +1417,15 @@ class InferenceBuilderMCPServer:
         """
         if self._workspace_root is None:
             return None
-        session_id = self._get_session_id()
+        session_id, transport = self._get_session_context()
         if session_id is None:
             return None
         if session_id not in self._session_workspaces:
-            ws = self._workspace_root / session_id
+            ws = self._safe_workspace_path(session_id)
             ws.mkdir(parents=True, exist_ok=True)
             self.logger.info("workspace_created session=%s path=%s", session_id, ws)
             self._session_workspaces[session_id] = ws
+            self._session_transports[session_id] = transport
         return self._session_workspaces[session_id]
 
     def _sweep_stale_workspaces(self) -> None:
@@ -1359,12 +1445,37 @@ class InferenceBuilderMCPServer:
         """Remove the workspace for a session that has explicitly disconnected."""
         import shutil
         ws = self._session_workspaces.pop(session_id, None)
+        self._session_transports.pop(session_id, None)
+        if ws is not None and self._workspace_root is not None:
+            # Defense in depth: never rmtree anything outside the workspace root.
+            root = self._workspace_root.resolve()
+            if ws.resolve().parent != root:
+                self.logger.error(
+                    "workspace_remove_refused session=%s path=%s (outside workspace root)",
+                    session_id, ws,
+                )
+                return
         if ws is not None and ws.exists():
             try:
                 await asyncio.get_running_loop().run_in_executor(None, shutil.rmtree, ws)
                 self.logger.info("workspace_removed session=%s path=%s", session_id, ws)
             except Exception as exc:
                 self.logger.warning("workspace_remove_failed session=%s: %s", session_id, exc)
+
+    async def _cleanup_ended_sessions(
+        self, transport: str, active_session_ids: set[str] | None
+    ) -> None:
+        """Remove workspaces of ``transport`` sessions that are no longer active.
+
+        ``active_session_ids`` is None when the set of live sessions cannot be
+        determined (for example an SDK without the expected attribute); nothing
+        is removed in that case.
+        """
+        if active_session_ids is None:
+            return
+        for sid, kind in list(self._session_transports.items()):
+            if kind == transport and sid not in active_session_ids:
+                await self._cleanup_session(sid)
 
     async def _run_subprocess(self, *args, **kwargs) -> subprocess.CompletedProcess:
         """Run subprocess.run() in a thread-pool executor.
@@ -2664,12 +2775,32 @@ def create_sse_app(
     # --- Legacy SSE transport --------------------------------------------------
     sse_transport = SseServerTransport("/messages/")
 
+    def _mark_transport(transport: str, app):
+        """Wrap an ASGI app so requests carry the server-set transport marker."""
+        async def marked(scope, receive, send) -> None:
+            scope[_TRANSPORT_SCOPE_KEY] = transport
+            await app(scope, receive, send)
+        return marked
+
+    def _active_sse_session_ids() -> set[str] | None:
+        # The SDK drops a session from this map when its connection closes.
+        writers = getattr(sse_transport, "_read_stream_writers", None)
+        return None if writers is None else {sid.hex for sid in writers}
+
     async def handle_sse(request: Request) -> StarletteResponse:
-        async with sse_transport.connect_sse(
-            request.scope, request.receive, request._send
-        ) as streams:
-            init_options = server.server.create_initialization_options()
-            await server.server.run(streams[0], streams[1], init_options)
+        try:
+            async with sse_transport.connect_sse(
+                request.scope, request.receive, request._send
+            ) as streams:
+                init_options = server.server.create_initialization_options()
+                await server.server.run(streams[0], streams[1], init_options)
+        finally:
+            # The SSE connection is gone: remove the workspaces of every SSE
+            # session that is no longer connected (also on cancellation).
+            with anyio.CancelScope(shield=True):
+                await server._cleanup_ended_sessions(
+                    _TRANSPORT_SSE, _active_sse_session_ids()
+                )
         return StarletteResponse()
 
     # Sentinel response used by endpoints that send the ASGI response themselves.
@@ -2683,8 +2814,14 @@ def create_sse_app(
     async def handle_mcp(request: Request) -> _AlreadyHandled:
         if request.method == "DELETE":
             session_id = request.headers.get("mcp-session-id")
-            if session_id:
+            if (
+                session_id
+                and _SESSION_ID_RE.fullmatch(session_id)
+                # Never remove an SSE session's workspace through /mcp.
+                and server._session_transports.get(session_id) == _TRANSPORT_STREAMABLE
+            ):
                 await server._cleanup_session(session_id)
+        request.scope[_TRANSPORT_SCOPE_KEY] = _TRANSPORT_STREAMABLE
         await session_manager.handle_request(request.scope, request.receive, request._send)
         return _AlreadyHandled()
 
@@ -2700,6 +2837,8 @@ def create_sse_app(
         session_id = request.headers.get("mcp-session-id")
         if not session_id:
             return JSONResponse({"error": "Missing mcp-session-id header"}, status_code=400)
+        if not _SESSION_ID_RE.fullmatch(session_id):
+            return JSONResponse({"error": "Invalid mcp-session-id header"}, status_code=400)
 
         workspace = server._session_workspaces.get(session_id)
         if workspace is None:
@@ -2738,7 +2877,7 @@ def create_sse_app(
         Route("/mcp", endpoint=handle_mcp, methods=["GET", "POST", "DELETE"]),
         # Legacy SSE — separate GET (stream) and POST (messages) endpoints
         Route("/sse", endpoint=handle_sse, methods=["GET"]),
-        Mount("/messages/", app=sse_transport.handle_post_message),
+        Mount("/messages/", app=_mark_transport(_TRANSPORT_SSE, sse_transport.handle_post_message)),
         # Session workspace browser — list directories, download files
         Route("/{path:path}", endpoint=handle_workspace, methods=["GET"]),
     ]

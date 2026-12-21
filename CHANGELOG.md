@@ -28,6 +28,14 @@
   through `sys.unraisablehook` and ends that feed.
 
 
+## Inference Builder MCP server: session workspaces
+
+- Session ids are validated before they name a workspace directory. On the
+  legacy SSE transport the server-issued session id is used instead of the
+  client's `mcp-session-id` header, and a session's workspace is removed when
+  its SSE connection closes, so its files
+  are no longer downloadable afterwards.
+
 ## TensorRT 11 upgrade preparation
 
 - Align source/API/compiler and build/package defaults with DeepStream 9.2.1,
