@@ -33,14 +33,25 @@ public:
 };
 
 class PyBufferProvider : public BufferProvider_ {
-    virtual Buffer generate(unsigned int size) {
-        PYBIND11_OVERRIDE_PURE_NAME(
-            Buffer,
-            BufferProvider_,
-            "generate",
-            generate,
-            size
-        );
+    Buffer generate(unsigned int size) override {
+        py::gil_scoped_acquire gil;
+        try {
+            auto callback = py::get_override(static_cast<BufferProvider_*>(this), "generate");
+            if (!callback) {
+                PyErr_SetString(PyExc_NotImplementedError, "BufferProvider.generate() must be overridden");
+                throw py::error_already_set();
+            }
+            py::object result = callback(size);
+            // Reject invalid results before pybind11 converts them on the feeder thread.
+            if (!py::isinstance<Buffer>(result)) {
+                PyErr_SetString(PyExc_TypeError, "BufferProvider.generate() must return a Buffer");
+                throw py::error_already_set();
+            }
+            return result.cast<Buffer>();
+        } catch (py::error_already_set& error) {
+            error.discard_as_unraisable("BufferProvider.generate");
+            return Buffer();
+        }
     }
 };
 
@@ -89,24 +100,48 @@ public:
     }
 };
 
+// Match byte exporters before the generic Gst.Buffer overload. Copy the
+// logical bytes while the Python view is alive, including strided arrays.
+static std::unique_ptr<Buffer> buffer_from_bytes(py::buffer data) {
+    auto info = data.request();
+    if (!info.item_type_is_equivalent_to<uint8_t>()) {
+        throw py::type_error("Buffer data must contain unsigned 8-bit elements");
+    }
+
+    auto* view = info.view();
+    const size_t size = static_cast<size_t>(view->len);
+    auto buffer = std::make_unique<Buffer>(size);
+    if (!*buffer) {
+        throw std::bad_alloc();
+    }
+    if (size != 0) {
+        const size_t written = buffer->write([&](void* dest, size_t capacity) -> size_t {
+            if (!dest || capacity < size) return 0;
+            return PyBuffer_ToContiguous(dest, view, view->len, 'C') == 0 ? size : 0;
+        });
+        // Buffer::write must unmap the buffer before an exception escapes.
+        if (PyErr_Occurred()) throw py::error_already_set();
+        if (written != size) throw std::runtime_error("Failed to copy buffer data");
+    }
+    return buffer;
+}
+
 void module_buffer_bind(py::module &m);
 
 void module_buffer_bind(py::module &m) {
     py::class_<Buffer>(m, "Buffer", pydeepstreamdoc::buffer::BufferDoc::descr)
         .def(py::init<>(), pydeepstreamdoc::buffer::BufferDoc::init_empty)
+        .def(py::init(&buffer_from_bytes), pydeepstreamdoc::buffer::BufferDoc::init_buffer, py::arg("data"))
         .def(py::init<vector<uint8_t>>(), pydeepstreamdoc::buffer::BufferDoc::init_bytes, py::arg("data"))
         .def(py::init([](py::object gst_buffer_obj) {
-            PyObject* py_obj = gst_buffer_obj.ptr();
-            if (!py_obj || !Py_TYPE(py_obj) || !Py_TYPE(py_obj)->tp_name ||
-                (strcmp(Py_TYPE(py_obj)->tp_name, "Buffer") != 0 &&
-                 strcmp(Py_TYPE(py_obj)->tp_name, "Gst.Buffer") != 0 &&
-                !strstr(Py_TYPE(py_obj)->tp_name, "gi.repository.Gst.Buffer"))) {
-                return std::make_unique<Buffer>();
+            // Only a real PyGObject Gst.Buffer provides the native pointer
+            // through its hash. A matching Python class name is insufficient.
+            auto gst = py::module_::import("sys").attr("modules").attr("get")("gi.repository.Gst");
+            if (gst.is_none() || !py::type::of(gst_buffer_obj).is(gst.attr("Buffer"))) {
+                throw py::type_error("Expected byte data or a Gst.Buffer");
             }
-            py::int_ hash_obj = py::reinterpret_steal<py::int_>(PyObject_CallMethod(py_obj, "__hash__", NULL));
-            GstBuffer* gst_buffer = reinterpret_cast<GstBuffer*>(hash_obj.cast<size_t>());
-            OpaqueBuffer* opaque_buffer = reinterpret_cast<OpaqueBuffer*>(gst_buffer);
-            return std::make_unique<Buffer>(opaque_buffer);
+            auto* buffer = reinterpret_cast<OpaqueBuffer*>(py::hash(gst_buffer_obj));
+            return std::make_unique<Buffer>(buffer);
         }), pydeepstreamdoc::buffer::BufferDoc::init_gst_buffer, py::arg("gst_buffer"))
         .def_property_readonly("batch_size", &Buffer::batchSize)
         .def_property_readonly("batch_meta", [](Buffer& self) {
