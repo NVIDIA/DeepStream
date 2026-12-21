@@ -51,6 +51,7 @@ import subprocess
 import logging
 import time
 import shutil
+import re
 import uuid
 
 # Add the builder directory to Python path
@@ -94,7 +95,12 @@ ALLOWED_SERVERS = load_allowed_servers()
 class InferenceBuilderMCPServer:
     """MCP Server that exposes Inference Builder functionality"""
 
-    def __init__(self, workspace_root: Path | None = None, model_root: Path | None = None):
+    def __init__(
+        self,
+        workspace_root: Path | None = None,
+        model_root: Path | None = None,
+        allow_post_script: bool = False,
+    ):
         self.server = Server("deepstream-inference-builder")
         self.logger = logging.getLogger("deepstream-inference-builder")
         # Per-client workspace support (SSE transport only)
@@ -102,6 +108,9 @@ class InferenceBuilderMCPServer:
         self._session_workspaces: dict[str, Path] = {}
         # Shared model repository root (across all sessions)
         self._model_root = model_root
+        # post_script runs caller-supplied shell code on the host, so it is
+        # disabled unless the operator explicitly opts in.
+        self._allow_post_script = allow_post_script
         # Base URL set by run_sse_server so tools can construct download links
         self._base_url: str | None = None
         # System info collected once at startup
@@ -943,7 +952,9 @@ class InferenceBuilderMCPServer:
                                             "description": (
                                                 "Optional shell script as inline content to execute after the "
                                                 "model is downloaded. Written to post_script.sh in the model "
-                                                "directory and executed from there."
+                                                "directory and executed from there. Runs on the host, so "
+                                                "it is rejected unless the server was started with "
+                                                "--allow-post-script."
                                             ),
                                         },
                                     },
@@ -1402,13 +1413,20 @@ class InferenceBuilderMCPServer:
                 pipeline_name = _cfg.get("name") if isinstance(_cfg, dict) else None
             except Exception:
                 pipeline_name = None
-            log_name = f"{pipeline_name}-generate.log" if pipeline_name else "generate_pipeline.log"
+            # The pipeline name comes from the caller's YAML; reduce it to a safe
+            # file name so the log cannot be written outside the logs directory.
+            safe_name = (
+                re.sub(r"[^A-Za-z0-9._-]", "_", str(pipeline_name)).lstrip(".")[:100]
+                if pipeline_name else ""
+            )
+            log_name = f"{safe_name}-generate.log" if safe_name else "generate_pipeline.log"
             url = None
             workspace = self._get_session_workspace()
             if workspace is not None:
                 log_dir = workspace / "logs"
                 log_dir.mkdir(exist_ok=True)
-                (log_dir / log_name).write_text(result.stderr)
+                log_path = self._contained_path(log_dir, log_name, "log file name")
+                log_path.write_text(result.stderr)
                 if self._get_session_id():
                     url = f"http://{{mcp_server}}/logs/{log_name}"
             return CallToolResult(
@@ -1502,7 +1520,9 @@ class InferenceBuilderMCPServer:
         # Mount model repository if configured, non-empty, and container path is specified
         if (model_repo_container and self._model_root
                 and self._model_root.is_dir() and any(self._model_root.iterdir())):
-            cmd.extend(["-v", f"{self._model_root}:{model_repo_container}"])
+            # Read-only: containers run as root and must not be able to modify
+            # the shared model repository on the host.
+            cmd.extend(["-v", f"{self._model_root}:{model_repo_container}:ro"])
 
         # Environment variables
         if isinstance(env_vars, dict):
@@ -1909,10 +1929,22 @@ class InferenceBuilderMCPServer:
                     )
                     continue
 
+                if model_info.get("post_script") and not self._allow_post_script:
+                    messages.append(
+                        f"❌ Skipping model '{model_name}': 'post_script' runs code "
+                        f"on the host and is disabled. Start the server with "
+                        f"--allow-post-script (or MCP_ALLOW_POST_SCRIPT=1) to enable it."
+                    )
+                    continue
+
                 await self._log(f"[{idx}/{total}] Preparing model '{model_name}'")
 
                 source = str(model_info.get("source", "NGC")).upper()
-                final_model_dir = model_root / model_name
+                try:
+                    final_model_dir = self._contained_path(model_root, model_name, "model name")
+                except ValueError as exc:
+                    messages.append(f"❌ Skipping model entry: {exc}")
+                    continue
 
                 # Skip download only if the directory exists AND contains files.
                 if final_model_dir.is_dir() and any(final_model_dir.rglob("*")):
@@ -1961,6 +1993,19 @@ class InferenceBuilderMCPServer:
                             messages.append(
                                 f"❌ Skipping NGC model '{model_name}': "
                                 f"both 'path' and 'version' are required"
+                            )
+                            continue
+
+                        if not (
+                            isinstance(ngc_path, str) and isinstance(version, str)
+                            and _NGC_PATH_RE.fullmatch(ngc_path)
+                            and ".." not in ngc_path.split("/")
+                            and _NGC_VERSION_RE.fullmatch(version)
+                        ):
+                            messages.append(
+                                f"❌ Skipping NGC model '{model_name}': invalid "
+                                f"'path' or 'version' (letters, digits and . _ - only; "
+                                f"'path' may contain '/' separators)"
                             )
                             continue
 
@@ -2016,9 +2061,12 @@ class InferenceBuilderMCPServer:
                 configs_dict = model_info.get("configs")
                 if configs_dict and isinstance(configs_dict, dict):
                     for dest_name, cfg_value in configs_dict.items():
-                        dest = final_model_dir / dest_name
                         try:
+                            dest = self._contained_path(
+                                final_model_dir, dest_name, "config filename"
+                            )
                             final_model_dir.mkdir(parents=True, exist_ok=True)
+                            dest.parent.mkdir(parents=True, exist_ok=True)
                             dest.write_text(cfg_value)
                             messages.append(f"📄 Wrote config → {dest_name}")
                         except Exception as exc:
@@ -2281,6 +2329,18 @@ class InferenceBuilderMCPServer:
         return CallToolResult(
             content=[TextContent(type="text", text=_json.dumps(self._system_info, indent=2))]
         )
+
+    @staticmethod
+    def _contained_path(base: Path, rel: str, what: str) -> Path:
+        """Return ``base / rel`` if it resolves inside ``base`` (and is not
+        ``base`` itself), else raise ValueError. Follows symlinks."""
+        if not isinstance(rel, str) or not rel or "\x00" in rel:
+            raise ValueError(f"Invalid {what}: {rel!r}")
+        root = base.resolve()
+        target = (base / rel).resolve()
+        if target == root or root not in target.parents:
+            raise ValueError(f"Invalid {what} '{rel}': outside its allowed directory.")
+        return base / rel
 
     async def _read_file(self, arguments: Dict[str, Any]) -> CallToolResult:
         """Read a file from the shared model root."""
@@ -2666,23 +2726,55 @@ def create_sse_app(
     return Starlette(routes=routes, middleware=middleware, lifespan=lifespan)
 
 
+# NGC registry path (org/team/name) and version tag. Both are passed to the
+# ``ngc`` CLI and ``version`` also builds the downloaded folder name, so they
+# must not start with '-' or contain path separators / traversal.
+_NGC_PATH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*")
+_NGC_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def _is_loopback_host(host: str) -> bool:
+    """True if ``host`` only accepts connections from the local machine."""
+    import ipaddress
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 async def run_sse_server(
     server: "InferenceBuilderMCPServer",
-    host: str = "0.0.0.0",
+    host: str = "127.0.0.1",
     port: int = 8000,
     api_key: str | None = None,
+    allow_unauthenticated: bool = False,
 ) -> None:
     """Run the MCP server with SSE/HTTP transport using uvicorn.
 
     Args:
         server:  The :class:`InferenceBuilderMCPServer` instance to serve.
-        host:    Network interface to bind (default ``0.0.0.0``).
+        host:    Network interface to bind (default ``127.0.0.1``).
         port:    TCP port to listen on (default ``8000``).
         api_key: Optional Bearer token for authentication (see
                  :func:`create_sse_app`).
+        allow_unauthenticated: Permit a non-loopback ``host`` without an
+                 ``api_key``.
+
+    Raises:
+        ValueError: if ``host`` is not loopback, no ``api_key`` is set and
+            ``allow_unauthenticated`` is False.
     """
     import socket
     import uvicorn
+
+    if not api_key and not allow_unauthenticated and not _is_loopback_host(host):
+        raise ValueError(
+            f"Refusing to listen on non-loopback address '{host}' without "
+            "authentication. Set --api-key (or MCP_API_KEY), bind to 127.0.0.1, "
+            "or pass --allow-unauthenticated on a trusted network."
+        )
 
     logger = logging.getLogger("deepstream-inference-builder")
 
@@ -2794,8 +2886,31 @@ async def main():
     )
     parser.add_argument(
         "--host",
-        default="0.0.0.0",
-        help="Network interface to bind in SSE mode (default: 0.0.0.0 — all interfaces).",
+        default="127.0.0.1",
+        help=(
+            "Network interface to bind in SSE mode (default: 127.0.0.1 — local only). "
+            "Binding a non-loopback address requires --api-key (or "
+            "--allow-unauthenticated)."
+        ),
+    )
+    parser.add_argument(
+        "--allow-unauthenticated",
+        action="store_true",
+        default=os.environ.get("MCP_ALLOW_UNAUTHENTICATED") == "1",
+        help=(
+            "Permit binding a non-loopback --host without --api-key. Only use on "
+            "a trusted, isolated network. Defaults to MCP_ALLOW_UNAUTHENTICATED=1."
+        ),
+    )
+    parser.add_argument(
+        "--allow-post-script",
+        action="store_true",
+        default=os.environ.get("MCP_ALLOW_POST_SCRIPT") == "1",
+        help=(
+            "Allow prepare_model_repository to run caller-supplied post_script "
+            "shell code on the host. Disabled by default. Defaults to "
+            "MCP_ALLOW_POST_SCRIPT=1."
+        ),
     )
     parser.add_argument(
         "--port",
@@ -2858,11 +2973,21 @@ async def main():
     # so workspace management is left entirely to the caller.
     workspace_root = Path(args.workspace_root) if args.transport == "sse" else None
     model_root = Path(args.model_root)
-    server = InferenceBuilderMCPServer(workspace_root=workspace_root, model_root=model_root)
+    server = InferenceBuilderMCPServer(
+        workspace_root=workspace_root,
+        model_root=model_root,
+        allow_post_script=args.allow_post_script,
+    )
     logger.info("server_created")
 
     if args.transport == "sse":
-        await run_sse_server(server, host=args.host, port=args.port, api_key=args.api_key)
+        await run_sse_server(
+            server,
+            host=args.host,
+            port=args.port,
+            api_key=args.api_key,
+            allow_unauthenticated=args.allow_unauthenticated,
+        )
     else:
         async with stdio_server() as (read_stream, write_stream):
             logger.info("stdio_server_started")

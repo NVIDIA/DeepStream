@@ -968,5 +968,184 @@ class SessionCleanupTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn(sid, self.server._session_workspaces)
 
 
+class HardenedDefaultsTests(unittest.IsolatedAsyncioTestCase):
+    """post_script opt-in, model path containment, read-only model mount and
+    loopback-by-default SSE binding."""
+
+    async def asyncSetUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name) / "models"
+        self.root.mkdir()
+        self.outside = Path(self._tmp.name) / "outside"
+        self.outside.mkdir()
+
+    async def asyncTearDown(self):
+        self._tmp.cleanup()
+
+    def _seed(self, name="m"):
+        # An existing non-empty model dir makes prepare_model_repository skip the
+        # download step and go straight to configs / post_script.
+        (self.root / name).mkdir(exist_ok=True)
+        (self.root / name / "seed").write_text("x")
+
+    async def _prepare(self, server, models):
+        from unittest.mock import patch
+        import subprocess
+        calls = []
+
+        async def fake_run(cmd, **kwargs):
+            calls.append((cmd, kwargs))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        req = CallToolRequest(params=CallToolRequestParams(
+            name="prepare_model_repository", arguments={"model_configs": models}))
+        with patch.object(server, "_run_subprocess", side_effect=fake_run):
+            res = await server.call_tool(req)
+        return res, calls
+
+    async def test_post_script_rejected_by_default(self):
+        self._seed()
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        marker = self.outside / "pwned"
+        res, calls = await self._prepare(server, [
+            {"name": "m", "configs": {"a.txt": "x"}, "post_script": f"touch {marker}"}])
+        self.assertEqual(calls, [])
+        self.assertFalse((self.root / "m" / "post_script.sh").exists())
+        self.assertFalse(marker.exists())
+        self.assertIn("--allow-post-script", res.content[0].text)
+
+    async def test_legacy_models_config_post_script_is_also_rejected(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        self._seed()
+        marker = self.outside / "pwned"
+        req = CallToolRequest(params=CallToolRequestParams(
+            name="prepare_model_repository",
+            arguments={"models_config": {"m": {"post_script": f"touch {marker}"}}}))
+        from unittest.mock import patch
+        with patch.object(server, "_run_subprocess") as run:
+            res = await server.call_tool(req)
+        run.assert_not_called()
+        self.assertFalse(marker.exists())
+        self.assertIn("--allow-post-script", res.content[0].text)
+
+    async def test_post_script_runs_when_enabled(self):
+        self._seed()
+        server = InferenceBuilderMCPServer(model_root=self.root, allow_post_script=True)
+        res, calls = await self._prepare(server, [
+            {"name": "m", "configs": {"a.txt": "x"}, "post_script": "echo hi"}])
+        self.assertTrue(any(kw.get("shell") for _, kw in calls))
+        self.assertTrue((self.root / "m" / "post_script.sh").exists())
+
+    async def test_model_name_cannot_escape_model_root(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        for bad in ("../outside", "/etc", "..", ".", "a/../../outside", ""):
+            with self.subTest(name=bad):
+                res, _ = await self._prepare(server, [
+                    {"name": bad, "configs": {"pwn.txt": "x"}}])
+                self.assertFalse((self.outside / "pwn.txt").exists())
+                self.assertFalse((Path(self._tmp.name) / "pwn.txt").exists())
+
+    async def test_config_filename_cannot_escape_model_dir(self):
+        self._seed()
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        res, _ = await self._prepare(server, [
+            {"name": "m", "configs": {
+                "../../outside/pwn.txt": "x", str(self.outside / "abs-pwn.txt"): "x", "ok.txt": "fine"}}])
+        self.assertFalse((self.outside / "pwn.txt").exists())
+        self.assertFalse((self.outside / "abs-pwn.txt").exists())
+        self.assertEqual((self.root / "m" / "ok.txt").read_text(), "fine")
+
+    async def test_config_symlink_cannot_escape_model_dir(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        (self.root / "m").mkdir()
+        (self.root / "m" / "link").symlink_to(self.outside)
+        await self._prepare(server, [{"name": "m", "configs": {"link/pwn.txt": "x"}}])
+        self.assertFalse((self.outside / "pwn.txt").exists())
+
+    async def test_ngc_path_and_version_are_validated(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        bad = [("--help", "1"), ("org/team/m", "--x"), ("org/../m", "1"),
+               ("org/team/m", "/../../etc"), ("org/team/m", "1/../../x"),
+               ("-org/m", "1"), ("org//m", "1"), ("org/team/m", "")]
+        for path, version in bad:
+            with self.subTest(path=path, version=version):
+                res, calls = await self._prepare(server, [
+                    {"name": "m", "source": "NGC", "path": path, "version": version}])
+                self.assertEqual([c for c, _ in calls if c and c[0] == "ngc"], [])
+
+    async def test_ngc_valid_path_and_version_reach_ngc_cli(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        res, calls = await self._prepare(server, [
+            {"name": "m", "source": "NGC", "path": "nvidia/tao/grounding_dino",
+             "version": "grounding_dino_swin_tiny_v1.0"}])
+        self.assertEqual(calls[0][0][-1],
+                         "nvidia/tao/grounding_dino:grounding_dino_swin_tiny_v1.0")
+
+    async def test_failed_generate_log_cannot_escape_logs_dir(self):
+        import subprocess
+        from unittest.mock import patch
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        ws = Path(self._tmp.name) / "ws"
+        ws.mkdir()
+        for name in ("../../../escape", "/abs/escape", "..", ".hidden", "a/b", 5, "x" * 500):
+            with self.subTest(name=name):
+                async def fake_run(cmd, **kwargs):
+                    return subprocess.CompletedProcess(cmd, 1, "", "boom")
+                req = CallToolRequest(params=CallToolRequestParams(
+                    name="generate_inference_pipeline",
+                    arguments={"config": f"name: {name!r}\n"}))
+                with patch.object(server, "_get_session_workspace", return_value=ws), \
+                     patch.object(server, "_get_session_id", return_value="s"), \
+                     patch.object(server, "_run_subprocess", side_effect=fake_run):
+                    await server.call_tool(req)
+                written = [p for p in Path(self._tmp.name).rglob("*.log")]
+                self.assertTrue(written)
+                for p in written:
+                    self.assertEqual(p.parent, ws / "logs")
+                for p in written:
+                    p.unlink()
+
+    async def test_model_mount_is_read_only(self):
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        (self.root / "m").write_text("x")
+        captured = []
+
+        async def fake_run(cmd, **kwargs):
+            import subprocess
+            captured.append(list(cmd))
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+
+        from unittest.mock import patch
+        req = CallToolRequest(params=CallToolRequestParams(
+            name="docker_run_image",
+            arguments={"image_name": "alpine", "model_repo_container": "/models"}))
+        with patch.object(server, "_run_subprocess", side_effect=fake_run):
+            await server.call_tool(req)
+        mounts = [c[i + 1] for c in captured if c and c[0] == "docker"
+                  for i, a in enumerate(c) if a == "-v"]
+        self.assertEqual(mounts, [f"{self.root}:/models:ro"])
+
+    def test_loopback_detection(self):
+        from mcp_server import _is_loopback_host
+        for h in ("127.0.0.1", "::1", "localhost", "127.0.0.2"):
+            self.assertTrue(_is_loopback_host(h), h)
+        for h in ("0.0.0.0", "::", "10.1.2.3", "example.com"):
+            self.assertFalse(_is_loopback_host(h), h)
+
+    async def test_sse_refuses_open_non_loopback_bind(self):
+        from mcp_server import run_sse_server
+        server = InferenceBuilderMCPServer(model_root=self.root)
+        for host in ("0.0.0.0", "::", "10.1.2.3"):
+            with self.subTest(host=host):
+                with self.assertRaises(ValueError):
+                    await run_sse_server(server, host=host, port=0)
+
+    async def test_sse_default_host_is_loopback(self):
+        import inspect
+        from mcp_server import run_sse_server
+        self.assertEqual(inspect.signature(run_sse_server).parameters["host"].default,
+                         "127.0.0.1")
+
+
 if __name__ == "__main__":
     unittest.main()
