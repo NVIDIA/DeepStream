@@ -40,7 +40,13 @@ static const SignalHandler::Callback callbacks[] = {
 
 class DataFeedHandler : public SignalHandler::IActionProvider {
  public:
-  virtual const SignalHandler::Callback* getCallbacks() {
+  // The factory in a separately built module allocates DataFeeder. Keep its
+  // size and member offsets stable by placing new state in this private object.
+  std::mutex push_mutex;
+  // Written with both locks held. Readers hold mutex_ or push_mutex.
+  bool stopping = false;
+
+  const SignalHandler::Callback* getCallbacks() override {
     return &callbacks[0];
   }
 };
@@ -51,18 +57,18 @@ DataFeeder::DataFeeder(const std::string &name, IDataProvider* provider)
 
 DataFeeder::DataFeeder(const std::string &name, const char* factory, IDataProvider* provider)
 : SignalHandler(name, factory, new DataFeedHandler),
-  data_provider_(provider), data_size_(0), data_ready_(false), appsrc_(nullptr), eos_(false),
-  stopping_(false) {
+  data_provider_(provider), data_size_(0), data_ready_(false), appsrc_(nullptr), eos_(false) {
   worker_ = std::thread([this](){
+    auto& state = static_cast<DataFeedHandler&>(*provider_);
     while (true) {
       void* appsrc = NULL;
       unsigned int size = 0;
       {
         std::unique_lock lock(mutex_);
-        if (stopping_) break;
+        if (state.stopping) break;
         if (data_size_ == 0 || !data_ready_)
           cv_data_.wait_for(lock,  std::chrono::milliseconds(200));
-        if (stopping_) break;
+        if (state.stopping) break;
         if (eos_) break;
         if (data_size_ == 0) continue;
         size = data_size_;
@@ -80,9 +86,12 @@ DataFeeder::~DataFeeder() {
 }
 
 void DataFeeder::shutdown() {
+  auto& state = static_cast<DataFeedHandler&>(*provider_);
   {
-    std::lock_guard lock(push_mutex_);
-    stopping_ = true;
+    // A push can synchronously call stopFeed(), which takes mutex_.
+    // Never hold mutex_ across an appsrc call or the worker join.
+    std::scoped_lock lock(state.push_mutex, mutex_);
+    state.stopping = true;
   }
   cv_data_.notify_all();
   if (worker_.joinable()) {
@@ -105,8 +114,9 @@ void DataFeeder::stopFeed() {
 
 bool DataFeeder::doFeed(void* appsrc, unsigned int size) {
   Buffer buffer = data_provider_->read(*this, size, eos_);
-  std::lock_guard lock(push_mutex_);
-  if (stopping_) {
+  auto& state = static_cast<DataFeedHandler&>(*provider_);
+  std::lock_guard lock(state.push_mutex);
+  if (state.stopping) {
     return false;
   }
   GstFlowReturn gstret = GST_FLOW_OK;

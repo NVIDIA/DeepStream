@@ -23,7 +23,6 @@
 #ifndef NVIDIA_DEEPSTREAM_DATA_FEEDER
 #define NVIDIA_DEEPSTREAM_DATA_FEEDER
 
-#include <atomic>
 #include <thread>
 #include <mutex>
 #include <condition_variable>
@@ -105,13 +104,11 @@ class DataFeeder : public SignalHandler {
   std::unique_ptr<IDataProvider> data_provider_;
   std::thread worker_;
   std::mutex mutex_;
-  std::mutex push_mutex_;
   std::condition_variable cv_data_;
   unsigned int data_size_;
   bool data_ready_;
   void* appsrc_;
   bool eos_;
-  std::atomic<bool> stopping_;
 
 };
 }

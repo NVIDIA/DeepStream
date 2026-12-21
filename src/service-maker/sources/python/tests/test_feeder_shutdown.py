@@ -13,44 +13,47 @@ import time
 import pytest
 
 
-@pytest.mark.parametrize("inside_generate", [False, True])
-def test_feeder_shutdown_releases_gil(inside_generate: bool) -> None:
+@pytest.mark.parametrize("mode", ["outside", "inside_data", "inside_eos"])
+def test_feeder_shutdown_releases_gil(mode: str) -> None:
     result = subprocess.run(
-        [sys.executable, __file__, str(int(inside_generate))],
+        [sys.executable, __file__, mode],
         capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    # GStreamer criticals can leave a successful process exit status.
+    assert "GST_IS_APP_SRC" not in result.stderr, result.stderr
+    assert "gst_app_src_push_buffer returned" not in result.stderr, result.stderr
     assert "all runs freed" in result.stdout
 
 
-def run_shutdown_cycles(inside_generate: bool) -> None:
+def run_shutdown_cycles(mode: str) -> None:
     from pyservicemaker import Buffer, BufferProvider, Feeder, Pipeline
 
+    inside_generate = mode != "outside"
+
     class BlockingFeed(BufferProvider):
-        def __init__(self, inside: bool) -> None:
+        def __init__(self) -> None:
             super().__init__()
-            self.inside = inside
             self.entered = threading.Event()
             self.left = threading.Event()
             self.release = threading.Event()
             self.generated = 0
+            self.timed_out = False
 
         def generate(self, size: int) -> Buffer:
             self.entered.set()
-            if self.inside:
+            if inside_generate:
                 # Wait releases the GIL while Feeder destruction joins this worker.
-                self.release.wait(5)
+                self.timed_out = not self.release.wait(5)
                 self.generated += 1
-                # Return a non-empty buffer during teardown to ensure eos_ does
-                # not override shutdown and keep the worker alive.
-                return Buffer([0] * 16)
+                return Buffer([0] * 16) if mode == "inside_data" else Buffer()
             self.generated += 1
             self.left.set()
             return Buffer()
 
     for cycle in range(3):
         faulthandler.dump_traceback_later(10, exit=True)
-        feed = BlockingFeed(inside=inside_generate)
+        feed = BlockingFeed()
         pipeline = Pipeline(f"feeder-shutdown-{cycle}")
         pipeline.add("appsrc", "src", {"caps": "application/octet-stream", "format": 3})
         pipeline.add("fakesink", "sink", {"sync": False})
@@ -60,10 +63,12 @@ def run_shutdown_cycles(inside_generate: bool) -> None:
         waiter = threading.Thread(target=pipeline.wait, daemon=True)
         pipeline.start()
         waiter.start()
-        assert feed.entered.wait(5), "Feeder never entered BufferProvider.generate"
+        if not feed.entered.wait(5):
+            raise AssertionError("Feeder never entered BufferProvider.generate")
 
         if not inside_generate:
-            assert feed.left.wait(5), "Feeder never left BufferProvider.generate"
+            if not feed.left.wait(5):
+                raise AssertionError("Feeder never left BufferProvider.generate")
             time.sleep(0.2)
 
         pipeline.stop()
@@ -83,11 +88,12 @@ def run_shutdown_cycles(inside_generate: bool) -> None:
             timer.join(5)
             assert not timer.is_alive()
 
-        assert feed.generated > 0
+        if feed.timed_out or feed.generated != 1:
+            raise AssertionError(f"Unexpected provider completion: {feed.timed_out=}, {feed.generated=}")
         faulthandler.cancel_dump_traceback_later()
 
     print("all runs freed", flush=True)
 
 
 if __name__ == "__main__":
-    run_shutdown_cycles(bool(int(sys.argv[1])))
+    run_shutdown_cycles(sys.argv[1])
