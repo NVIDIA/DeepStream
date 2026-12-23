@@ -730,9 +730,13 @@ int Pipeline::run() {
     }
   }
 
+  /* Mark running before PLAYING so pad probes do not drop the buffers that
+   * flow before g_main_loop_run() is entered. */
+  running_.store(true);
   /* Start playing */
   ret = gst_element_set_state (GST_ELEMENT(object_), GST_STATE_PLAYING);
   if (ret == GST_STATE_CHANGE_FAILURE) {
+    running_.store(false);
     g_printerr ("Unable to set the pipeline to the playing state.\n");
     return -1;
   }
@@ -740,6 +744,7 @@ int Pipeline::run() {
   g_print("Event Thread Enabled...\n");
   g_print("Main Loop Running...\n");
   g_main_loop_run((GMainLoop*) loop_);
+  running_.store(false);
   g_print("Main Loop Exited...\n");
   g_source_remove(gid);
 
@@ -768,10 +773,14 @@ int Pipeline::run_after_prepare()
     }
   }
 
+  /* Mark running before PLAYING so pad probes do not drop the buffers that
+   * flow before g_main_loop_run() is entered. */
+  running_.store(true);
   /* Start playing */
   ret = gst_element_set_state(GST_ELEMENT(object_), GST_STATE_PLAYING);
   if (ret == GST_STATE_CHANGE_FAILURE)
   {
+    running_.store(false);
     g_printerr("Unable to set the pipeline to the playing state.\n");
     return -1;
   }
@@ -779,6 +788,7 @@ int Pipeline::run_after_prepare()
   g_print("Event Thread Enabled...\n");
   g_print("Main Loop Running...\n");
   g_main_loop_run((GMainLoop *)loop_);
+  running_.store(false);
   g_print("Main Loop Exited...\n");
   g_source_remove(gid);
 
@@ -898,7 +908,7 @@ Pipeline& Pipeline::seek(uint64_t timestamp) {
 }
 
 bool Pipeline::isRunning() const {
-  return loop_ && g_main_loop_is_running((GMainLoop*) loop_);
+  return running_.load();
 }
 
 static gboolean

@@ -30,6 +30,7 @@
 #include <string>
 #include <memory>
 #include <thread>
+#include <atomic>
 #include <unordered_map>
 
 #include "object.hpp"
@@ -347,6 +348,10 @@ protected:
 
   // This is GMainLoop*
   void *loop_ = NULL;
+  // True from just before the pipeline is set PLAYING until the main loop
+  // exits, so pad probes do not drop the buffers that flow before
+  // g_main_loop_run() is entered.
+  std::atomic<bool> running_{false};
   // gstreamer bus watch id
   uint bus_watch_id_ = 0;
   // gstreamer bus data
