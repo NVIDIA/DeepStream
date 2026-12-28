@@ -29,8 +29,7 @@ ifeq ($(CUDA_VER),)
   $(error "CUDA_VER is not set")
 endif
 endif
-TARGET_DEVICE = $(shell gcc -dumpmachine | cut -f1 -d -)
-CXX:= g++
+CXX ?= g++
 
 ifeq ($(USE_OPTIMIZED_DSEXAMPLE),1)
   SRCS:= gstdsexample_optimized.cpp
@@ -92,3 +91,4 @@ install: $(LIB)
 
 clean:
 	rm -rf $(OBJS) $(LIB)
+	$(MAKE) -C dsexample_lib/ clean

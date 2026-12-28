@@ -13,6 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-all:
-	gcc -ggdb -c -o dsexample_lib.o -fPIC dsexample_lib.c
-	ar rcs libdsexample.a dsexample_lib.o
+.PHONY: all clean
+
+all: libdsexample.a
+
+dsexample_lib.o: dsexample_lib.c dsexample_lib.h
+	$(CC) -ggdb -c -o $@ -fPIC $<
+
+libdsexample.a: dsexample_lib.o
+	$(AR) rcs $@ $<
+
+clean:
+	rm -f dsexample_lib.o libdsexample.a
