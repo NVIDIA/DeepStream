@@ -53,6 +53,15 @@
 These changes are upgrade preparation, not completed release qualification.
 Full source-build, source4 and non-x86 runtime validation remain pending.
 
+## 3D action recognition sample
+
+- Default the 3D and 2D action recognition inference configs to FP32
+  (`network-mode=0`) and matching `fp32` engine names for the raw FP32 NGC ONNX
+  models, which TensorRT 11 does not implicitly convert to FP16.
+- Point the Triton model repository engine links at the generated FP32 engines
+  and document how to prepare a mixed-FP16 model with ModelOpt AutoCast when
+  FP16 is desired.
+
 ## Video decoder fixes
 
 - `nvv4l2decoder` now restarts the decoder when a new H.264/H.265 sequence keeps

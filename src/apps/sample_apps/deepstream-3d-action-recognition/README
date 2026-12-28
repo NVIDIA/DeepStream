@@ -103,6 +103,60 @@ Make sure the model names are exactly same as the ones mentioned above while dow
 These Models support following classes :
   push;fall_floor;walk;run;ride_bike
 
+The NGC ONNX models are raw FP32. The shipped inference configs use
+network-mode=0 (FP32) so TensorRT 11 can build the engines without implicit
+FP16 conversion.
+
+To use FP16, prepare a typed mixed-FP16 ONNX model offline with ModelOpt
+AutoCast using samples/modelopt/prepare_model.py and an environment prepared
+from samples/modelopt/requirements.txt (see samples/modelopt/README.md).
+The calibration directory must contain NPZ files whose input_rgb array matches
+the preprocessed model input:
+  3D model: float32 [N, 3, 32, 224, 224] in NCSHW layout
+  2D model: float32 [N, 96, 224, 224] reshaped from NCSHW (C=3, S=32)
+Values must use the normalization from config_preprocess_*_custom.txt:
+  (pixel - 127.5) / 127.5 in RGB order.
+
+Example calibration NPZ generation from samples/streams/sample_720p.jpg:
+  python3 - <<'PY'
+  from pathlib import Path
+  import numpy as np
+  from PIL import Image
+  img = np.asarray(Image.open("sample_720p.jpg").convert("RGB").resize((224, 224),
+                    Image.Resampling.BILINEAR), dtype=np.float32)
+  chw = np.ascontiguousarray(((img - 127.5) / 127.5).transpose(2, 0, 1))
+  ncs = np.tile(chw[:, None], (1, 32, 1, 1)).astype(np.float32)
+  for name, array in (("3d", ncs), ("2d", ncs.reshape(3 * 32, 224, 224))):
+      out = Path("calibration_" + name)
+      out.mkdir(exist_ok=True)
+      np.savez(out / "sample-00.npz", input_rgb=array[None, ...])
+  PY
+
+Prepare the 3D and 2D models:
+  /path/to/qualified-venv/bin/python \
+    /opt/nvidia/deepstream/deepstream/samples/modelopt/prepare_model.py \
+    --input ./resnet18_3d_rgb_hmdb5_32.onnx \
+    --output-dir ./fp16_3d \
+    --output-name resnet18_3d_rgb_hmdb5_32_modelopt_fp16.onnx \
+    --calibration-data ./calibration_3d
+  /path/to/qualified-venv/bin/python \
+    /opt/nvidia/deepstream/deepstream/samples/modelopt/prepare_model.py \
+    --input ./resnet18_2d_rgb_hmdb5_32.onnx \
+    --output-dir ./fp16_2d \
+    --output-name resnet18_2d_rgb_hmdb5_32_modelopt_fp16.onnx \
+    --calibration-data ./calibration_2d
+
+Then update config_infer_primary_3d_action.txt (and the matching 2D entries in
+config_infer_primary_2d_action.txt) to use the prepared model:
+  onnx-file=./fp16_3d/resnet18_3d_rgb_hmdb5_32_modelopt_fp16.onnx
+  model-engine-file=./fp16_3d/resnet18_3d_rgb_hmdb5_32_modelopt_fp16.onnx_b4_gpu0_fp16.engine
+  network-mode=2
+Run the DS-TensorRT app once to build the FP16 engine. For DS-Triton, update
+the corresponding model repository engine link
+(triton_model_repo/resnet18_3d_rgb/1/resnet18_3d_rgb.engine or
+triton_model_repo/resnet18_2d_rgb/1/resnet18_2d_rgb.engine) to point to the
+generated FP16 engine.
+
 Download user's sample videos into folder samples/streams.
 
 Update source streams 'uri-list' in action recognition config file,
@@ -119,7 +173,7 @@ To run 3D action recognition with DS-TensorRT plugin inference:
 
 To run 3D action recognition with DS-Triton plugin inference.
   After running with DS-TensorRT inference, new TensorRT engine
-  'resnet18_3d_rgb_hmdb5_32.etlt_b4_gpu0_fp16.engine' is generated, Triton model
+  'resnet18_3d_rgb_hmdb5_32.onnx_b4_gpu0_fp32.engine' is generated, Triton model
   link file 'triton_model_repo/resnet18_3d_rgb/1/resnet18_3d_rgb.engine' is valid
   and links to this engine file.
 

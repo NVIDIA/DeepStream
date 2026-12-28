@@ -29,6 +29,8 @@ A custom sequence preprocessing lib: `libnvds_custom_sequence_preprocess.so` is 
 
 * These Models support following classes : `push`; `fall_floor`; `walk`; `run`; `ride_bike`.
 
+* The NGC ONNX models are raw FP32. The shipped inference configs use `network-mode=0` (FP32) so TensorRT 11 can build the engines without implicit FP16 conversion. To use FP16, first prepare a typed mixed-FP16 ONNX model offline with ModelOpt AutoCast (see `samples/modelopt/README.md`), then set `network-mode=2` and choose the corresponding engine filename in the inference config.
+
 * Update source streams `uri-list` in action recognition config file: `deepstream_action_recognition_config.txt`.
 
 ```
