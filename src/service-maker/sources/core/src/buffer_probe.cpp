@@ -17,7 +17,6 @@
 
 #include "buffer_probe.hpp"
 #include "element.hpp"
-#include "pipeline.hpp"
 
 #include <gst/gst.h>
 #include "gst/buffer_probe.h"
@@ -42,8 +41,6 @@ namespace deepstream
   GstPadProbeReturn
   genric_probe_callback(GstPad *pad, GstPadProbeInfo *info, gpointer u_data) {
     BufferProbe *probe = (BufferProbe *)u_data;
-    Element* element = probe->getTarget();
-    const Pipeline& pipeline = element->getPipeline();
     OpaqueBuffer *inbuf = (OpaqueBuffer *)info->data;
     int pad_direction = gst_pad_get_direction(pad);
     GstMeta *gst_meta = NULL;
@@ -57,10 +54,6 @@ namespace deepstream
     if (probe == NULL) {
       // unlikely, error
       throw std::runtime_error("Empty probe attached");
-    }
-
-    if (!pipeline.isRunning()) {
-      return GST_PAD_PROBE_OK;
     }
 
     BufferProbe::IMetadataHandler *metadata_handler;
