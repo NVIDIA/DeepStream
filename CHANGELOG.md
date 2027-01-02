@@ -74,6 +74,15 @@ Full source-build, source4 and non-x86 runtime validation remain pending.
   directories.
 - The shared model repository is mounted read-only (`:ro`) into containers.
 
+## Service Maker probe startup
+
+- A probe attached before `start()` receives buffers that flow while the
+  pipeline is going to `PLAYING`, including those that arrive before the main
+  loop runs. The paused preroll created for an initial `seek()` is not passed
+  to the handler, because the flushing seek discards it. `prepare()` stays
+  paused, so that preroll is not passed to the handler either. The buffer
+  itself still continues downstream.
+
 ## Service Maker Python probes
 
 - Service Maker now reports exceptions from Python buffer and batch metadata
