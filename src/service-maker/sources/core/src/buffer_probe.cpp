@@ -17,7 +17,6 @@
 
 #include "buffer_probe.hpp"
 #include "element.hpp"
-#include "pipeline.hpp"
 
 #include <gst/gst.h>
 #include "gst/buffer_probe.h"
@@ -31,6 +30,36 @@ namespace deepstream
   GstPadProbeReturn
   genric_probe_callback(GstPad *pad, GstPadProbeInfo *info, gpointer u_data);
 
+  /* The initial seek pauses the pipeline so it can preroll, then flushes that
+   * buffer away. Those buffers are pushed while the target state is still
+   * PAUSED. A start without a seek sets the target to PLAYING before any
+   * buffer is pushed, including buffers that flow before g_main_loop_run().
+   * prepare() stays PAUSED, so its preroll does not call the handler. */
+  static gboolean
+  probe_target_is_playing(GstPad *pad)
+  {
+    GstElement *element = gst_pad_get_parent_element(pad);
+
+    if (!element)
+      return TRUE;
+
+    while (!GST_IS_PIPELINE(element)) {
+      GstObject *parent = gst_object_get_parent(GST_OBJECT(element));
+
+      if (!parent || !GST_IS_ELEMENT(parent)) {
+        if (parent)
+          gst_object_unref(parent);
+        break;
+      }
+      gst_object_unref(element);
+      element = GST_ELEMENT(parent);
+    }
+
+    gboolean playing = GST_STATE_TARGET(element) == GST_STATE_PLAYING;
+    gst_object_unref(element);
+    return playing;
+  }
+
   /**
    * @brief Generic pad probe callback
    *
@@ -42,8 +71,6 @@ namespace deepstream
   GstPadProbeReturn
   genric_probe_callback(GstPad *pad, GstPadProbeInfo *info, gpointer u_data) {
     BufferProbe *probe = (BufferProbe *)u_data;
-    Element* element = probe->getTarget();
-    const Pipeline& pipeline = element->getPipeline();
     OpaqueBuffer *inbuf = (OpaqueBuffer *)info->data;
     int pad_direction = gst_pad_get_direction(pad);
     GstMeta *gst_meta = NULL;
@@ -59,9 +86,8 @@ namespace deepstream
       throw std::runtime_error("Empty probe attached");
     }
 
-    if (!pipeline.isRunning()) {
+    if (!probe_target_is_playing(pad))
       return GST_PAD_PROBE_OK;
-    }
 
     BufferProbe::IMetadataHandler *metadata_handler;
     BufferProbe::IBufferHandler *buffer_handler;
