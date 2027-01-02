@@ -56,7 +56,9 @@ def test_startup_sees_every_buffer() -> None:
 def test_seek_before_start_keeps_the_requested_frame() -> None:
     result = run_child("seek")
     assert result["eos"] == 1
-    assert result["seen"] == 1
+    # The preroll is not delivered. The remaining buffers start at the seek
+    # position, and only the first of those is written.
+    assert result["seen"] == 11
     # SNAP_BEFORE can land on the frame that starts just before 1 second.
     assert result["first_pts"] >= 900_000_000
     assert result["size"] == 115200
@@ -65,7 +67,7 @@ def test_seek_before_start_keeps_the_requested_frame() -> None:
 def test_seek_before_activate_keeps_the_requested_frame() -> None:
     result = run_child("seek-activate")
     assert result["eos"] == 1
-    assert result["seen"] == 1
+    assert result["seen"] == 11
     assert result["first_pts"] >= 900_000_000
     assert result["size"] == 115200
 
@@ -124,7 +126,7 @@ def run_counted_start(num_buffers: int, name: str) -> None:
     count = Count()
     eos = {"n": 0}
 
-    def on_message(_pipeline, message) -> None:
+    def on_message(message) -> None:
         if isinstance(message, EOSMessage):
             eos["n"] += 1
 
@@ -164,7 +166,7 @@ def run_seek_pipeline(activate: bool) -> None:
     count = FirstOnly()
     eos = {"n": 0}
 
-    def on_message(_pipeline, message) -> None:
+    def on_message(message) -> None:
         if isinstance(message, EOSMessage):
             eos["n"] += 1
 
@@ -219,7 +221,7 @@ def run_prepare() -> None:
     count = Count()
     eos = {"n": 0}
 
-    def on_message(_pipeline, message) -> None:
+    def on_message(message) -> None:
         if isinstance(message, EOSMessage):
             eos["n"] += 1
 
@@ -260,7 +262,7 @@ def run_delayed_activate() -> None:
     count = Count()
     eos = {"n": 0}
 
-    def on_message(_pipeline, message) -> None:
+    def on_message(message) -> None:
         if isinstance(message, EOSMessage):
             eos["n"] += 1
 
@@ -324,7 +326,7 @@ def run_appsrc() -> None:
     count = Count()
     eos = {"n": 0}
 
-    def on_message(_pipeline, message) -> None:
+    def on_message(message) -> None:
         if isinstance(message, EOSMessage):
             eos["n"] += 1
 
